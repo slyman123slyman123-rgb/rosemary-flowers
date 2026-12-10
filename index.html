@@ -1115,7 +1115,7 @@
         return `
           <div class="p-4 rounded-2xl bg-[#141418] border ${qty > 0 ? 'border-amber-500/60 bg-amber-500/5' : 'border-zinc-800'} transition-all flex flex-col justify-between gap-3">
             <div class="flex items-center gap-3">
-              <img src="${f.image}" alt="${f.name}" class="w-16 h-16 rounded-xl object-cover bg-zinc-900 border border-zinc-800 shrink-0" />
+              <img src="${f.image}" alt="${f.name}" data-flower-preview="${f.id}" title="اضغط لمعاينة الصورة كاملة" class="w-16 h-16 rounded-xl object-cover bg-zinc-900 border border-zinc-800 hover:border-amber-400 cursor-pointer shrink-0 transition-colors" />
               <div>
                 <h4 class="text-sm font-extrabold text-white leading-snug">${f.name}</h4>
                 <span class="text-xs font-bold text-amber-400">${formatPrice(f.price)} / وردة</span>
@@ -1688,6 +1688,20 @@
     });
 
     document.getElementById('flowersGrid').addEventListener('click', (e) => {
+      const prev = e.target.closest('[data-flower-preview]');
+      if (prev) {
+        const fid = prev.getAttribute('data-flower-preview');
+        const flower = getAllFlowers().find((f) => String(f.id) === String(fid));
+        if (flower) {
+          openProductPreview({
+            image: flower.image,
+            name: flower.name,
+            price: flower.price,
+            description: 'السعر للوردة الواحدة — قسم صمم باقتك على ذوقك'
+          });
+        }
+        return;
+      }
       const inc = e.target.closest('[data-flower-inc]');
       const dec = e.target.closest('[data-flower-dec]');
       if (inc) {
