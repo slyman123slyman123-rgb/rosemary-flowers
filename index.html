@@ -767,9 +767,17 @@
         return false;
       }
     }
+    function getPublicDataUrl() {
+      const p = window.location.pathname;
+      const base = p.endsWith('/') ? p : (p.endsWith('.html') ? p.replace(/[^/]+$/, '') : p + '/');
+      return `${window.location.origin}${base}data.json?t=${Date.now()}`;
+    }
     async function loadPublicDataJson() {
       try {
-        const res = await fetch('./data.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!STORE_CONFIG.merchantPinHash && STORE_CONFIG.merchantPin && STORE_CONFIG.merchantPin !== '1234') {
+          STORE_CONFIG.merchantPinHash = await hashPin(STORE_CONFIG.merchantPin);
+        }
+        const res = await fetch(getPublicDataUrl(), { cache: 'no-store' });
         if (!res.ok) return;
         const data = await res.json();
         const remoteUpdatedAt = Number(data.updatedAt || 0);
@@ -1235,6 +1243,9 @@
     document.getElementById('merchantLockBackdrop').addEventListener('click', closeMerchantLockModal);
     document.getElementById('merchantLockForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (window._publicDataReady) {
+        try { await window._publicDataReady; } catch (_) {}
+      }
       const entered = document.getElementById('merchantPinInput').value.trim();
       let isValid = false;
       if (STORE_CONFIG.merchantPinHash) {
@@ -1605,7 +1616,7 @@
     });
 
     // Init
-    loadPublicDataJson();
+    window._publicDataReady = loadPublicDataJson();
     renderCatalog();
     renderBuilderFlowers();
     renderBuilderSummary();
