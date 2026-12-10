@@ -512,8 +512,16 @@
             <input id="merchantNewPin" type="text" inputmode="numeric" placeholder="أدخل رمزاً جديداً إذا أردت تغييره" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
           </div>
           <div class="sm:col-span-2">
+            <label for="merchantGithubToken" class="block text-xs font-bold text-zinc-300 mb-1">رمز النشر التلقائي على GitHub (Token)</label>
+            <input id="merchantGithubToken" type="password" dir="ltr" placeholder="github_pat_... أو ghp_..." class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
+            <p class="text-[11px] text-zinc-400 mt-1">يُحفظ في جهازك فقط لنشر المنتجات للزبائن تلقائياً دون رفع ملفات يدوياً.</p>
+          </div>
+          <div class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-sm cursor-pointer">
               حفظ الإعدادات
+            </button>
+            <button type="button" id="downloadDataJsonBtn" class="w-full py-2.5 px-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold text-sm cursor-pointer">
+              تنزيل data.json يدوياً
             </button>
           </div>
         </form>
@@ -605,12 +613,15 @@
   </div>
 
   <script>
+    const GITHUB_REPO = 'slyman123slyman123-rgb/rosemary-flowers';
     const STORE_CONFIG = {
       storeName: 'أزهار رووز ميري',
       whatsappNumber: '',
       channelUrl: '',
       merchantPin: '1234'
     };
+    let githubToken = '';
+    let localUpdatedAt = 0;
 
     const CATEGORY_LABELS = {
       natural: 'ورد طبيعي',
@@ -661,19 +672,117 @@
         const parsedCart = JSON.parse(savedCart);
         if (Array.isArray(parsedCart)) state.cart = parsedCart;
       }
+      githubToken = localStorage.getItem('rosemary_github_token_v1') || '';
+      localUpdatedAt = Number(localStorage.getItem('rosemary_updated_at_v1') || 0);
     } catch (_) {}
 
+    function touchUpdatedAt() {
+      localUpdatedAt = Date.now();
+      try { localStorage.setItem('rosemary_updated_at_v1', String(localUpdatedAt)); } catch (_) {}
+    }
     function saveProducts() {
-      try { localStorage.setItem('rosemary_products_v1', JSON.stringify(state.products)); } catch (_) {}
+      try {
+        localStorage.setItem('rosemary_products_v1', JSON.stringify(state.products));
+        touchUpdatedAt();
+        return true;
+      } catch (err) {
+        console.error('saveProducts error:', err);
+        return false;
+      }
     }
     function saveFlowers() {
-      try { localStorage.setItem('rosemary_flowers_v1', JSON.stringify(state.flowers)); } catch (_) {}
+      try {
+        localStorage.setItem('rosemary_flowers_v1', JSON.stringify(state.flowers));
+        touchUpdatedAt();
+        return true;
+      } catch (err) {
+        console.error('saveFlowers error:', err);
+        return false;
+      }
     }
     function saveCart() {
       try { localStorage.setItem('rosemary_cart_v1', JSON.stringify(state.cart)); } catch (_) {}
     }
     function saveConfig() {
-      try { localStorage.setItem('rosemary_config_v1', JSON.stringify(STORE_CONFIG)); } catch (_) {}
+      try {
+        localStorage.setItem('rosemary_config_v1', JSON.stringify(STORE_CONFIG));
+        touchUpdatedAt();
+      } catch (_) {}
+    }
+    function buildPublicPayload() {
+      return {
+        updatedAt: localUpdatedAt || Date.now(),
+        whatsappNumber: STORE_CONFIG.whatsappNumber,
+        channelUrl: STORE_CONFIG.channelUrl,
+        products: state.products,
+        flowers: state.flowers
+      };
+    }
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+    async function syncDataToGitHub(silent = false) {
+      if (!githubToken) return false;
+      const apiUrl = `https://api.github.com/repos/${GITHUB_REPO}/contents/data.json`;
+      const headers = {
+        'Authorization': `Bearer ${githubToken}`,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      };
+      try {
+        let sha = undefined;
+        const getRes = await fetch(apiUrl + '?t=' + Date.now(), { headers, cache: 'no-store' });
+        if (getRes.ok) {
+          const getData = await getRes.json();
+          sha = getData.sha;
+        } else if (getRes.status !== 404) {
+          throw new Error('HTTP ' + getRes.status);
+        }
+        const body = {
+          message: 'تحديث بيانات متجر أزهار رووز ميري',
+          content: utf8ToBase64(JSON.stringify(buildPublicPayload()))
+        };
+        if (sha) body.sha = sha;
+        const putRes = await fetch(apiUrl, { method: 'PUT', headers, body: JSON.stringify(body) });
+        if (!putRes.ok) throw new Error('PUT ' + putRes.status);
+        if (!silent) showToast('تم الحفظ والنشر! سيظهر للزبائن خلال دقيقة.');
+        return true;
+      } catch (err) {
+        console.error('GitHub sync error:', err);
+        showToast('حُفظ في جهازك، لكن فشل النشر على GitHub (تحقق من الـ Token).');
+        return false;
+      }
+    }
+    async function loadPublicDataJson() {
+      try {
+        const res = await fetch('./data.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const remoteUpdatedAt = Number(data.updatedAt || 0);
+        if (localUpdatedAt && remoteUpdatedAt && remoteUpdatedAt < localUpdatedAt) return;
+        if (typeof data.whatsappNumber === 'string') STORE_CONFIG.whatsappNumber = data.whatsappNumber;
+        if (typeof data.channelUrl === 'string') STORE_CONFIG.channelUrl = data.channelUrl;
+        if (Array.isArray(data.products)) state.products = data.products;
+        if (data.flowers && Array.isArray(data.flowers.natural) && Array.isArray(data.flowers.artificial)) {
+          state.flowers = data.flowers;
+        }
+        if (remoteUpdatedAt) {
+          localUpdatedAt = remoteUpdatedAt;
+          try { localStorage.setItem('rosemary_updated_at_v1', String(remoteUpdatedAt)); } catch (_) {}
+        }
+        try {
+          localStorage.setItem('rosemary_products_v1', JSON.stringify(state.products));
+          localStorage.setItem('rosemary_flowers_v1', JSON.stringify(state.flowers));
+          localStorage.setItem('rosemary_config_v1', JSON.stringify(STORE_CONFIG));
+        } catch (_) {}
+        renderCatalog();
+        renderBuilderFlowers();
+        renderBuilderSummary();
+        renderMerchantLists();
+      } catch (_) {}
     }
 
     function formatPrice(num) {
@@ -700,11 +809,30 @@
       }, 3200);
     }
 
-    function readFileAsDataUrl(file) {
+    function readFileAsDataUrl(file, maxWidth = 800, quality = 0.72) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
         reader.onerror = () => reject(new Error('تعذر قراءة الصورة'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => resolve(reader.result);
+          img.onload = () => {
+            try {
+              const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+              const w = Math.round(img.width * scale);
+              const h = Math.round(img.height * scale);
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              resolve(canvas.toDataURL('image/jpeg', quality));
+            } catch (_) {
+              resolve(reader.result);
+            }
+          };
+          img.src = reader.result;
+        };
         reader.readAsDataURL(file);
       });
     }
@@ -919,6 +1047,7 @@
       document.getElementById('merchantWhatsapp').value = STORE_CONFIG.whatsappNumber || '';
       document.getElementById('merchantChannelUrl').value = STORE_CONFIG.channelUrl || '';
       document.getElementById('merchantNewPin').value = '';
+      document.getElementById('merchantGithubToken').value = githubToken || '';
       renderMerchantLists();
       const modal = document.getElementById('merchantModal');
       modal.classList.remove('hidden');
@@ -1129,11 +1258,16 @@
           description,
           image
         });
-        saveProducts();
+        if (!saveProducts()) {
+          state.products.pop();
+          showToast('تعذر حفظ المنتج: مساحة التخزين ممتلئة، جرّب صورة أصغر أو احذف منتجات قديمة.');
+          return;
+        }
         renderCatalog();
         renderMerchantLists();
         e.target.reset();
-        showToast('تمت إضافة المنتج بنجاح.');
+        showToast(githubToken ? 'تمت الإضافة وجارٍ النشر للزبائن...' : 'تمت إضافة وحفظ المنتج في جهازك.');
+        syncDataToGitHub();
       } catch (_) {
         showToast('تعذر تحميل الصورة، جرّب صورة أخرى.');
       }
@@ -1147,7 +1281,8 @@
       saveProducts();
       renderCatalog();
       renderMerchantLists();
-      showToast('تم حذف المنتج.');
+      showToast(githubToken ? 'تم الحذف وجارٍ التحديث للزبائن...' : 'تم حذف المنتج.');
+      syncDataToGitHub();
     });
 
     document.getElementById('addFlowerForm').addEventListener('submit', async (e) => {
@@ -1171,11 +1306,16 @@
           price,
           image
         });
-        saveFlowers();
+        if (!saveFlowers()) {
+          state.flowers[type].pop();
+          showToast('تعذر حفظ الوردة: مساحة التخزين ممتلئة، جرّب صورة أصغر.');
+          return;
+        }
         renderBuilderFlowers();
         renderMerchantLists();
         e.target.reset();
-        showToast('تمت إضافة الوردة بنجاح.');
+        showToast(githubToken ? 'تمت الإضافة وجارٍ النشر للزبائن...' : 'تمت إضافة وحفظ الوردة في جهازك.');
+        syncDataToGitHub();
       } catch (_) {
         showToast('تعذر تحميل الصورة، جرّب صورة أخرى.');
       }
@@ -1192,7 +1332,8 @@
       renderBuilderFlowers();
       renderBuilderSummary();
       renderMerchantLists();
-      showToast('تم حذف الوردة.');
+      showToast(githubToken ? 'تم الحذف وجارٍ التحديث للزبائن...' : 'تم حذف الوردة.');
+      syncDataToGitHub();
     });
 
     document.getElementById('storeConfigForm').addEventListener('submit', (e) => {
@@ -1204,8 +1345,28 @@
         STORE_CONFIG.merchantPin = newPin;
         document.getElementById('merchantNewPin').value = '';
       }
+      const tokenVal = document.getElementById('merchantGithubToken').value.trim();
+      githubToken = tokenVal;
+      try {
+        if (tokenVal) localStorage.setItem('rosemary_github_token_v1', tokenVal);
+        else localStorage.removeItem('rosemary_github_token_v1');
+      } catch (_) {}
       saveConfig();
-      showToast('تم حفظ الإعدادات بنجاح.');
+      showToast(githubToken ? 'تم حفظ الإعدادات وجارٍ النشر للزبائن...' : 'تم حفظ الإعدادات بنجاح.');
+      syncDataToGitHub();
+    });
+
+    document.getElementById('downloadDataJsonBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(buildPublicPayload())], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'data.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('تم تنزيل ملف data.json بنجاح.');
     });
 
     document.getElementById('mobileMenuBtn').addEventListener('click', () => {
@@ -1403,7 +1564,7 @@
         showToast('جارٍ تحويلك إلى واتساب لإرسال الطلب...');
       } else {
         copyTextFallback(text);
-        showToast('تم نسخ نص الطلب! أضف رقم الواتساب من إعدادات التاجر (حرف ر).');
+        showToast('تم نسخ نص الطلب! أضف رقم الواتساب من إعدادات التاجر.');
       }
     });
 
@@ -1411,7 +1572,7 @@
       if (STORE_CONFIG.channelUrl) {
         window.open(STORE_CONFIG.channelUrl, '_blank', 'noopener,noreferrer');
       } else {
-        showToast('أضف رابط قناة رواد الورد من إعدادات التاجر (اضغط على حرف ر).');
+        showToast('أضف رابط قناة رواد الورد من إعدادات التاجر.');
       }
     });
 
@@ -1424,6 +1585,7 @@
     });
 
     // Init
+    loadPublicDataJson();
     renderCatalog();
     renderBuilderFlowers();
     renderBuilderSummary();
