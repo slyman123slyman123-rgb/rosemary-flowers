@@ -618,7 +618,8 @@
       storeName: 'أزهار رووز ميري',
       whatsappNumber: '',
       channelUrl: '',
-      merchantPin: '1234'
+      merchantPin: '1234',
+      merchantPinHash: ''
     };
     let githubToken = '';
     let localUpdatedAt = 0;
@@ -654,6 +655,7 @@
         if (parsedCfg.whatsappNumber) STORE_CONFIG.whatsappNumber = parsedCfg.whatsappNumber;
         if (parsedCfg.channelUrl) STORE_CONFIG.channelUrl = parsedCfg.channelUrl;
         if (parsedCfg.merchantPin) STORE_CONFIG.merchantPin = parsedCfg.merchantPin;
+        if (parsedCfg.merchantPinHash) STORE_CONFIG.merchantPinHash = parsedCfg.merchantPinHash;
       }
       const savedProducts = localStorage.getItem('rosemary_products_v1');
       if (savedProducts) {
@@ -709,11 +711,20 @@
         touchUpdatedAt();
       } catch (_) {}
     }
+    async function hashPin(pin) {
+      if (window.crypto && window.crypto.subtle) {
+        const data = new TextEncoder().encode('rosemary_salt_' + pin);
+        const buf = await window.crypto.subtle.digest('SHA-256', data);
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      return 'plain_' + pin;
+    }
     function buildPublicPayload() {
       return {
         updatedAt: localUpdatedAt || Date.now(),
         whatsappNumber: STORE_CONFIG.whatsappNumber,
         channelUrl: STORE_CONFIG.channelUrl,
+        merchantPinHash: STORE_CONFIG.merchantPinHash || '',
         products: state.products,
         flowers: state.flowers
       };
@@ -765,6 +776,7 @@
         if (localUpdatedAt && remoteUpdatedAt && remoteUpdatedAt < localUpdatedAt) return;
         if (typeof data.whatsappNumber === 'string') STORE_CONFIG.whatsappNumber = data.whatsappNumber;
         if (typeof data.channelUrl === 'string') STORE_CONFIG.channelUrl = data.channelUrl;
+        if (typeof data.merchantPinHash === 'string' && data.merchantPinHash) STORE_CONFIG.merchantPinHash = data.merchantPinHash;
         if (Array.isArray(data.products)) state.products = data.products;
         if (data.flowers && Array.isArray(data.flowers.natural) && Array.isArray(data.flowers.artificial)) {
           state.flowers = data.flowers;
@@ -1221,10 +1233,17 @@
     });
     document.getElementById('merchantLockCloseBtn').addEventListener('click', closeMerchantLockModal);
     document.getElementById('merchantLockBackdrop').addEventListener('click', closeMerchantLockModal);
-    document.getElementById('merchantLockForm').addEventListener('submit', (e) => {
+    document.getElementById('merchantLockForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const entered = document.getElementById('merchantPinInput').value.trim();
-      if (entered === STORE_CONFIG.merchantPin) {
+      let isValid = false;
+      if (STORE_CONFIG.merchantPinHash) {
+        const enteredHash = await hashPin(entered);
+        isValid = enteredHash === STORE_CONFIG.merchantPinHash;
+      } else {
+        isValid = entered === STORE_CONFIG.merchantPin;
+      }
+      if (isValid) {
         closeMerchantLockModal();
         openMerchantModal();
       } else {
@@ -1336,13 +1355,14 @@
       syncDataToGitHub();
     });
 
-    document.getElementById('storeConfigForm').addEventListener('submit', (e) => {
+    document.getElementById('storeConfigForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       STORE_CONFIG.whatsappNumber = document.getElementById('merchantWhatsapp').value.trim();
       STORE_CONFIG.channelUrl = document.getElementById('merchantChannelUrl').value.trim();
       const newPin = document.getElementById('merchantNewPin').value.trim();
       if (newPin) {
         STORE_CONFIG.merchantPin = newPin;
+        STORE_CONFIG.merchantPinHash = await hashPin(newPin);
         document.getElementById('merchantNewPin').value = '';
       }
       const tokenVal = document.getElementById('merchantGithubToken').value.trim();
