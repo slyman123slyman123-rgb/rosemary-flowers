@@ -508,7 +508,7 @@
             <input id="merchantChannelUrl" type="url" placeholder="https://whatsapp.com/channel/..." class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
           </div>
           <div class="sm:col-span-2">
-            <label for="merchantNewPin" class="block text-xs font-bold text-zinc-300 mb-1">تغيير رمز قفل التاجر (الافتراضي: 1234)</label>
+            <label for="merchantNewPin" class="block text-xs font-bold text-zinc-300 mb-1">تغيير رمز قفل التاجر</label>
             <input id="merchantNewPin" type="text" inputmode="numeric" placeholder="أدخل رمزاً جديداً إذا أردت تغييره" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
           </div>
           <div class="sm:col-span-2">
@@ -618,8 +618,8 @@
       storeName: 'أزهار رووز ميري',
       whatsappNumber: '',
       channelUrl: '',
-      merchantPin: '1234',
-      merchantPinHash: ''
+      merchantPin: '',
+      merchantPinHash: '57f19b1647d623597c09ad21536b292c3348b28610b9fd4cc79b1d8c61f62a4b'
     };
     let githubToken = '';
     let localUpdatedAt = 0;
@@ -654,7 +654,6 @@
         const parsedCfg = JSON.parse(savedCfg);
         if (parsedCfg.whatsappNumber) STORE_CONFIG.whatsappNumber = parsedCfg.whatsappNumber;
         if (parsedCfg.channelUrl) STORE_CONFIG.channelUrl = parsedCfg.channelUrl;
-        if (parsedCfg.merchantPin) STORE_CONFIG.merchantPin = parsedCfg.merchantPin;
         if (parsedCfg.merchantPinHash) STORE_CONFIG.merchantPinHash = parsedCfg.merchantPinHash;
       }
       const savedProducts = localStorage.getItem('rosemary_products_v1');
