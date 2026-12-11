@@ -556,6 +556,10 @@
             </select>
           </div>
           <div>
+            <label for="newFlowerStock" class="block text-xs font-bold text-zinc-300 mb-1">الكمية المتوفرة (اختياري)</label>
+            <input id="newFlowerStock" type="number" min="0" placeholder="فارغ = متوفر دائماً" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
+          </div>
+          <div class="sm:col-span-2">
             <label for="newFlowerImage" class="block text-xs font-bold text-zinc-300 mb-1">صورة الوردة *</label>
             <input id="newFlowerImage" type="file" accept="image/*" required class="w-full text-xs text-zinc-300 file:ml-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-amber-500 file:text-zinc-950 file:font-bold cursor-pointer" />
           </div>
@@ -1329,10 +1333,19 @@
       grid.innerHTML = items.map((f) => {
         const qty = state.builderCounts[f.id] || 0;
         const fname = autoCorrectArabic(f.name);
+        const limited = hasLimitedStock(f);
+        const stockNum = limited ? Number(f.stock) : null;
+        const outOfStock = limited && stockNum <= 0;
+        const stockBadge = limited
+          ? (outOfStock
+            ? `<span class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-rose-600/90 text-white text-[10px] font-extrabold">نفدت الكمية</span>`
+            : `<span class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-amber-500/90 text-zinc-950 text-[10px] font-extrabold">متبقي ${stockNum}</span>`)
+          : '';
         return `
           <div class="rounded-2xl bg-[#141418] border ${qty > 0 ? 'border-amber-500/70 bg-amber-500/5 shadow-lg shadow-amber-500/10' : 'border-zinc-800 hover:border-zinc-700'} overflow-hidden transition-all flex flex-col justify-between group">
             <div data-flower-preview="${f.id}" title="اضغط لمعاينة الصورة كاملة" class="relative overflow-hidden bg-zinc-900 cursor-pointer">
-              <img src="${f.image}" alt="${fname}" class="w-full h-28 sm:h-40 object-cover group-hover:scale-105 transition-transform duration-500" />
+              <img src="${f.image}" alt="${fname}" class="w-full h-28 sm:h-40 object-cover group-hover:scale-105 transition-transform duration-500 ${outOfStock ? 'opacity-50 grayscale' : ''}" />
+              ${stockBadge}
               <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-lg bg-zinc-950/85 border border-amber-500/35 text-amber-300 text-[11px] font-bold">
                 ${formatPriceHtml(f.price)}
               </span>
@@ -1343,7 +1356,7 @@
               <div class="flex items-center justify-between bg-zinc-900/90 rounded-xl p-1 border border-zinc-800">
                 <button type="button" data-flower-dec="${f.id}" aria-label="إنقاص الكمية" class="w-8 h-8 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white font-bold flex items-center justify-center cursor-pointer">−</button>
                 <span class="text-sm font-extrabold text-white px-2">${qty}</span>
-                <button type="button" data-flower-inc="${f.id}" aria-label="زيادة الكمية" class="w-8 h-8 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold flex items-center justify-center cursor-pointer">+</button>
+                <button type="button" data-flower-inc="${f.id}" ${outOfStock ? 'disabled' : ''} aria-label="زيادة الكمية" class="w-8 h-8 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:opacity-40 disabled:cursor-not-allowed text-zinc-950 font-extrabold flex items-center justify-center cursor-pointer">+</button>
               </div>
             </div>
           </div>
@@ -1451,11 +1464,15 @@
             <div class="flex items-center gap-2 min-w-0">
               <img src="${f.image}" alt="${f.name}" class="w-9 h-9 rounded-lg object-cover shrink-0" />
               <div class="min-w-0">
-                <p class="font-bold text-white truncate">${f.name} <span class="text-zinc-400">(${f.typeLabel})</span></p>
-                <p class="text-amber-400">${formatPrice(f.price)}</p>
+                <p class="font-bold text-white truncate">${autoCorrectArabic(f.name)} <span class="text-zinc-400">(${f.typeLabel})</span></p>
+                <p class="text-amber-400">${formatPriceHtml(f.price)}</p>
+                <p class="text-[10px] text-zinc-400 mt-0.5">${hasLimitedStock(f) ? `الكمية: <strong class="text-amber-300">${f.stock}</strong>` : 'متوفر دائماً'}</p>
               </div>
             </div>
-            <button type="button" data-del-flower="${f.id}" data-flower-type="${f.type}" class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 font-bold shrink-0 cursor-pointer">حذف</button>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-edit-flower-stock="${f.id}" data-flower-type="${f.type}" class="px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-amber-300 font-bold cursor-pointer" title="تعديل الكمية المتوفرة">الكمية</button>
+              <button type="button" data-del-flower="${f.id}" data-flower-type="${f.type}" class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 font-bold cursor-pointer">حذف</button>
+            </div>
           </div>
         `).join('');
         const fToggleBtn = allFlowers.length > 3
@@ -1817,6 +1834,8 @@
       const name = autoCorrectArabic(document.getElementById('newFlowerName').value.trim());
       const price = Number(document.getElementById('newFlowerPrice').value);
       const type = document.getElementById('newFlowerType').value;
+      const stockRaw = document.getElementById('newFlowerStock').value.trim();
+      const stock = stockRaw === '' ? null : Math.max(0, Number(stockRaw));
       const fileInput = document.getElementById('newFlowerImage');
       const file = fileInput.files && fileInput.files[0];
 
@@ -1827,12 +1846,14 @@
 
       try {
         const image = await readFileAsDataUrl(file, 240, 0.60);
-        state.flowers[type].push({
+        const flowerObj = {
           id: 'flw-' + Date.now(),
           name,
           price,
           image
-        });
+        };
+        if (stock !== null && !Number.isNaN(stock)) flowerObj.stock = stock;
+        state.flowers[type].push(flowerObj);
         if (!saveFlowers()) {
           state.flowers[type].pop();
           showToast('تعذر حفظ الوردة: مساحة التخزين ممتلئة، جرّب صورة أصغر.');
@@ -1852,6 +1873,37 @@
       if (e.target.closest('#toggleMerchantFlowersBtn')) {
         merchantShowAllFlowers = !merchantShowAllFlowers;
         renderMerchantLists();
+        return;
+      }
+      const stockBtn = e.target.closest('[data-edit-flower-stock]');
+      if (stockBtn) {
+        const id = stockBtn.getAttribute('data-edit-flower-stock');
+        const type = stockBtn.getAttribute('data-flower-type');
+        const flw = (state.flowers[type] || []).find((f) => String(f.id) === String(id));
+        if (!flw) return;
+        const currentVal = hasLimitedStock(flw) ? String(flw.stock) : '';
+        const input = prompt(`أدخل الكمية المتوفرة لـ "${flw.name}" (اتركه فارغاً لجعله متوفراً دائماً):`, currentVal);
+        if (input === null) return;
+        const trimmed = input.trim();
+        if (trimmed === '') {
+          delete flw.stock;
+        } else {
+          const num = Math.max(0, Number(trimmed));
+          if (Number.isNaN(num)) {
+            showToast('يرجى إدخال رقم صحيح.');
+            return;
+          }
+          flw.stock = num;
+          if ((state.builderCounts[flw.id] || 0) > num) {
+            state.builderCounts[flw.id] = num;
+          }
+        }
+        saveFlowers();
+        renderBuilderFlowers();
+        renderBuilderSummary();
+        renderMerchantLists();
+        showToast(githubToken ? 'تم تحديث كمية الوردة وجارٍ النشر...' : 'تم تحديث كمية الوردة.');
+        syncDataToGitHub();
         return;
       }
       const btn = e.target.closest('[data-del-flower]');
@@ -2009,7 +2061,15 @@
       const dec = e.target.closest('[data-flower-dec]');
       if (inc) {
         const id = inc.getAttribute('data-flower-inc');
-        state.builderCounts[id] = (state.builderCounts[id] || 0) + 1;
+        const flower = getAllFlowers().find((f) => String(f.id) === String(id));
+        const nextQty = (state.builderCounts[id] || 0) + 1;
+        if (flower && hasLimitedStock(flower) && nextQty > Number(flower.stock)) {
+          showToast(Number(flower.stock) <= 0
+            ? `عذراً، نفدت كمية "${autoCorrectArabic(flower.name)}" حالياً.`
+            : `الكمية المتوفرة من "${autoCorrectArabic(flower.name)}" هي ${flower.stock} فقط.`);
+          return;
+        }
+        state.builderCounts[id] = nextQty;
         renderBuilderFlowers();
         renderBuilderSummary();
       } else if (dec) {
