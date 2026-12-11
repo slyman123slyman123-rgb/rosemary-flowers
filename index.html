@@ -1290,6 +1290,7 @@
           renderCatalog();
           renderBuilderFlowers();
           renderMerchantLists();
+          tryOpenProductFromUrl();
         }
         if (!STORE_CONFIG.merchantPinHash && STORE_CONFIG.merchantPin && STORE_CONFIG.merchantPin !== '1234') {
           STORE_CONFIG.merchantPinHash = await hashPin(STORE_CONFIG.merchantPin);
@@ -1447,31 +1448,57 @@
       }, 3600);
     }
 
+    function compressImageElement(img, maxWidth, quality, fallbackResult) {
+      try {
+        const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        return canvas.toDataURL('image/jpeg', quality);
+      } catch (_) {
+        return fallbackResult || null;
+      }
+    }
+
     function readFileAsDataUrl(file, maxWidth = 560, quality = 0.62) {
       return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = () => reject(new Error('تعذر قراءة الصورة'));
-        reader.onload = () => {
-          const img = new Image();
-          img.onerror = () => resolve(reader.result);
-          img.onload = () => {
-            try {
-              const scale = img.width > maxWidth ? maxWidth / img.width : 1;
-              const w = Math.round(img.width * scale);
-              const h = Math.round(img.height * scale);
-              const canvas = document.createElement('canvas');
-              canvas.width = w;
-              canvas.height = h;
-              const ctx = canvas.getContext('2d');
-              ctx.drawImage(img, 0, 0, w, h);
-              resolve(canvas.toDataURL('image/jpeg', quality));
-            } catch (_) {
-              resolve(reader.result);
-            }
+        const fallbackReader = () => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('تعذر قراءة الصورة'));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => resolve(reader.result);
+            img.onload = () => resolve(compressImageElement(img, maxWidth, quality, reader.result));
+            img.src = reader.result;
           };
-          img.src = reader.result;
+          reader.readAsDataURL(file);
         };
-        reader.readAsDataURL(file);
+
+        try {
+          if (typeof URL !== 'undefined' && URL.createObjectURL) {
+            const objUrl = URL.createObjectURL(file);
+            const img = new Image();
+            img.onload = () => {
+              const out = compressImageElement(img, maxWidth, quality, null);
+              URL.revokeObjectURL(objUrl);
+              if (out) resolve(out);
+              else fallbackReader();
+            };
+            img.onerror = () => {
+              URL.revokeObjectURL(objUrl);
+              fallbackReader();
+            };
+            img.src = objUrl;
+          } else {
+            fallbackReader();
+          }
+        } catch (_) {
+          fallbackReader();
+        }
       });
     }
 
@@ -2876,24 +2903,27 @@
           return;
         }
 
+        let image = '';
         try {
-          const image = await readFileAsDataUrl(file, 640, 0.68);
-          state.bouquetPresets.unshift({
-            id: 'preset-' + Date.now(),
-            title,
-            wrapColor,
-            rules,
-            image
-          });
-          saveCatalogState();
-          renderMerchantPresetList();
-          renderBuilderSummary();
-          addPresetForm.reset();
-          showToast('تم حفظ صورة المعاينة بنجاح!');
-          await syncDataToGitHub(true);
+          image = await readFileAsDataUrl(file, 560, 0.65);
         } catch (err) {
           showToast('تعذر قراءة الصورة، جرّب صورة أخرى.');
+          return;
         }
+        if (!Array.isArray(state.bouquetPresets)) state.bouquetPresets = [];
+        state.bouquetPresets.unshift({
+          id: 'preset-' + Date.now(),
+          title,
+          wrapColor,
+          rules,
+          image
+        });
+        saveCatalogState();
+        renderMerchantPresetList();
+        renderBuilderSummary();
+        addPresetForm.reset();
+        showToast('تم حفظ صورة المعاينة بنجاح!');
+        syncDataToGitHub(true);
       });
     }
 
@@ -3317,14 +3347,29 @@
     });
 
     // Init
-    window._publicDataReady = loadPublicDataJson().then(() => {
+    let _openedFromUrlId = null;
+    function tryOpenProductFromUrl() {
       const prodId = new URLSearchParams(window.location.search).get('product');
-      if (prodId) {
-        const found = state.products.find((p) => String(p.id) === String(prodId));
-        if (found) openProductPreview(found);
+      if (!prodId || _openedFromUrlId === String(prodId)) return false;
+      const found = state.products.find((p) => String(p.id) === String(prodId));
+      if (found) {
+        _openedFromUrlId = String(prodId);
+        openProductPreview(found);
+        return true;
+      }
+      return false;
+    }
+
+    window._publicDataReady = loadPublicDataJson().then(() => {
+      if (!tryOpenProductFromUrl()) {
+        const prodId = new URLSearchParams(window.location.search).get('product');
+        if (prodId) showToast('عذراً، لم يتم العثور على هذا المنتج.');
       }
     });
     renderCatalog();
+    if (new URLSearchParams(window.location.search).get('product') && !tryOpenProductFromUrl()) {
+      showToast('جاري فتح المنتج...');
+    }
     renderBuilderFlowers();
     renderBuilderSummary();
     renderCart();
