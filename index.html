@@ -203,6 +203,13 @@
               <button type="button" data-cat="gifts" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500/40 transition-colors cursor-pointer">هدايا وشوكولاتة</button>
               <button type="button" data-cat="birthdays" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500/40 transition-colors cursor-pointer">أعياد ميلاد</button>
             </div>
+            <div id="budgetFilters" class="flex flex-wrap items-center gap-2">
+              <span class="text-[11px] font-bold text-zinc-400 ml-1">حسب الميزانية:</span>
+              <button type="button" data-budget="all" class="budget-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 transition-colors cursor-pointer">كل الأسعار</button>
+              <button type="button" data-budget="low" class="budget-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500/40 transition-colors cursor-pointer">باقات اقتصادية</button>
+              <button type="button" data-budget="mid" class="budget-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500/40 transition-colors cursor-pointer">باقات متوسطة</button>
+              <button type="button" data-budget="high" class="budget-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500/40 transition-colors cursor-pointer">باقات فاخرة</button>
+            </div>
           </div>
         </div>
 
@@ -308,6 +315,15 @@
                 <span class="shrink-0">لون الغلاف</span>
                 <span id="builderWrapSummary" class="font-bold text-amber-300 text-left break-words">—</span>
               </div>
+              <div id="builderPromoBox" class="hidden pt-2 border-t border-zinc-800/80 space-y-2">
+                <label for="builderPromoInput" class="block text-xs font-bold text-amber-300">هل لديك كود خصم؟</label>
+                <div class="flex items-center gap-2">
+                  <input id="builderPromoInput" type="text" placeholder="أدخل كود الخصم (مثال: 1324r)" class="flex-1 px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-xs text-white" />
+                  <button id="applyBuilderPromoBtn" type="button" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold cursor-pointer">تطبيق</button>
+                  <button id="clearBuilderPromoBtn" type="button" class="hidden px-2.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-bold cursor-pointer">إلغاء</button>
+                </div>
+                <p id="builderPromoStatus" class="hidden text-xs font-bold"></p>
+              </div>
               <div class="flex items-center justify-between text-base font-black pt-2 border-t border-zinc-800/80">
                 <span class="text-white">مجموع سعر الباقة</span>
                 <span id="builderTotalPrice" class="text-amber-400 text-lg">0 ل.س</span>
@@ -336,6 +352,46 @@
     </section>
 
     <!-- Store Info Section -->
+    <!-- Expat Gift & Trust Section -->
+    <section class="py-12 sm:py-14 border-b border-zinc-900 bg-gradient-to-b from-[#111116] to-[#0b0b0d]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        <div class="rounded-3xl bg-[#141418] border gold-border p-6 sm:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 gold-glow">
+          <div class="space-y-2.5 max-w-2xl">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-extrabold">
+              🌍 خدمة المغتربين — فاجئ أهلك
+            </span>
+            <h2 class="text-xl sm:text-2xl font-black text-white">أرسل باقة ورد لأهلك في صيدا ودرعا وأنت في الغربة</h2>
+            <p class="text-sm text-zinc-400 leading-relaxed">
+              اختر الباقة أو صمّمها على ذوقك، مع إمكانية الدفع بالحوالة، كتابة بطاقة إهداء مجانية، وتصوير الباقة لك قبل التوصيل لتطمئن على كل التفاصيل.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 shrink-0">
+            <a href="#catalog" class="px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-sm transition-colors">
+              اختر هدية الآن
+            </a>
+            <a href="#builder" class="px-5 py-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-bold text-sm transition-colors">
+              صمم باقة خاصة
+            </a>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="p-5 rounded-2xl bg-[#141418] border border-zinc-800 space-y-2">
+            <div class="text-amber-400 font-extrabold text-sm">📸 تصوير قبل التسليم</div>
+            <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">نرسل لك صورة واضحة للباقة بعد تنسيقها مباشرة قبل خروجها مع شركة التوصيل.</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-[#141418] border border-zinc-800 space-y-2">
+            <div class="text-amber-400 font-extrabold text-sm">⚡ تجهيز وتوصيل سريع</div>
+            <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">تجهيز الباقات خلال 30 إلى 120 دقيقة داخل صيدا ودرعا مع بطاقة إهداء مجانية.</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-[#141418] border border-zinc-800 space-y-2">
+            <div class="text-amber-400 font-extrabold text-sm">🎨 خيارات ألوان متعددة</div>
+            <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">المنتجات التي تظهر بصورتين بلونين مختلفين يمكنك اختيار اللون المفضل لديك في الملاحظات.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section id="info" class="scroll-mt-24 py-14 sm:py-16">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="mb-8">
@@ -572,6 +628,39 @@
         <div id="merchantFlowerList" class="space-y-2 pt-2 border-t border-zinc-800/80"></div>
       </div>
 
+      <!-- 2.5 Promo Codes Management (Custom Builder Only) -->
+      <div class="p-5 rounded-2xl bg-zinc-900/70 border border-zinc-800 space-y-4">
+        <h4 class="text-base font-extrabold text-amber-300 flex items-center gap-2">
+          <i data-lucide="ticket" class="w-4 h-4"></i>
+          <span>تفعيل كود خصم (قسم صمم باقتك على ذوقك)</span>
+        </h4>
+        <form id="addPromoCodeForm" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="newPromoCode" class="block text-xs font-bold text-zinc-300 mb-1">كود الخصم *</label>
+            <input id="newPromoCode" type="text" required placeholder="مثال: 1324r" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
+          </div>
+          <div>
+            <label for="newPromoPercent" class="block text-xs font-bold text-zinc-300 mb-1">نسبة الحسم (%) *</label>
+            <input id="newPromoPercent" type="number" min="1" max="99" required placeholder="10" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
+          </div>
+          <div>
+            <label for="newPromoDuration" class="block text-xs font-bold text-zinc-300 mb-1">المدة / الصلاحية *</label>
+            <select id="newPromoDuration" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white cursor-pointer">
+              <option value="once">لمرة واحدة</option>
+              <option value="week">لمدة أسبوع</option>
+              <option value="month">لمدة شهر</option>
+              <option value="unlimited">مفتوح (بدون انتهاء)</option>
+            </select>
+          </div>
+          <div class="sm:col-span-3">
+            <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-sm cursor-pointer">
+              + تفعيل كود الخصم
+            </button>
+          </div>
+        </form>
+        <div id="merchantPromoList" class="space-y-2 pt-2 border-t border-zinc-800/80"></div>
+      </div>
+
       <!-- 3. Store WhatsApp & Channel Settings -->
       <div class="p-5 rounded-2xl bg-zinc-900/70 border border-zinc-800 space-y-3">
         <h4 class="text-base font-extrabold text-emerald-400 flex items-center gap-2">
@@ -688,8 +777,14 @@
         <div class="space-y-2 p-3 rounded-2xl bg-zinc-900/70 border border-zinc-800">
           <p class="text-xs font-extrabold text-amber-300">بيانات التوصيل السريعة</p>
           <input id="cartReceiverName" type="text" placeholder="اسم المستلم" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-xs text-white" />
+          <input id="cartReceiverPhone" type="tel" placeholder="رقم هاتف المستلم (مهم للهدايا)" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-xs text-white text-right" />
           <input id="cartDeliveryAddress" type="text" placeholder="العنوان (صيدا، درعا — المنطقة)" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-xs text-white" />
           <input id="cartDeliveryTime" type="text" placeholder="موعد التوصيل (مثال: اليوم الساعة 5 مساءً)" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-xs text-white" />
+          <input id="cartGiftNote" type="text" placeholder="نص بطاقة الإهداء (اختياري – مجانية)" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-xs text-white" />
+          <div class="pt-1 text-[11px] text-amber-300/90 space-y-0.5 font-semibold">
+            <p>💳 الدفع: عند الاستلام أو بالحوالة</p>
+            <p>🚚 التوصيل مأجور ويُحدّد حسب المنطقة (30 – 120 دقيقة)</p>
+          </div>
         </div>
         <div class="flex items-center justify-between text-base font-black">
           <span class="text-zinc-300">المجموع الكلي</span>
@@ -727,8 +822,33 @@
           <input id="customerPhone" type="tel" required placeholder="09xxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white text-right" />
         </div>
         <div>
+          <label for="customerRecipientPhone" class="block text-xs font-bold text-zinc-300 mb-1.5">رقم هاتف المستلم (إذا كان الطلب هدية لشخص آخر)</label>
+          <input id="customerRecipientPhone" type="tel" placeholder="09xxxxxxxx (اختياري)" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white text-right" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="customerArea" class="block text-xs font-bold text-zinc-300 mb-1.5">منطقة التوصيل</label>
+            <select id="customerArea" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white cursor-pointer">
+              <option value="">اختر المنطقة...</option>
+              <option value="صيدا">صيدا</option>
+              <option value="أم المياذن">أم المياذن</option>
+              <option value="نصيب">نصيب</option>
+              <option value="درعا المحطة">درعا المحطة</option>
+              <option value="درعا البلد">درعا البلد</option>
+              <option value="منطقة أخرى في درعا">منطقة أخرى في درعا</option>
+            </select>
+          </div>
+          <div>
+            <label for="customerPaymentMethod" class="block text-xs font-bold text-zinc-300 mb-1.5">طريقة الدفع</label>
+            <select id="customerPaymentMethod" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white cursor-pointer">
+              <option value="الدفع عند الاستلام">الدفع عند الاستلام</option>
+              <option value="حوالة مالية (مغتربين / دفع مسبق)">حوالة مالية (مغتربين / دفع مسبق)</option>
+            </select>
+          </div>
+        </div>
+        <div>
           <label for="customerAddress" class="block text-xs font-bold text-zinc-300 mb-1.5">العنوان / تفاصيل التوصيل</label>
-          <input id="customerAddress" type="text" placeholder="صيدا، درعا — الحي أو المعلم القريب" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
+          <input id="customerAddress" type="text" placeholder="الحي أو المعلم القريب" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
           <div class="mt-2 flex items-center gap-2 flex-wrap">
             <button id="getLocationBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-bold text-amber-300 transition-colors cursor-pointer">
               <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
@@ -743,8 +863,12 @@
           <input id="customerDeliveryTime" type="text" placeholder="مثال: اليوم بعد ساعة / غداً الساعة 4 عصراً" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
         </div>
         <div>
-          <label for="customerNotes" class="block text-xs font-bold text-zinc-300 mb-1.5">ملاحظات إضافية</label>
-          <textarea id="customerNotes" rows="2" placeholder="أي تفاصيل إضافية أو رسالة..." class="w-full px-3.5 py-2 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white resize-none"></textarea>
+          <label for="customerGiftNote" class="block text-xs font-bold text-zinc-300 mb-1.5">نص بطاقة الإهداء (مجانية)</label>
+          <input id="customerGiftNote" type="text" placeholder="اكتب عبارة الإهداء التي تُرفق مع الباقة..." class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
+        </div>
+        <div>
+          <label for="customerNotes" class="block text-xs font-bold text-zinc-300 mb-1.5">ملاحظات إضافية (أو تحديد اللون المطلوب)</label>
+          <textarea id="customerNotes" rows="2" placeholder="اكتب اللون المفضل إذا كانت الباقة بصورتين بلونين، أو أي تفاصيل أخرى..." class="w-full px-3.5 py-2 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white resize-none"></textarea>
         </div>
 
         <div class="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-xl px-3 py-2.5 font-semibold space-y-1">
@@ -769,9 +893,10 @@
   </div>
 
   <!-- Toast -->
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-2xl bg-zinc-900 border border-amber-500/40 text-white text-sm font-bold shadow-2xl items-center gap-2.5">
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-2xl bg-zinc-900 border border-amber-500/40 text-white text-sm font-bold shadow-2xl items-center gap-3">
     <i data-lucide="check-circle" class="w-4 h-4 text-amber-400 shrink-0"></i>
     <span id="toastText"></span>
+    <button id="toastOpenCartBtn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold cursor-pointer">عرض السلة</button>
   </div>
 
   <!-- Product Preview Modal (Lightbox) -->
@@ -886,6 +1011,8 @@
       selectedWrap: '',
       giftCardEnabled: false,
       giftMessage: '',
+      builderPromoCode: '',
+      promoCodes: [],
       cart: [],
       directOrderItem: null,
       customerLocationUrl: ''
@@ -901,6 +1028,11 @@
         if (parsedCfg.instagramUrl) STORE_CONFIG.instagramUrl = parsedCfg.instagramUrl;
         if (parsedCfg.facebookUrl) STORE_CONFIG.facebookUrl = parsedCfg.facebookUrl;
         if (parsedCfg.merchantPinHash) STORE_CONFIG.merchantPinHash = parsedCfg.merchantPinHash;
+      }
+      const savedPromos = localStorage.getItem('rosemary_promos_v1');
+      if (savedPromos) {
+        const parsedPromos = JSON.parse(savedPromos);
+        if (Array.isArray(parsedPromos)) state.promoCodes = parsedPromos;
       }
       const savedProducts = localStorage.getItem('rosemary_products_v1');
       if (savedProducts) {
@@ -979,6 +1111,12 @@
       try { localStorage.setItem('rosemary_flowers_v1', JSON.stringify(state.flowers)); } catch (_) {}
       return true;
     }
+    function savePromoCodes() {
+      touchUpdatedAt();
+      idbSet('promoCodes', state.promoCodes);
+      try { localStorage.setItem('rosemary_promos_v1', JSON.stringify(state.promoCodes)); } catch (_) {}
+      return true;
+    }
     function saveCart() {
       try { localStorage.setItem('rosemary_cart_v1', JSON.stringify(state.cart)); } catch (_) {}
     }
@@ -1005,7 +1143,8 @@
         facebookUrl: STORE_CONFIG.facebookUrl,
         merchantPinHash: STORE_CONFIG.merchantPinHash || '',
         products: state.products,
-        flowers: state.flowers
+        flowers: state.flowers,
+        promoCodes: state.promoCodes
       };
     }
     function utf8ToBase64(str) {
@@ -1057,7 +1196,9 @@
         if (idbUpdatedAt >= localUpdatedAt) {
           const idbProds = await idbGet('products');
           const idbFlowers = await idbGet('flowers');
+          const idbPromos = await idbGet('promoCodes');
           if (Array.isArray(idbProds)) state.products = idbProds;
+          if (Array.isArray(idbPromos)) state.promoCodes = idbPromos;
           if (idbFlowers && Array.isArray(idbFlowers.natural) && Array.isArray(idbFlowers.artificial)) {
             state.flowers = idbFlowers;
           }
@@ -1080,6 +1221,7 @@
         if (typeof data.facebookUrl === 'string') STORE_CONFIG.facebookUrl = data.facebookUrl;
         if (typeof data.merchantPinHash === 'string' && data.merchantPinHash) STORE_CONFIG.merchantPinHash = data.merchantPinHash;
         if (Array.isArray(data.products)) state.products = data.products;
+        if (Array.isArray(data.promoCodes)) state.promoCodes = data.promoCodes;
         if (data.flowers && Array.isArray(data.flowers.natural) && Array.isArray(data.flowers.artificial)) {
           state.flowers = data.flowers;
         }
@@ -1089,10 +1231,12 @@
         }
         idbSet('products', state.products);
         idbSet('flowers', state.flowers);
+        idbSet('promoCodes', state.promoCodes);
         if (remoteUpdatedAt) idbSet('updatedAt', remoteUpdatedAt);
         try {
           localStorage.setItem('rosemary_products_v1', JSON.stringify(state.products));
           localStorage.setItem('rosemary_flowers_v1', JSON.stringify(state.flowers));
+          localStorage.setItem('rosemary_promos_v1', JSON.stringify(state.promoCodes));
           localStorage.setItem('rosemary_config_v1', JSON.stringify(STORE_CONFIG));
         } catch (_) {}
       } catch (_) {
@@ -1157,6 +1301,16 @@
       [/\bاخضر\b/g, 'أخضر'],
       [/\bاكسسوار\b/g, 'إكسسوار'],
       [/\bب اي\b/g, 'بأي'],
+      [/\bل اي\b/g, 'لأي'],
+      [/\bبافخم\b/g, 'بأفخم'],
+      [/\bالباقه\b/g, 'الباقة'],
+      [/\bتشكيله\b/g, 'تشكيلة'],
+      [/\bمنسقه\b/g, 'منسقة'],
+      [/\bمغلفه\b/g, 'مغلفة'],
+      [/\bالمناسبه\b/g, 'المناسبة'],
+      [/\bتناسب جميع مناسبات\b/g, 'تناسب جميع المناسبات'],
+      [/\bالطبيعيه\b/g, 'الطبيعية'],
+      [/\bالصناعيه\b/g, 'الصناعية'],
       [/\bمديل\b/g, 'موديل']
     ];
 
@@ -1191,17 +1345,19 @@
       return count + ' وردة';
     }
 
-    function showToast(msg) {
+    function showToast(msg, showCartBtn = false) {
       const toast = document.getElementById('toast');
       const text = document.getElementById('toastText');
+      const cartBtn = document.getElementById('toastOpenCartBtn');
       text.textContent = msg;
+      if (cartBtn) cartBtn.classList.toggle('hidden', !showCartBtn);
       toast.classList.remove('hidden');
       toast.classList.add('flex');
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => {
         toast.classList.add('hidden');
         toast.classList.remove('flex');
-      }, 3200);
+      }, 3600);
     }
 
     function readFileAsDataUrl(file, maxWidth = 560, quality = 0.62) {
@@ -1304,18 +1460,41 @@
       `;
     }
 
+    function getDisplayProductName(p) {
+      const base = autoCorrectArabic(p.name);
+      const sameNameItems = state.products.filter((x) => autoCorrectArabic(x.name) === base);
+      if (sameNameItems.length <= 1) return base;
+      const idx = sameNameItems.findIndex((x) => x.id === p.id);
+      const catLabel = CATEGORY_LABELS[p.category] || '';
+      return idx > 0 ? `${base} — موديل ${idx + 1}${catLabel ? ' (' + catLabel + ')' : ''}` : `${base}${catLabel ? ' (' + catLabel + ')' : ''}`;
+    }
+
     function renderFeaturedLarge() {
       const wrap = document.getElementById('featuredLargeSection');
       const grid = document.getElementById('featuredLargeGrid');
-      if (!wrap || !grid) return;
+      if (!wrap || !grid) return [];
+      const isDefaultView = state.activeCategory === 'all' && !state.searchQuery.trim() && (!state.budgetFilter || state.budgetFilter === 'all') && state.sortBy === 'default';
+      if (!isDefaultView) {
+        wrap.classList.add('hidden');
+        return [];
+      }
       const available = state.products.filter((p) => !hasLimitedStock(p) || Number(p.stock) > 0);
       if (available.length < 2) {
         wrap.classList.add('hidden');
-        return;
+        return [];
       }
       const picks = available.slice(0, 3);
       wrap.classList.remove('hidden');
-      grid.innerHTML = picks.map((p) => renderProductCard(p, true)).join('');
+      grid.innerHTML = picks.map((p) => renderProductCard({ ...p, name: getDisplayProductName(p) }, true)).join('');
+      return picks.map((p) => p.id);
+    }
+
+    function getBudgetBounds() {
+      const prices = state.products.map((p) => Number(p.price) || 0).filter((n) => n > 0).sort((a, b) => a - b);
+      if (!prices.length) return { lowMax: 0, midMax: 0 };
+      const lowMax = prices[Math.floor((prices.length - 1) * 0.33)];
+      const midMax = prices[Math.floor((prices.length - 1) * 0.67)];
+      return { lowMax, midMax };
     }
 
     function renderCatalog() {
@@ -1323,7 +1502,7 @@
       const empty = document.getElementById('catalogEmpty');
       const q = state.searchQuery.trim().toLowerCase();
 
-      renderFeaturedLarge();
+      const featuredIds = renderFeaturedLarge();
 
       if (isCatalogLoading && state.products.length === 0) {
         grid.innerHTML = '';
@@ -1332,12 +1511,19 @@
         return;
       }
 
+      const { lowMax, midMax } = getBudgetBounds();
       let filtered = state.products.filter((p) => {
+        if (featuredIds.includes(p.id) && state.products.length > featuredIds.length) return false;
         const matchCat = state.activeCategory === 'all' || p.category === state.activeCategory;
-        const n = autoCorrectArabic(p.name).toLowerCase();
+        const dispName = getDisplayProductName(p).toLowerCase();
         const d = autoCorrectArabic(p.description).toLowerCase();
-        const matchQ = !q || n.includes(q) || d.includes(q) || (p.name || '').toLowerCase().includes(q);
-        return matchCat && matchQ;
+        const matchQ = !q || dispName.includes(q) || d.includes(q) || (p.name || '').toLowerCase().includes(q);
+        const price = Number(p.price) || 0;
+        let matchBudget = true;
+        if (state.budgetFilter === 'low') matchBudget = price <= lowMax;
+        else if (state.budgetFilter === 'mid') matchBudget = price > lowMax && price <= midMax;
+        else if (state.budgetFilter === 'high') matchBudget = price > midMax;
+        return matchCat && matchQ && matchBudget;
       });
 
       if (state.sortBy === 'price-asc') {
@@ -1355,7 +1541,7 @@
         return;
       }
       empty.classList.add('hidden');
-      grid.innerHTML = filtered.map((p) => renderProductCard(p, false)).join('');
+      grid.innerHTML = filtered.map((p) => renderProductCard({ ...p, name: getDisplayProductName(p) }, false)).join('');
       if (window.lucide) lucide.createIcons();
     }
 
@@ -1434,11 +1620,50 @@
       return { selected, totalCount, totalPrice };
     }
 
+    function getUsedPromos() {
+      try {
+        const raw = localStorage.getItem('rosemary_used_promos_v1');
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function markPromoUsed(code) {
+      if (!code) return;
+      const clean = String(code).trim().toLowerCase();
+      const used = getUsedPromos();
+      if (!used.includes(clean)) {
+        used.push(clean);
+        try { localStorage.setItem('rosemary_used_promos_v1', JSON.stringify(used)); } catch (_) {}
+      }
+    }
+
+    function validateBuilderPromo(rawCode) {
+      const clean = String(rawCode || '').trim().toLowerCase();
+      if (!clean) return { valid: false, reason: '' };
+      const promo = state.promoCodes.find((p) => String(p.code || '').trim().toLowerCase() === clean);
+      if (!promo || promo.active === false) {
+        return { valid: false, reason: 'كود الخصم غير صالح أو غير مفعّل حالياً.' };
+      }
+      if (promo.expiresAt && Date.now() > Number(promo.expiresAt)) {
+        return { valid: false, reason: 'انتهت صلاحية هذا الكود.' };
+      }
+      if (promo.duration === 'once' && getUsedPromos().includes(clean)) {
+        return { valid: false, reason: 'تم استخدام هذا الكود مسبقاً (صالح لمرة واحدة فقط).' };
+      }
+      return { valid: true, promo };
+    }
+
     function renderBuilderSummary() {
       const list = document.getElementById('builderSummaryList');
       const countEl = document.getElementById('builderTotalCount');
       const wrapEl = document.getElementById('builderWrapSummary');
       const priceEl = document.getElementById('builderTotalPrice');
+      const promoBox = document.getElementById('builderPromoBox');
+      const promoStatus = document.getElementById('builderPromoStatus');
+      const clearPromoBtn = document.getElementById('clearBuilderPromoBtn');
 
       const { selected, totalCount, totalPrice } = getBuilderSummaryData();
 
@@ -1465,13 +1690,65 @@
 
       countEl.textContent = formatRoseWord(totalCount);
       wrapEl.textContent = state.selectedWrap.trim() || '—';
-      priceEl.innerHTML = formatPriceHtml(totalPrice);
+
+      if (promoBox) {
+        promoBox.classList.toggle('hidden', totalCount === 0);
+      }
+
+      const check = validateBuilderPromo(state.builderPromoCode);
+      if (totalCount > 0 && check.valid) {
+        const pct = Number(check.promo.percent) || 0;
+        const discounted = Math.max(0, Math.round(totalPrice * (1 - pct / 100)));
+        priceEl.innerHTML = `<span class="inline-flex flex-col items-end"><span class="text-xs text-zinc-400 line-through">${formatPrice(totalPrice)}</span><span>${formatPriceHtml(discounted)}</span></span>`;
+        if (promoStatus) {
+          promoStatus.textContent = `تم تطبيق كود ${check.promo.code} (حسم ${pct}%): المجموع ${formatPrice(totalPrice)} — بعد الحسم ${formatPrice(discounted)}`;
+          promoStatus.className = 'text-xs font-bold text-emerald-400';
+          promoStatus.classList.remove('hidden');
+        }
+        if (clearPromoBtn) clearPromoBtn.classList.remove('hidden');
+      } else {
+        priceEl.innerHTML = formatPriceHtml(totalPrice);
+        if (promoStatus) {
+          if (state.builderPromoCode && check.reason) {
+            promoStatus.textContent = check.reason;
+            promoStatus.className = 'text-xs font-bold text-rose-400';
+            promoStatus.classList.remove('hidden');
+          } else {
+            promoStatus.classList.add('hidden');
+          }
+        }
+        if (clearPromoBtn) clearPromoBtn.classList.toggle('hidden', !state.builderPromoCode);
+      }
     }
 
     let merchantShowAllProducts = false;
     let merchantShowAllFlowers = false;
 
+    function renderMerchantPromoList() {
+      const promoList = document.getElementById('merchantPromoList');
+      if (!promoList) return;
+      if (!state.promoCodes.length) {
+        promoList.innerHTML = '<p class="text-xs text-zinc-500">لا توجد أكواد خصم مفعلة حالياً.</p>';
+        return;
+      }
+      const durLabels = { once: 'لمرة واحدة', week: 'لمدة أسبوع', month: 'لمدة شهر', unlimited: 'مفتوح' };
+      promoList.innerHTML = state.promoCodes.map((p) => {
+        const expired = p.expiresAt && Date.now() > Number(p.expiresAt);
+        const expText = p.expiresAt ? new Date(Number(p.expiresAt)).toLocaleDateString('ar-SY') : (durLabels[p.duration] || 'مفتوح');
+        return `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs">
+            <div class="space-y-0.5">
+              <p class="font-extrabold text-amber-300">${p.code} <span class="text-white">— حسم ${p.percent}%</span></p>
+              <p class="text-[11px] text-zinc-400">${durLabels[p.duration] || ''} ${p.expiresAt ? `(ينتهي: ${expText})` : ''} • ${expired ? '<span class="text-rose-400">منتهي</span>' : '<span class="text-emerald-400">مفعّل</span>'}</p>
+            </div>
+            <button type="button" data-del-promo="${p.code}" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 font-bold cursor-pointer">حذف</button>
+          </div>
+        `;
+      }).join('');
+    }
+
     function renderMerchantLists() {
+      renderMerchantPromoList();
       const prodList = document.getElementById('merchantProductList');
       const flowerList = document.getElementById('merchantFlowerList');
 
@@ -1581,11 +1858,29 @@
         state.giftCardEnabled && state.giftMessage.trim() ? `رسالة الإهداء: "${state.giftMessage.trim()}"` : ''
       ].filter(Boolean).join(' | ');
 
+      const check = validateBuilderPromo(state.builderPromoCode);
+      let finalPrice = totalPrice;
+      let promoInfo = null;
+      if (check.valid) {
+        const pct = Number(check.promo.percent) || 0;
+        finalPrice = Math.max(0, Math.round(totalPrice * (1 - pct / 100)));
+        promoInfo = { code: check.promo.code, percent: pct, duration: check.promo.duration, originalPrice: totalPrice };
+        if (check.promo.duration === 'once') {
+          markPromoUsed(check.promo.code);
+        }
+      }
+
+      const promoMeta = promoInfo ? `كود خصم ${promoInfo.code} (${promoInfo.percent}%): المجموع ${formatPrice(promoInfo.originalPrice)} بعد الحسم ${formatPrice(finalPrice)}` : '';
+      const allMeta = [details, extras, promoMeta].filter(Boolean).join(' — ');
+
       return {
         id: 'custom-' + Date.now(),
         name: `باقة مصممة (${formatRoseWord(totalCount)})`,
-        meta: extras ? `${details} — ${extras}` : details,
-        price: totalPrice,
+        meta: allMeta,
+        price: finalPrice,
+        originalPrice: promoInfo ? promoInfo.originalPrice : totalPrice,
+        promoCode: promoInfo ? promoInfo.code : '',
+        promoPercent: promoInfo ? promoInfo.percent : 0,
         qty: 1
       };
     }
@@ -1655,15 +1950,24 @@
 
     function buildOrderSummaryText(name, phone, address, deliveryTime, notes) {
       const items = state.directOrderItem ? [state.directOrderItem] : state.cart;
-      const total = items.reduce((s, i) => s + i.price * i.qty, 0);
+      const originalSubtotal = items.reduce((s, i) => s + (i.originalPrice || i.price) * i.qty, 0);
+      const finalTotal = items.reduce((s, i) => s + i.price * i.qty, 0);
+      const hasDiscount = originalSubtotal > finalTotal;
+      const recipientPhone = (document.getElementById('customerRecipientPhone')?.value || '').trim();
+      const area = (document.getElementById('customerArea')?.value || '').trim();
+      const paymentMethod = (document.getElementById('customerPaymentMethod')?.value || 'الدفع عند الاستلام').trim();
+      const giftNote = (document.getElementById('customerGiftNote')?.value || '').trim();
       const baseUrl = getStoreBaseUrl();
 
       const lines = [
         `طلب جديد — ${STORE_CONFIG.storeName}`,
         `اسم المستلم: ${name || 'غير محدد'}`,
-        `الهاتف: ${phone || 'غير محدد'}`,
+        `هاتف المرسل / الطالب: ${phone || 'غير محدد'}`,
+        recipientPhone ? `هاتف المستلم: ${recipientPhone}` : '',
+        area ? `المنطقة: ${area}` : '',
         address ? `العنوان: ${address}` : '',
         deliveryTime ? `موعد التوصيل: ${deliveryTime}` : '',
+        `طريقة الدفع: ${paymentMethod}`,
         state.customerLocationUrl ? `الموقع على الخريطة: ${state.customerLocationUrl}` : '',
         '--- تفاصيل الطلب ---',
         ...items.map((i, idx) => {
@@ -1673,7 +1977,10 @@
             : '';
           return `${idx + 1}. ${i.name} × ${i.qty} = ${formatPrice(i.price * i.qty)}${metaLine}${imgLine}`;
         }),
-        `المجموع الكلي: ${formatPrice(total)}`,
+        giftNote ? `بطاقة الإهداء (مجانية): ${giftNote}` : '',
+        hasDiscount
+          ? `المجموع ${originalSubtotal.toLocaleString('en-US')} بعد الحسم ${finalTotal.toLocaleString('en-US')} ل.س (قبل أجرة التوصيل)`
+          : `المجموع (قبل أجرة التوصيل): ${formatPrice(finalTotal)}`,
         notes ? `ملاحظات: ${notes}` : ''
       ].filter(Boolean);
 
@@ -1683,16 +1990,24 @@
     function openCheckoutModal(directItem = null) {
       state.directOrderItem = directItem;
       const cName = document.getElementById('cartReceiverName');
+      const cPhone = document.getElementById('cartReceiverPhone');
       const cAddr = document.getElementById('cartDeliveryAddress');
       const cTime = document.getElementById('cartDeliveryTime');
+      const cGift = document.getElementById('cartGiftNote');
       if (cName && cName.value.trim() && !document.getElementById('customerName').value.trim()) {
         document.getElementById('customerName').value = cName.value.trim();
+      }
+      if (cPhone && cPhone.value.trim() && !document.getElementById('customerRecipientPhone').value.trim()) {
+        document.getElementById('customerRecipientPhone').value = cPhone.value.trim();
       }
       if (cAddr && cAddr.value.trim() && !document.getElementById('customerAddress').value.trim()) {
         document.getElementById('customerAddress').value = cAddr.value.trim();
       }
       if (cTime && cTime.value.trim() && !document.getElementById('customerDeliveryTime').value.trim()) {
         document.getElementById('customerDeliveryTime').value = cTime.value.trim();
+      }
+      if (cGift && cGift.value.trim() && !document.getElementById('customerGiftNote').value.trim()) {
+        document.getElementById('customerGiftNote').value = cGift.value.trim();
       }
       const modal = document.getElementById('checkoutModal');
       const preview = document.getElementById('checkoutOrderPreview');
@@ -2098,12 +2413,34 @@
       if (!btn) return;
       state.activeCategory = btn.getAttribute('data-cat');
       document.querySelectorAll('.cat-btn').forEach((b) => {
+        const wasHidden = b.classList.contains('hidden');
         const isCurrent = b.getAttribute('data-cat') === state.activeCategory;
         b.className = isCurrent
           ? 'cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-zinc-950 transition-colors cursor-pointer'
           : 'cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500/40 transition-colors cursor-pointer';
+        if (wasHidden) b.classList.add('hidden');
+      });
+      renderCategoryFilters();
+      renderCatalog();
+    });
+
+    document.getElementById('budgetFilters').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-budget]');
+      if (!btn) return;
+      state.budgetFilter = btn.getAttribute('data-budget');
+      document.querySelectorAll('.budget-btn').forEach((b) => {
+        const isCurrent = b.getAttribute('data-budget') === state.budgetFilter;
+        b.className = isCurrent
+          ? 'budget-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 transition-colors cursor-pointer'
+          : 'budget-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500/40 transition-colors cursor-pointer';
       });
       renderCatalog();
+    });
+
+    document.getElementById('toastOpenCartBtn').addEventListener('click', () => {
+      document.getElementById('toast').classList.add('hidden');
+      document.getElementById('toast').classList.remove('flex');
+      openCart();
     });
 
     function handleCatalogCardClick(e) {
@@ -2124,7 +2461,7 @@
         return;
       }
 
-      const dispName = autoCorrectArabic(product.name);
+      const dispName = getDisplayProductName(product);
       if (action === 'add-cart') {
         const existing = state.cart.find((c) => c.id === product.id);
         const nextQty = existing ? existing.qty + 1 : 1;
@@ -2136,7 +2473,7 @@
         else state.cart.push({ id: product.id, name: dispName, price: product.price, qty: 1, meta: CATEGORY_LABELS[product.category] || '' });
         saveCart();
         renderCart();
-        showToast('تمت إضافة الباقة إلى السلة.');
+        showToast('تمت إضافة الباقة إلى السلة.', true);
       } else if (action === 'order-now') {
         openCheckoutModal({ id: product.id, name: dispName, price: product.price, qty: 1, meta: CATEGORY_LABELS[product.category] || '' });
       }
@@ -2212,11 +2549,74 @@
       state.giftMessage = e.target.value;
     });
 
+
+    // Builder Promo Code Listeners
+    document.getElementById('applyBuilderPromoBtn').addEventListener('click', () => {
+      state.builderPromoCode = document.getElementById('builderPromoInput').value.trim();
+      renderBuilderSummary();
+    });
+    document.getElementById('builderPromoInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        state.builderPromoCode = e.target.value.trim();
+        renderBuilderSummary();
+      }
+    });
+    document.getElementById('clearBuilderPromoBtn').addEventListener('click', () => {
+      state.builderPromoCode = '';
+      document.getElementById('builderPromoInput').value = '';
+      renderBuilderSummary();
+    });
+
+    // Merchant Promo Code Form & Delete
+    document.getElementById('addPromoCodeForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const code = document.getElementById('newPromoCode').value.trim();
+      const percent = Number(document.getElementById('newPromoPercent').value);
+      const duration = document.getElementById('newPromoDuration').value;
+      if (!code || !(percent > 0 && percent < 100)) {
+        showToast('يرجى إدخال كود صحيح ونسبة حسم بين 1 و 99.');
+        return;
+      }
+      const now = Date.now();
+      let expiresAt = null;
+      if (duration === 'week') expiresAt = now + 7 * 24 * 60 * 60 * 1000;
+      else if (duration === 'month') expiresAt = now + 30 * 24 * 60 * 60 * 1000;
+
+      state.promoCodes = state.promoCodes.filter((p) => String(p.code).toLowerCase() !== code.toLowerCase());
+      state.promoCodes.unshift({ code, percent, duration, expiresAt, createdAt: now, active: true });
+      savePromoCodes();
+      renderMerchantPromoList();
+      renderBuilderSummary();
+      e.target.reset();
+      showToast(`تم تفعيل كود الخصم ${code} بنسبة ${percent}%.`);
+      if (typeof syncDataToGitHub === 'function' && localStorage.getItem('rosemary_gh_token')) {
+        syncDataToGitHub();
+      }
+    });
+
+    document.getElementById('merchantPromoList').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-del-promo]');
+      if (!btn) return;
+      const code = btn.getAttribute('data-del-promo');
+      state.promoCodes = state.promoCodes.filter((p) => String(p.code) !== String(code));
+      savePromoCodes();
+      renderMerchantPromoList();
+      renderBuilderSummary();
+      showToast(`تم حذف كود الخصم ${code}.`);
+      if (typeof syncDataToGitHub === 'function' && localStorage.getItem('rosemary_gh_token')) {
+        syncDataToGitHub();
+      }
+    });
+
     document.getElementById('resetBuilderBtn').addEventListener('click', () => {
       state.builderCounts = {};
       state.selectedWrap = '';
       state.giftCardEnabled = false;
       state.giftMessage = '';
+      state.builderPromoCode = '';
+      const bPromoInput = document.getElementById('builderPromoInput');
+      if (bPromoInput) bPromoInput.value = '';
       document.getElementById('customWrapInput').value = '';
       document.getElementById('giftCardToggle').checked = false;
       document.getElementById('giftMessageInput').value = '';
@@ -2232,8 +2632,7 @@
       state.cart.push(item);
       saveCart();
       renderCart();
-      openCart();
-      showToast('تمت إضافة الباقة المصممة إلى السلة.');
+      showToast('تمت إضافة الباقة المصممة إلى السلة.', true);
     });
 
     document.getElementById('orderCustomNowBtn').addEventListener('click', () => {
@@ -2286,10 +2685,12 @@
     document.getElementById('checkoutCloseBtn').addEventListener('click', closeCheckoutModal);
     document.getElementById('checkoutBackdrop').addEventListener('click', closeCheckoutModal);
 
-    ['customerName', 'customerPhone', 'customerAddress', 'customerDeliveryTime', 'customerNotes'].forEach((id) => {
-      document.getElementById(id).addEventListener('input', () => {
-        refreshCheckoutPreview();
-      });
+    ['customerName', 'customerPhone', 'customerRecipientPhone', 'customerArea', 'customerPaymentMethod', 'customerAddress', 'customerDeliveryTime', 'customerGiftNote', 'customerNotes'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('input', refreshCheckoutPreview);
+        el.addEventListener('change', refreshCheckoutPreview);
+      }
     });
 
     function refreshCheckoutPreview() {
