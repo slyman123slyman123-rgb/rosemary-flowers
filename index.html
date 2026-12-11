@@ -192,20 +192,23 @@
                   class="w-full sm:w-56 pr-10 pl-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white placeholder-zinc-500"
                 />
               </div>
-              <select id="catalogSort" aria-label="ترتيب المنتجات" class="px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-xs sm:text-sm font-bold text-zinc-200 cursor-pointer">
-                <option value="default">الترتيب الافتراضي</option>
-                <option value="price-asc">السعر: من الأقل للأعلى</option>
-                <option value="price-desc">السعر: من الأعلى للأقل</option>
-              </select>
+              <div class="relative">
+                <select id="catalogSort" aria-label="ترتيب المنتجات" class="w-full sm:w-auto appearance-none pl-9 pr-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-xs sm:text-sm font-bold text-zinc-200 cursor-pointer">
+                  <option value="default">الترتيب الافتراضي</option>
+                  <option value="price-asc">السعر: من الأقل للأعلى</option>
+                  <option value="price-desc">السعر: من الأعلى للأقل</option>
+                </select>
+                <i data-lucide="chevron-down" class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              </div>
             </div>
             <div id="categoryFilters" class="flex flex-wrap items-center gap-2">
               <button type="button" data-cat="all" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-zinc-950 transition-colors cursor-pointer">الكل</button>
               <button type="button" data-cat="artificial" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500/40 transition-colors cursor-pointer">ورد صناعي</button>
               <button type="button" data-cat="natural" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500/40 transition-colors cursor-pointer">ورد طبيعي</button>
               <button type="button" data-cat="occasions" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500/40 transition-colors cursor-pointer">مناسبات</button>
-              <button type="button" data-cat="bridal" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500/40 transition-colors cursor-pointer">مسكات عروس</button>
-              <button type="button" data-cat="gifts" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500/40 transition-colors cursor-pointer">هدايا وشوكولاتة</button>
-              <button type="button" data-cat="birthdays" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500/40 transition-colors cursor-pointer">أعياد ميلاد</button>
+              <button type="button" data-cat="bridal" class="cat-btn hidden px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500/40 transition-colors cursor-pointer">مسكات عروس</button>
+              <button type="button" data-cat="gifts" class="cat-btn hidden px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500/40 transition-colors cursor-pointer">هدايا وشوكولاتة</button>
+              <button type="button" data-cat="birthdays" class="cat-btn hidden px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500/40 transition-colors cursor-pointer">أعياد ميلاد</button>
             </div>
             <div id="budgetFilters" class="flex flex-wrap items-center gap-2">
               <span class="text-[11px] font-bold text-zinc-400 ml-1">حسب الميزانية:</span>
@@ -467,11 +470,11 @@
               </div>
               <h3 class="text-lg font-extrabold text-white">شركة التوصيل</h3>
               <p class="text-sm text-zinc-400 leading-relaxed">
-                استفسر عن تكلفة التوصيل لمنطقتك وأرسل عنوانك وموقعك مباشرة لمندوب الدلفري.
+                استفسر عن تكلفة التوصيل لمنطقتك وأرسل عنوانك وموقعك مباشرة لمندوب الدليفري.
               </p>
             </div>
             <span class="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-amber-400 group-hover:underline">
-              <span>إرسال العنوان والموقع للدلفري</span>
+              <span>إرسال العنوان والموقع للدليفري</span>
               <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
             </span>
           </button>
@@ -785,8 +788,11 @@
           <input id="cartDeliveryAddress" type="text" placeholder="العنوان (صيدا، درعا — المنطقة)" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-xs text-white" />
           <input id="cartDeliveryTime" type="text" placeholder="موعد التوصيل (مثال: اليوم الساعة 5 مساءً)" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-xs text-white" />
           <input id="cartGiftNote" type="text" placeholder="نص بطاقة الإهداء (اختياري – مجانية)" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-xs text-white" />
+          <select id="cartPaymentMethod" aria-label="طريقة الدفع" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-xs text-white cursor-pointer">
+            <option value="الدفع شام كاش داخل سوريا">💳 الدفع شام كاش داخل سوريا</option>
+            <option value="حوالة مالية">🌍 حوالة مالية (للمغتربين)</option>
+          </select>
           <div class="pt-1 text-[11px] text-amber-300/90 space-y-0.5 font-semibold">
-            <p>💳 الدفع: عند الاستلام أو بالحوالة</p>
             <p>🚚 التوصيل مأجور ويُحدّد حسب المنطقة (30 – 120 دقيقة)</p>
           </div>
         </div>
@@ -845,7 +851,7 @@
           <div>
             <label for="customerPaymentMethod" class="block text-xs font-bold text-zinc-300 mb-1.5">طريقة الدفع</label>
             <select id="customerPaymentMethod" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white cursor-pointer">
-              <option value="الدفع عند الاستلام">الدفع عند الاستلام</option>
+              <option value="الدفع شام كاش داخل سوريا">الدفع شام كاش داخل سوريا</option>
               <option value="حوالة مالية (مغتربين / دفع مسبق)">حوالة مالية (مغتربين / دفع مسبق)</option>
             </select>
           </div>
@@ -1959,7 +1965,7 @@
       const hasDiscount = originalSubtotal > finalTotal;
       const recipientPhone = (document.getElementById('customerRecipientPhone')?.value || '').trim();
       const area = (document.getElementById('customerArea')?.value || '').trim();
-      const paymentMethod = (document.getElementById('customerPaymentMethod')?.value || 'الدفع عند الاستلام').trim();
+      const paymentMethod = (document.getElementById('customerPaymentMethod')?.value || 'الدفع شام كاش داخل سوريا').trim();
       const giftNote = (document.getElementById('customerGiftNote')?.value || '').trim();
       const baseUrl = getStoreBaseUrl();
 
@@ -1998,6 +2004,7 @@
       const cAddr = document.getElementById('cartDeliveryAddress');
       const cTime = document.getElementById('cartDeliveryTime');
       const cGift = document.getElementById('cartGiftNote');
+      const cPay = document.getElementById('cartPaymentMethod');
       if (cName && cName.value.trim() && !document.getElementById('customerName').value.trim()) {
         document.getElementById('customerName').value = cName.value.trim();
       }
@@ -2012,6 +2019,9 @@
       }
       if (cGift && cGift.value.trim() && !document.getElementById('customerGiftNote').value.trim()) {
         document.getElementById('customerGiftNote').value = cGift.value.trim();
+      }
+      if (cPay && document.getElementById('customerPaymentMethod')) {
+        document.getElementById('customerPaymentMethod').value = cPay.value;
       }
       const modal = document.getElementById('checkoutModal');
       const preview = document.getElementById('checkoutOrderPreview');
@@ -2678,6 +2688,19 @@
       }
       saveCart();
       renderCart();
+    });
+
+
+    document.querySelectorAll('a[href^="#"]').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        const hash = link.getAttribute('href');
+        if (!hash || hash === '#') return;
+        const target = document.querySelector(hash);
+        if (!target) return;
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        history.replaceState(null, '', hash);
+      });
     });
 
     document.getElementById('checkoutOpenBtn').addEventListener('click', () => {
