@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://slyman123slyman123-rgb.github.io/rosemary-flowers/sitemap.xml
