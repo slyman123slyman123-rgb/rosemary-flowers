@@ -788,10 +788,13 @@
           <input id="cartDeliveryAddress" type="text" placeholder="العنوان (صيدا، درعا — المنطقة)" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-xs text-white" />
           <input id="cartDeliveryTime" type="text" placeholder="موعد التوصيل (مثال: اليوم الساعة 5 مساءً)" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-xs text-white" />
           <input id="cartGiftNote" type="text" placeholder="نص بطاقة الإهداء (اختياري – مجانية)" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-xs text-white" />
-          <select id="cartPaymentMethod" aria-label="طريقة الدفع" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-xs text-white cursor-pointer">
-            <option value="الدفع شام كاش داخل سوريا">💳 الدفع شام كاش داخل سوريا</option>
-            <option value="حوالة مالية">🌍 حوالة مالية (للمغتربين)</option>
-          </select>
+          <div class="relative">
+            <select id="cartPaymentMethod" aria-label="طريقة الدفع" class="w-full appearance-none pl-8 pr-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-xs text-white cursor-pointer">
+              <option value="الدفع شام كاش داخل سوريا">💳 الدفع شام كاش داخل سوريا</option>
+              <option value="حوالة مالية (مغتربين / دفع مسبق)">🌍 حوالة مالية (للمغتربين)</option>
+            </select>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-zinc-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          </div>
           <div class="pt-1 text-[11px] text-amber-300/90 space-y-0.5 font-semibold">
             <p>🚚 التوصيل مأجور ويُحدّد حسب المنطقة (30 – 120 دقيقة)</p>
           </div>
@@ -838,23 +841,32 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label for="customerArea" class="block text-xs font-bold text-zinc-300 mb-1.5">منطقة التوصيل</label>
-            <select id="customerArea" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white cursor-pointer">
-              <option value="">اختر المنطقة...</option>
-              <option value="صيدا">صيدا</option>
-              <option value="أم المياذن">أم المياذن</option>
-              <option value="نصيب">نصيب</option>
-              <option value="درعا المحطة">درعا المحطة</option>
-              <option value="درعا البلد">درعا البلد</option>
-              <option value="منطقة أخرى في درعا">منطقة أخرى في درعا</option>
-            </select>
+            <div class="relative">
+              <select id="customerArea" class="w-full appearance-none pl-9 pr-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white cursor-pointer">
+                <option value="">اختر المنطقة...</option>
+                <option value="صيدا">صيدا</option>
+                <option value="أم المياذن">أم المياذن</option>
+                <option value="نصيب">نصيب</option>
+                <option value="درعا المحطة">درعا المحطة</option>
+                <option value="درعا البلد">درعا البلد</option>
+                <option value="منطقة أخرى في درعا">منطقة أخرى في درعا</option>
+              </select>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            </div>
           </div>
           <div>
             <label for="customerPaymentMethod" class="block text-xs font-bold text-zinc-300 mb-1.5">طريقة الدفع</label>
-            <select id="customerPaymentMethod" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white cursor-pointer">
-              <option value="الدفع شام كاش داخل سوريا">الدفع شام كاش داخل سوريا</option>
-              <option value="حوالة مالية (مغتربين / دفع مسبق)">حوالة مالية (مغتربين / دفع مسبق)</option>
-            </select>
+            <div class="relative">
+              <select id="customerPaymentMethod" class="w-full appearance-none pl-9 pr-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white cursor-pointer">
+                <option value="الدفع شام كاش داخل سوريا">الدفع شام كاش داخل سوريا</option>
+                <option value="حوالة مالية (مغتربين / دفع مسبق)">حوالة مالية (مغتربين / دفع مسبق)</option>
+              </select>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            </div>
           </div>
+        </div>
+        <div id="paymentMethodHint" class="text-[11px] text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 rounded-xl px-3 py-2 font-semibold">
+          💳 يُعتمد الطلب ويبدأ التنسيق فور إرسال إشعار الدفع عبر شام كاش على واتساب.
         </div>
         <div>
           <label for="customerAddress" class="block text-xs font-bold text-zinc-300 mb-1.5">العنوان / تفاصيل التوصيل</label>
@@ -882,6 +894,7 @@
         </div>
 
         <div class="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-xl px-3 py-2.5 font-semibold space-y-1">
+          <p>🔒 ضمان الجدّية: يُعتمد الطلب ويبدأ التجهيز فور تأكيد إشعار الدفع (شام كاش أو الحوالة) على واتساب.</p>
           <p>مدة إنجاز الباقات والتوصيل: من نصف ساعة إلى ساعتين حسب المكان.</p>
           <p>ملاحظة: التوصيل مأجور لارتباطه بشركات التوصيل (الدليفري).</p>
         </div>
@@ -2032,6 +2045,7 @@
         document.getElementById('customerDeliveryTime').value,
         document.getElementById('customerNotes').value
       );
+      updatePaymentMethodHint();
       modal.classList.remove('hidden');
       modal.classList.add('flex');
     }
@@ -2720,7 +2734,19 @@
       }
     });
 
+    function updatePaymentMethodHint() {
+      const hintEl = document.getElementById('paymentMethodHint');
+      const payEl = document.getElementById('customerPaymentMethod');
+      if (!hintEl || !payEl) return;
+      if (payEl.value.includes('حوالة')) {
+        hintEl.textContent = '🌍 نرسل لك بيانات الحوالة عبر واتساب، ونصوّر لك الباقة قبل التوصيل لتطمئن على كل التفاصيل.';
+      } else {
+        hintEl.textContent = '💳 يُعتمد الطلب ويبدأ التنسيق فور إرسال إشعار الدفع عبر شام كاش على واتساب.';
+      }
+    }
+
     function refreshCheckoutPreview() {
+      updatePaymentMethodHint();
       document.getElementById('checkoutOrderPreview').textContent = buildOrderSummaryText(
         document.getElementById('customerName').value,
         document.getElementById('customerPhone').value,
@@ -2835,11 +2861,39 @@
 
     document.getElementById('checkoutForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      const name = document.getElementById('customerName').value.trim();
-      const phone = document.getElementById('customerPhone').value.trim();
+      const nameEl = document.getElementById('customerName');
+      const phoneEl = document.getElementById('customerPhone');
+      const recPhoneEl = document.getElementById('customerRecipientPhone');
+      const name = nameEl.value.trim();
+      const phone = phoneEl.value.trim();
+      const recPhone = recPhoneEl ? recPhoneEl.value.trim() : '';
       const address = document.getElementById('customerAddress').value.trim();
       const deliveryTime = document.getElementById('customerDeliveryTime').value.trim();
       const notes = document.getElementById('customerNotes').value.trim();
+
+      if (name.length < 2) {
+        showToast('يرجى إدخال الاسم الكامل بشكل صحيح.');
+        nameEl.focus();
+        return;
+      }
+      const phoneDigits = phone.replace(/[^\d]/g, '');
+      if (phoneDigits.length < 8) {
+        showToast('يرجى إدخال رقم هاتف صحيح (8 أرقام على الأقل).');
+        phoneEl.focus();
+        return;
+      }
+      if (recPhone && recPhone.replace(/[^\d]/g, '').length < 8) {
+        showToast('يرجى التأكد من رقم هاتف المستلم.');
+        recPhoneEl.focus();
+        return;
+      }
+
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      if (submitBtn) {
+        if (submitBtn.disabled) return;
+        submitBtn.disabled = true;
+        setTimeout(() => { submitBtn.disabled = false; }, 3000);
+      }
 
       const text = buildOrderSummaryText(name, phone, address, deliveryTime, notes);
       if (STORE_CONFIG.whatsappNumber) {
