@@ -617,6 +617,57 @@
     </div>
   </div>
 
+  <!-- Edit Product Modal -->
+  <div id="editProductModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4">
+    <div id="editProductBackdrop" class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
+    <div class="relative w-full max-w-md rounded-3xl bg-[#141418] border gold-border p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+        <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+          <i data-lucide="pencil" class="w-4 h-4 text-amber-400"></i>
+          <span>تعديل المنتج</span>
+        </h3>
+        <button id="editProductCloseBtn" type="button" aria-label="إغلاق" class="w-8 h-8 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300 flex items-center justify-center cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="editProductForm" class="space-y-3">
+        <input id="editProdId" type="hidden" />
+        <div>
+          <label for="editProdName" class="block text-xs font-bold text-zinc-300 mb-1">اسم المنتج *</label>
+          <input id="editProdName" type="text" required class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="editProdCat" class="block text-xs font-bold text-zinc-300 mb-1">الصنف *</label>
+            <select id="editProdCat" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white">
+              <option value="natural">ورد طبيعي</option>
+              <option value="artificial">ورد صناعي</option>
+              <option value="occasions">مناسبات</option>
+              <option value="bridal">مسكات عروس</option>
+              <option value="gifts">هدايا وشوكولاتة</option>
+              <option value="birthdays">أعياد ميلاد</option>
+            </select>
+          </div>
+          <div>
+            <label for="editProdPrice" class="block text-xs font-bold text-zinc-300 mb-1">السعر (ل.س) *</label>
+            <input id="editProdPrice" type="number" min="1" required class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
+          </div>
+        </div>
+        <div>
+          <label for="editProdStock" class="block text-xs font-bold text-zinc-300 mb-1">الكمية المتوفرة (اتركه فارغاً للتوفر الدائم)</label>
+          <input id="editProdStock" type="number" min="0" placeholder="فارغ = متوفر دائماً" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
+        </div>
+        <div>
+          <label for="editProdDesc" class="block text-xs font-bold text-zinc-300 mb-1">الوصف *</label>
+          <textarea id="editProdDesc" rows="2" required class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white resize-none"></textarea>
+        </div>
+        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-sm cursor-pointer">
+          حفظ التعديل ونشره
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- Cart Drawer -->
   <div id="cartDrawer" class="fixed inset-0 z-50 hidden">
     <div id="cartBackdrop" class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
@@ -1434,12 +1485,12 @@
               <img src="${p.image}" alt="${p.name}" class="w-9 h-9 rounded-lg object-cover shrink-0" />
               <div class="min-w-0">
                 <p class="font-bold text-white truncate">${autoCorrectArabic(p.name)}</p>
+                <p class="text-[10px] text-zinc-400">${CATEGORY_LABELS[p.category] || 'منتج'} • ${hasLimitedStock(p) ? `الكمية: <strong class="text-amber-300">${p.stock}</strong>` : 'متوفر دائماً'}</p>
                 <p class="text-amber-400">${formatPriceHtml(p.price)}</p>
-                <p class="text-[10px] text-zinc-400 mt-0.5">${hasLimitedStock(p) ? `الكمية: <strong class="text-amber-300">${p.stock}</strong>` : 'متوفر دائماً'}</p>
               </div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
-              <button type="button" data-edit-stock="${p.id}" class="px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-amber-300 font-bold cursor-pointer" title="تعديل الكمية المتوفرة">الكمية</button>
+              <button type="button" data-edit-prod="${p.id}" class="px-2 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 font-bold cursor-pointer" title="تعديل الصنف والسعر والكمية">تعديل</button>
               <button type="button" data-del-prod="${p.id}" class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 font-bold cursor-pointer">حذف</button>
             </div>
           </div>
@@ -1785,10 +1836,76 @@
       }
     });
 
+    function openEditProductModal(prod) {
+      if (!prod) return;
+      document.getElementById('editProdId').value = prod.id;
+      document.getElementById('editProdName').value = autoCorrectArabic(prod.name || '');
+      document.getElementById('editProdCat').value = prod.category || 'natural';
+      document.getElementById('editProdPrice').value = prod.price || '';
+      document.getElementById('editProdStock').value = hasLimitedStock(prod) ? String(prod.stock) : '';
+      document.getElementById('editProdDesc').value = autoCorrectArabic(prod.description || '');
+      const modal = document.getElementById('editProductModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeEditProductModal() {
+      const modal = document.getElementById('editProductModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('editProductCloseBtn').addEventListener('click', closeEditProductModal);
+    document.getElementById('editProductBackdrop').addEventListener('click', closeEditProductModal);
+
+    document.getElementById('editProductForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('editProdId').value;
+      const prod = state.products.find((p) => String(p.id) === String(id));
+      if (!prod) return;
+      const name = autoCorrectArabic(document.getElementById('editProdName').value.trim());
+      const category = document.getElementById('editProdCat').value;
+      const price = Number(document.getElementById('editProdPrice').value);
+      const description = autoCorrectArabic(document.getElementById('editProdDesc').value.trim());
+      const stockRaw = document.getElementById('editProdStock').value.trim();
+
+      if (!name || !price || !description) {
+        showToast('يرجى تعبئة الاسم والسعر والوصف.');
+        return;
+      }
+
+      prod.name = name;
+      prod.category = category;
+      prod.price = price;
+      prod.description = description;
+      if (stockRaw === '') {
+        delete prod.stock;
+      } else {
+        const sNum = Math.max(0, Number(stockRaw));
+        if (!Number.isNaN(sNum)) prod.stock = sNum;
+      }
+
+      saveProducts();
+      renderCategoryFilters();
+      renderCatalog();
+      renderMerchantLists();
+      closeEditProductModal();
+      showToast(githubToken ? 'تم تعديل المنتج وجارٍ النشر للزبائن...' : 'تم تعديل المنتج بنجاح.');
+      syncDataToGitHub();
+    });
+
     document.getElementById('merchantProductList').addEventListener('click', (e) => {
       if (e.target.closest('#toggleMerchantProdsBtn')) {
         merchantShowAllProducts = !merchantShowAllProducts;
         renderMerchantLists();
+        return;
+      }
+      const editBtn = e.target.closest('[data-edit-prod]');
+      if (editBtn) {
+        const id = editBtn.getAttribute('data-edit-prod');
+        const prod = state.products.find((p) => String(p.id) === String(id));
+        if (prod) openEditProductModal(prod);
         return;
       }
       const stockBtn = e.target.closest('[data-edit-stock]');
