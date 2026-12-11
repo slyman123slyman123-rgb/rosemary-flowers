@@ -681,6 +681,46 @@
         <div id="merchantPromoList" class="space-y-2 pt-2 border-t border-zinc-800/80"></div>
       </div>
 
+      <!-- 2.6 Bouquet Preview Photos (Custom Builder Matcher) -->
+      <div class="p-5 rounded-2xl bg-zinc-900/70 border border-zinc-800 space-y-4">
+        <div class="space-y-1">
+          <h4 class="text-base font-extrabold text-amber-300 flex items-center gap-2">
+            <i data-lucide="image" class="w-4 h-4"></i>
+            <span>صور معاينة الباقات (قسم صمم باقتك على ذوقك)</span>
+          </h4>
+          <p class="text-xs text-zinc-400">أضف صوراً حقيقية لباقاتك مع مواصفاتها لتظهر للزبون عند اختيار نفس المواصفات أو كأقرب نموذج مشابه.</p>
+        </div>
+        <form id="addBouquetPresetForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="newPresetTitle" class="block text-xs font-bold text-zinc-300 mb-1">اسم الباقة (اختياري)</label>
+            <input id="newPresetTitle" type="text" placeholder="مثال: باقة جوري كلاسيك" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
+          </div>
+          <div>
+            <label for="newPresetWrap" class="block text-xs font-bold text-zinc-300 mb-1">لون الغلاف (اختياري)</label>
+            <input id="newPresetWrap" type="text" placeholder="مثال: أسود (اتركه فارغاً لأي لون)" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
+          </div>
+          <div class="sm:col-span-2 space-y-2">
+            <label for="newPresetRulesText" class="block text-xs font-bold text-zinc-300">شروط الورد والأعداد *</label>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="presetFlowerSelect" aria-label="اختر نوع الورد" class="flex-1 min-w-[140px] px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white"></select>
+              <input id="presetFlowerQty" type="number" min="1" value="10" class="w-20 px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white text-center" />
+              <button id="appendPresetRuleBtn" type="button" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-amber-300 text-xs font-bold cursor-pointer">+ إضافة للشرط</button>
+            </div>
+            <input id="newPresetRulesText" type="text" required placeholder="مثال: 10 جوري احمر + 5 جبسفيلا" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="newPresetImage" class="block text-xs font-bold text-zinc-300 mb-1">صورة الباقة الحقيقية *</label>
+            <input id="newPresetImage" type="file" accept="image/*" required class="w-full text-xs text-zinc-300 file:ml-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-amber-500 file:text-zinc-950 file:font-bold cursor-pointer" />
+          </div>
+          <div class="sm:col-span-2">
+            <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-sm cursor-pointer">
+              + حفظ صورة المعاينة
+            </button>
+          </div>
+        </form>
+        <div id="merchantPresetList" class="space-y-2 pt-2 border-t border-zinc-800/80"></div>
+      </div>
+
       <!-- 3. Store WhatsApp & Channel Settings -->
       <div class="p-5 rounded-2xl bg-zinc-900/70 border border-zinc-800 space-y-3">
         <h4 class="text-base font-extrabold text-emerald-400 flex items-center gap-2">
@@ -1049,6 +1089,7 @@
       giftMessage: '',
       builderPromoCode: '',
       promoCodes: [],
+      bouquetPresets: [],
       cart: [],
       directOrderItem: null,
       customerLocationUrl: ''
@@ -1069,6 +1110,8 @@
       if (savedPromos) {
         const parsedPromos = JSON.parse(savedPromos);
         if (Array.isArray(parsedPromos)) state.promoCodes = parsedPromos;
+        const parsedPresets = JSON.parse(localStorage.getItem('rosemary_presets_v1') || 'null');
+        if (Array.isArray(parsedPresets)) state.bouquetPresets = parsedPresets;
       }
       const savedProducts = localStorage.getItem('rosemary_products_v1');
       if (savedProducts) {
@@ -1150,7 +1193,9 @@
     function savePromoCodes() {
       touchUpdatedAt();
       idbSet('promoCodes', state.promoCodes);
+      idbSet('bouquetPresets', state.bouquetPresets);
       try { localStorage.setItem('rosemary_promos_v1', JSON.stringify(state.promoCodes)); } catch (_) {}
+      try { localStorage.setItem('rosemary_presets_v1', JSON.stringify(state.bouquetPresets)); } catch (_) {}
       return true;
     }
     function saveCart() {
@@ -1180,7 +1225,8 @@
         merchantPinHash: STORE_CONFIG.merchantPinHash || '',
         products: state.products,
         flowers: state.flowers,
-        promoCodes: state.promoCodes
+        promoCodes: state.promoCodes,
+        bouquetPresets: state.bouquetPresets
       };
     }
     function utf8ToBase64(str) {
@@ -1235,6 +1281,8 @@
           const idbPromos = await idbGet('promoCodes');
           if (Array.isArray(idbProds)) state.products = idbProds;
           if (Array.isArray(idbPromos)) state.promoCodes = idbPromos;
+          const idbPresets = await idbGet('bouquetPresets');
+          if (Array.isArray(idbPresets)) state.bouquetPresets = idbPresets;
           if (idbFlowers && Array.isArray(idbFlowers.natural) && Array.isArray(idbFlowers.artificial)) {
             state.flowers = idbFlowers;
           }
@@ -1258,6 +1306,7 @@
         if (typeof data.merchantPinHash === 'string' && data.merchantPinHash) STORE_CONFIG.merchantPinHash = data.merchantPinHash;
         if (Array.isArray(data.products)) state.products = data.products;
         if (Array.isArray(data.promoCodes)) state.promoCodes = data.promoCodes;
+        if (Array.isArray(data.bouquetPresets)) state.bouquetPresets = data.bouquetPresets;
         if (data.flowers && Array.isArray(data.flowers.natural) && Array.isArray(data.flowers.artificial)) {
           state.flowers = data.flowers;
         }
@@ -1268,11 +1317,13 @@
         idbSet('products', state.products);
         idbSet('flowers', state.flowers);
         idbSet('promoCodes', state.promoCodes);
+        idbSet('bouquetPresets', state.bouquetPresets);
         if (remoteUpdatedAt) idbSet('updatedAt', remoteUpdatedAt);
         try {
           localStorage.setItem('rosemary_products_v1', JSON.stringify(state.products));
           localStorage.setItem('rosemary_flowers_v1', JSON.stringify(state.flowers));
           localStorage.setItem('rosemary_promos_v1', JSON.stringify(state.promoCodes));
+          localStorage.setItem('rosemary_presets_v1', JSON.stringify(state.bouquetPresets));
           localStorage.setItem('rosemary_config_v1', JSON.stringify(STORE_CONFIG));
         } catch (_) {}
       } catch (_) {
@@ -1694,18 +1745,102 @@
       return { valid: true, promo };
     }
 
-    function resolveWrapPalette(wrapText) {
-      const t = (wrapText || '').trim().toLowerCase();
-      if (!t) return { bg: 'linear-gradient(165deg, #27272a 0%, #09090b 100%)', border: '#d4af37', ribbon: '#f59e0b', label: 'أسود كلاسيك (افتراضي)' };
-      if (/ابيض|أبيض|اوف|لؤلؤ|white|ivory/.test(t)) return { bg: 'linear-gradient(165deg, #ffffff 0%, #e4e4e7 100%)', border: '#d4af37', ribbon: '#f59e0b', label: wrapText.trim() };
-      if (/وردي|زهري|زهر|بينك|فوشيا|pink|rose/.test(t)) return { bg: 'linear-gradient(165deg, #f472b6 0%, #9d174d 100%)', border: '#fbcfe8', ribbon: '#fdf2f8', label: wrapText.trim() };
-      if (/احمر|أحمر|عنابي|خمري|red|burgundy/.test(t)) return { bg: 'linear-gradient(165deg, #e11d48 0%, #4c0519 100%)', border: '#fda4af', ribbon: '#fbbf24', label: wrapText.trim() };
-      if (/كريمي|بيج|سكري|ذهبي|champagne|cream|beige|gold/.test(t)) return { bg: 'linear-gradient(165deg, #f3e5ab 0%, #b48a4e 100%)', border: '#fef3c7', ribbon: '#78350f', label: wrapText.trim() };
-      if (/ازرق|أزرق|سماوي|كحلي|تركواز|blue|navy/.test(t)) return { bg: 'linear-gradient(165deg, #2563eb 0%, #0f172a 100%)', border: '#93c5fd', ribbon: '#f59e0b', label: wrapText.trim() };
-      if (/بنفسجي|موف|لافندر|purple|violet/.test(t)) return { bg: 'linear-gradient(165deg, #9333ea 0%, #3b0764 100%)', border: '#d8b4fe', ribbon: '#f59e0b', label: wrapText.trim() };
-      if (/اخضر|أخضر|زيتي|نعناعي|green|olive/.test(t)) return { bg: 'linear-gradient(165deg, #10b981 0%, #064e3b 100%)', border: '#6ee7b7', ribbon: '#fbbf24', label: wrapText.trim() };
-      if (/بني|كرافت|كرتون|brown|kraft/.test(t)) return { bg: 'linear-gradient(165deg, #b45309 0%, #451a03 100%)', border: '#fcd34d', ribbon: '#fef3c7', label: wrapText.trim() };
-      return { bg: 'linear-gradient(165deg, #27272a 0%, #09090b 100%)', border: '#d4af37', ribbon: '#f59e0b', label: wrapText.trim() };
+    function normalizeArText(str) {
+      return String(str || '')
+        .trim()
+        .toLowerCase()
+        .replace(/[أإآ]/g, 'ا')
+        .replace(/ة/g, 'ه')
+        .replace(/ى/g, 'ي')
+        .replace(/\s+/g, ' ');
+    }
+
+    function parsePresetRulesText(text) {
+      const parts = String(text || '').split(/[+،,\n]+/).map((s) => s.trim()).filter(Boolean);
+      const rules = [];
+      parts.forEach((part) => {
+        const mStart = part.match(/^(\d+)\s+(.+)$/);
+        const mEnd = part.match(/^(.+?)\s*[×x*]\s*(\d+)$/i);
+        if (mStart) {
+          rules.push({ flowerName: mStart[2].trim(), qty: Math.max(1, parseInt(mStart[1], 10)) });
+        } else if (mEnd) {
+          rules.push({ flowerName: mEnd[1].trim(), qty: Math.max(1, parseInt(mEnd[2], 10)) });
+        } else {
+          rules.push({ flowerName: part, qty: 1 });
+        }
+      });
+      return rules;
+    }
+
+    function formatPresetRules(rules) {
+      return (rules || []).map((r) => `${r.qty} ${r.flowerName}`).join(' + ');
+    }
+
+    function findMatchingBouquetPreset(selected, wrapText) {
+      const presets = Array.isArray(state.bouquetPresets) ? state.bouquetPresets : [];
+      if (!presets.length || !selected.length) return null;
+
+      const selMap = new Map();
+      selected.forEach((item) => {
+        const key = normalizeArText(item.name);
+        selMap.set(key, (selMap.get(key) || 0) + Number(item.qty || 0));
+      });
+      const selWrap = normalizeArText(wrapText);
+
+      let bestExact = null;
+      let bestSimilar = null;
+      let bestScore = 0;
+
+      presets.forEach((preset) => {
+        const rules = Array.isArray(preset.rules) ? preset.rules : [];
+        if (!rules.length) return;
+        const ruleMap = new Map();
+        rules.forEach((r) => {
+          const key = normalizeArText(r.flowerName);
+          if (key) ruleMap.set(key, (ruleMap.get(key) || 0) + Number(r.qty || 1));
+        });
+        if (!ruleMap.size) return;
+
+        const pWrap = normalizeArText(preset.wrapColor || '');
+        const wrapMatches = !pWrap || (selWrap && (selWrap.includes(pWrap) || pWrap.includes(selWrap)));
+
+        let isExact = wrapMatches && selMap.size === ruleMap.size;
+        if (isExact) {
+          for (const [k, reqQty] of ruleMap.entries()) {
+            if (selMap.get(k) !== reqQty) {
+              isExact = false;
+              break;
+            }
+          }
+        }
+        if (isExact) {
+          bestExact = { preset, matchType: 'exact' };
+          return;
+        }
+
+        let overlapCount = 0;
+        let qtyScoreSum = 0;
+        ruleMap.forEach((reqQty, k) => {
+          if (selMap.has(k)) {
+            overlapCount += 1;
+            const gotQty = selMap.get(k);
+            qtyScoreSum += 1 - Math.min(1, Math.abs(gotQty - reqQty) / Math.max(gotQty, reqQty, 1));
+          }
+        });
+        if (overlapCount === 0) return;
+
+        const coverage = overlapCount / Math.max(ruleMap.size, selMap.size);
+        const qtyCloseness = qtyScoreSum / ruleMap.size;
+        const wrapBonus = (pWrap && wrapMatches) ? 0.2 : (!pWrap ? 0.05 : 0);
+        const score = coverage * 0.5 + qtyCloseness * 0.35 + wrapBonus;
+
+        if (score > bestScore && score >= 0.35) {
+          bestScore = score;
+          bestSimilar = { preset, matchType: 'similar', score };
+        }
+      });
+
+      return bestExact || bestSimilar;
     }
 
     function renderBuilderVisualPreview(selected, totalCount) {
@@ -1716,76 +1851,42 @@
         box.innerHTML = '';
         return;
       }
+
+      const match = findMatchingBouquetPreset(selected, state.selectedWrap);
+      if (!match) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+
+      const { preset, matchType } = match;
+      const isExact = matchType === 'exact';
+      const badgeClass = isExact
+        ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
+        : 'bg-amber-500/15 border-amber-500/35 text-amber-300';
+      const badgeText = isExact ? '✨ شكل الباقة المطابق لاختيارك' : '🌸 نموذج مشابه لاختيارك';
+      const rulesSummary = formatPresetRules(preset.rules) + (preset.wrapColor ? ` — غلاف ${preset.wrapColor}` : '');
+
       box.classList.remove('hidden');
-
-      const palette = resolveWrapPalette(state.selectedWrap);
-      // Separate fillers/greens vs main blooms for natural layering
-      const isFiller = (name) => /جبسفيلا|اكسسوار|ورق|خضار|سلداغو|مسنجانا/.test(name || '');
-      const fillers = [];
-      const mains = [];
-      selected.forEach((item) => {
-        const count = Math.min(item.qty, 6);
-        for (let i = 0; i < count; i++) {
-          (isFiller(item.name) ? fillers : mains).push(item);
-        }
-      });
-
-      // Interleave/limit total rendered blooms to 15 so bouquet looks lush and clean
-      const combined = [...fillers.slice(0, 6), ...mains.slice(0, 9)].slice(0, 15);
-      // Predefined organic bouquet coordinates (top%, left%, sizePx, zIndex, rotDeg)
-      const slots = [
-        [14, 50, 52, 30, 0],
-        [20, 34, 48, 28, -10],
-        [20, 66, 48, 28, 10],
-        [32, 43, 50, 32, -5],
-        [32, 57, 50, 32, 5],
-        [10, 41, 42, 20, -14],
-        [10, 59, 42, 20, 14],
-        [26, 22, 42, 18, -18],
-        [26, 78, 42, 18, 18],
-        [39, 30, 44, 25, -12],
-        [39, 70, 44, 25, 12],
-        [42, 50, 48, 35, 0],
-        [6, 50, 40, 15, 0],
-        [16, 26, 38, 14, -20],
-        [16, 74, 38, 14, 20]
-      ];
-
-      // Put main roses in front center slots, fillers in outer/back slots
-      const ordered = [...mains, ...fillers].slice(0, 15);
-      const bloomsHtml = ordered.map((item, idx) => {
-        const [top, left, size, z, rot] = slots[idx % slots.length];
-        return `<img src="${item.image}" alt="${autoCorrectArabic(item.name)}" style="top:${top}%;left:${left}%;width:${size}px;height:${size}px;z-index:${z};transform:translate(-50%,-50%) rotate(${rot}deg);" class="absolute rounded-full object-cover border-2 border-white/25 shadow-lg shadow-black/60 transition-all duration-300" />`;
-      }).join('');
-
-      const giftNotePreview = (state.giftMessage || '').trim();
-      const giftBadgeHtml = state.giftCardEnabled ? `
-        <div class="absolute bottom-2.5 right-2.5 z-40 max-w-[140px] px-2.5 py-1.5 rounded-lg bg-amber-50 text-zinc-900 border border-amber-400 shadow-md -rotate-3 text-[10px] leading-tight">
-          <div class="font-extrabold text-amber-800">💌 بطاقة إهداء</div>
-          ${giftNotePreview ? `<div class="truncate text-zinc-700 mt-0.5">${giftNotePreview.replace(/</g, '&lt;')}</div>` : ''}
-        </div>
-      ` : '';
-
       box.innerHTML = `
-        <div class="flex items-center justify-between text-[11px]">
-          <span class="font-extrabold text-amber-300">✨ معاينة تقريبية لباقتك</span>
-          <span class="text-zinc-400 font-semibold">${palette.label}</span>
+        <div class="flex items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-extrabold ${badgeClass}">
+            ${badgeText}
+          </span>
+          ${preset.title ? `<span class="text-[11px] text-zinc-300 font-bold truncate">${preset.title.replace(/</g, '&lt;')}</span>` : ''}
         </div>
-        <div class="relative h-48 w-full flex items-end justify-center overflow-hidden rounded-xl bg-zinc-950/70 border border-zinc-800/80">
-          <!-- Back wrap collar -->
-          <div style="background:${palette.bg};border-color:${palette.border};clip-path:polygon(8% 0%,92% 0%,74% 100%,26% 100%);" class="absolute bottom-4 w-44 h-28 border-t-2 opacity-90 shadow-inner"></div>
-          <!-- Blooms cluster -->
-          <div class="relative w-full h-full">
-            ${bloomsHtml}
-          </div>
-          <!-- Front wrap cone -->
-          <div style="background:${palette.bg};border-top:2px solid ${palette.border};clip-path:polygon(16% 0%,84% 0%,64% 100%,36% 100%);" class="absolute bottom-2 w-40 h-20 z-30 shadow-2xl">
-            <div style="background:${palette.ribbon};" class="w-full h-2 mt-8 opacity-90 shadow"></div>
-          </div>
-          ${giftBadgeHtml}
+        <div data-action="preview-preset-img" class="relative rounded-xl overflow-hidden bg-zinc-950 border border-zinc-800 cursor-pointer group">
+          <img src="${preset.image}" alt="${(preset.title || badgeText).replace(/"/g, '&quot;')}" class="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300" />
+          <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-lg bg-black/70 text-[10px] text-zinc-200 font-semibold">اضغط للتكبير</span>
         </div>
-        <p class="text-[10px] text-zinc-500 text-center">معاينة تقريبية بالصور الفعلية للورد المختار ولون الغلاف</p>
+        <p class="text-[11px] text-zinc-400 leading-relaxed">${rulesSummary.replace(/</g, '&lt;')}</p>
       `;
+      const imgWrap = box.querySelector('[data-action="preview-preset-img"]');
+      if (imgWrap) {
+        imgWrap.addEventListener('click', () => {
+          openImageModal(preset.image, preset.title || badgeText, rulesSummary);
+        });
+      }
     }
 
     function renderBuilderSummary() {
@@ -1880,7 +1981,45 @@
       }).join('');
     }
 
+    function renderMerchantPresetList() {
+      const select = document.getElementById('presetFlowerSelect');
+      if (select) {
+        const allFlowers = [...(state.flowers.natural || []), ...(state.flowers.artificial || [])];
+        select.innerHTML = allFlowers.map((f) => `<option value="${autoCorrectArabic(f.name).replace(/"/g, '&quot;')}">${autoCorrectArabic(f.name)}</option>`).join('');
+      }
+      const list = document.getElementById('merchantPresetList');
+      if (!list) return;
+      if (!state.bouquetPresets.length) {
+        list.innerHTML = '<p class="text-xs text-zinc-500">لا توجد صور معاينة مضافة بعد.</p>';
+        return;
+      }
+      list.innerHTML = state.bouquetPresets.map((p) => `
+        <div class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <img src="${p.image}" alt="" class="w-11 h-11 rounded-lg object-cover shrink-0 border border-zinc-800" />
+            <div class="min-w-0">
+              <p class="font-bold text-white truncate">${(p.title || 'باقة مرجعية').replace(/</g, '&lt;')}</p>
+              <p class="text-amber-300 truncate">${formatPresetRules(p.rules)}${p.wrapColor ? ` • غلاف ${p.wrapColor}` : ''}</p>
+            </div>
+          </div>
+          <button type="button" data-delete-preset="${p.id}" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 font-bold shrink-0 cursor-pointer">حذف</button>
+        </div>
+      `).join('');
+      list.querySelectorAll('[data-delete-preset]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = btn.getAttribute('data-delete-preset');
+          state.bouquetPresets = state.bouquetPresets.filter((p) => String(p.id) !== String(id));
+          saveCatalogState();
+          renderMerchantPresetList();
+          renderBuilderSummary();
+          showToast('تم حذف صورة المعاينة.');
+          await syncDataToGitHub(true);
+        });
+      });
+    }
+
     function renderMerchantLists() {
+      renderMerchantPresetList();
       renderMerchantPromoList();
       const prodList = document.getElementById('merchantProductList');
       const flowerList = document.getElementById('merchantFlowerList');
@@ -2707,6 +2846,57 @@
     });
 
     // Merchant Promo Code Form & Delete
+
+    const appendRuleBtn = document.getElementById('appendPresetRuleBtn');
+    if (appendRuleBtn) {
+      appendRuleBtn.addEventListener('click', () => {
+        const sel = document.getElementById('presetFlowerSelect');
+        const qtyEl = document.getElementById('presetFlowerQty');
+        const input = document.getElementById('newPresetRulesText');
+        if (!sel || !sel.value || !input) return;
+        const qty = Math.max(1, parseInt(qtyEl?.value || '1', 10) || 1);
+        const chunk = `${qty} ${sel.value}`;
+        input.value = input.value.trim() ? `${input.value.trim()} + ${chunk}` : chunk;
+      });
+    }
+
+    const addPresetForm = document.getElementById('addBouquetPresetForm');
+    if (addPresetForm) {
+      addPresetForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const title = document.getElementById('newPresetTitle').value.trim();
+        const wrapColor = document.getElementById('newPresetWrap').value.trim();
+        const rulesText = document.getElementById('newPresetRulesText').value.trim();
+        const fileInput = document.getElementById('newPresetImage');
+        const file = fileInput.files && fileInput.files[0];
+
+        const rules = parsePresetRulesText(rulesText);
+        if (!rules.length || !file) {
+          showToast('يرجى إدخال شروط الورد واختيار صورة الباقة.');
+          return;
+        }
+
+        try {
+          const image = await readFileAsDataUrl(file, 640, 0.68);
+          state.bouquetPresets.unshift({
+            id: 'preset-' + Date.now(),
+            title,
+            wrapColor,
+            rules,
+            image
+          });
+          saveCatalogState();
+          renderMerchantPresetList();
+          renderBuilderSummary();
+          addPresetForm.reset();
+          showToast('تم حفظ صورة المعاينة بنجاح!');
+          await syncDataToGitHub(true);
+        } catch (err) {
+          showToast('تعذر قراءة الصورة، جرّب صورة أخرى.');
+        }
+      });
+    }
+
     document.getElementById('addPromoCodeForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const code = document.getElementById('newPromoCode').value.trim();
