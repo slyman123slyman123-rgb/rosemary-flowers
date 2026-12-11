@@ -3,6 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-M673QMWL"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>
   <title>أزهار رووز ميري | Rosemary Flowers — صيدا، درعا</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -486,7 +493,7 @@
   </main>
 
   <!-- Footer -->
-  <footer class="border-t border-zinc-900 bg-[#08080a] py-8">
+  <footer class="border-t border-zinc-900 bg-[#08080a] pt-8 pb-20">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-zinc-400">
       <div class="flex items-center gap-2.5">
         <span class="w-7 h-7 rounded-lg bg-amber-500 text-zinc-950 font-black flex items-center justify-center text-xs">ر</span>
@@ -515,11 +522,11 @@
   <button
     id="floatingWhatsappBtn"
     type="button"
-    aria-label="تواصل سريع عبر واتساب"
-    class="fixed bottom-5 left-5 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-xs sm:text-sm shadow-xl shadow-emerald-500/25 transition-all hover:scale-105 cursor-pointer"
+    title="استفسار سريع عبر واتساب"
+    aria-label="استفسار سريع عبر واتساب"
+    class="fixed bottom-4 left-4 z-40 w-12 h-12 rounded-full bg-emerald-500 hover:bg-emerald-400 text-zinc-950 flex items-center justify-center shadow-xl shadow-emerald-500/25 transition-all hover:scale-105 cursor-pointer"
   >
-    <i data-lucide="message-circle" class="w-5 h-5"></i>
-    <span class="hidden sm:inline">استفسار سريع</span>
+    <i data-lucide="message-circle" class="w-6 h-6"></i>
   </button>
 
     <!-- Merchant Lock Modal -->
@@ -560,6 +567,30 @@
         <button id="merchantCloseBtn" type="button" aria-label="إغلاق إعدادات التاجر" class="w-9 h-9 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 flex items-center justify-center cursor-pointer">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
+      </div>
+
+      <!-- 0. Hidden Visitor Stats (Merchant Only) -->
+      <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-l from-zinc-900/90 to-zinc-950 border border-amber-500/30 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h4 class="text-sm sm:text-base font-extrabold text-amber-300 flex items-center gap-2">
+            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+            <span>إحصائيات الزوار (مخفية عن الزوار)</span>
+          </h4>
+          <div class="flex items-center gap-2">
+            <button id="refreshVisitorStatsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-zinc-200 cursor-pointer">تحديث</button>
+            <a href="https://analytics.google.com/" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-xs font-bold text-emerald-300">تقارير الدول والمنصات ↗</a>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="p-3 rounded-xl bg-zinc-950 border border-zinc-800 text-center">
+            <p class="text-[11px] text-zinc-400 font-semibold">زوار اليوم</p>
+            <p id="merchantDailyVisits" class="text-xl font-black text-white mt-0.5">—</p>
+          </div>
+          <div class="p-3 rounded-xl bg-zinc-950 border border-zinc-800 text-center">
+            <p class="text-[11px] text-zinc-400 font-semibold">زوار الشهر الحالي</p>
+            <p id="merchantMonthlyVisits" class="text-xl font-black text-amber-400 mt-0.5">—</p>
+          </div>
+        </div>
       </div>
 
       <!-- 1. Add Product -->
@@ -889,7 +920,7 @@
         </div>
         <div>
           <label for="customerRecipientPhone" class="block text-xs font-bold text-zinc-300 mb-1.5">رقم هاتف المستلم (إذا كان الطلب هدية لشخص آخر)</label>
-          <input id="customerRecipientPhone" type="tel" placeholder="مثال: 09xxxxxxxx (اختياري)" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white text-right" />
+          <input id="customerRecipientPhone" type="tel" placeholder="09xxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white text-right" />
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
@@ -992,6 +1023,16 @@
         <div id="previewProdActions" class="hidden grid-cols-2 gap-2.5 pt-1">
           <button id="previewOrderNowBtn" type="button" class="py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-sm cursor-pointer">اطلب الآن</button>
           <button id="previewAddCartBtn" type="button" class="py-2.5 px-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white font-bold text-sm cursor-pointer">أضف للسلة</button>
+        </div>
+        <div id="previewShareRow" class="flex items-center gap-2 pt-1">
+          <button id="previewConsultWaBtn" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer">
+            <i data-lucide="heart-handshake" class="w-4 h-4 shrink-0"></i>
+            <span>استشر أهلك قبل الشراء</span>
+          </button>
+          <button id="previewCopyLinkBtn" type="button" class="py-2.5 px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0">
+            <i data-lucide="copy" class="w-4 h-4 shrink-0"></i>
+            <span>نسخ الرابط</span>
+          </button>
         </div>
       </div>
     </div>
@@ -1528,6 +1569,84 @@
       return p.stock !== undefined && p.stock !== null && p.stock !== '';
     }
 
+    const likeCountsCache = {};
+    let likedProductsSet = new Set();
+    try {
+      const savedLikes = JSON.parse(localStorage.getItem('rosemary_liked_prods_v1') || '[]');
+      if (Array.isArray(savedLikes)) likedProductsSet = new Set(savedLikes.map(String));
+    } catch (_) {}
+
+    function safeLikeKey(id) {
+      return 'like-' + String(id || '').replace(/[^a-zA-Z0-9_-]/g, '_');
+    }
+
+    function updateLikeButtonsInDom(prodId) {
+      const idStr = String(prodId);
+      const isLiked = likedProductsSet.has(idStr);
+      const count = Number(likeCountsCache[idStr] || 0);
+      document.querySelectorAll(`[data-action="like-prod"][data-id="${idStr}"]`).forEach((btn) => {
+        btn.className = `inline-flex items-center gap-1 px-2 py-1 rounded-full border ${
+          isLiked
+            ? 'bg-rose-500/20 border-rose-500/45 text-rose-400'
+            : 'bg-zinc-900 border-zinc-800 hover:border-rose-500/40 text-zinc-400 hover:text-rose-300'
+        } text-[11px] font-bold transition-colors cursor-pointer shrink-0`;
+        const iconSpan = btn.querySelector('[data-like-icon]');
+        const countSpan = btn.querySelector('[data-like-count]');
+        if (iconSpan) iconSpan.textContent = isLiked ? '❤️' : '🤍';
+        if (countSpan) countSpan.textContent = count > 0 ? count.toLocaleString('en-US') : '';
+      });
+    }
+
+    async function toggleProductLike(prodId) {
+      const idStr = String(prodId);
+      const wasLiked = likedProductsSet.has(idStr);
+      if (wasLiked) {
+        likedProductsSet.delete(idStr);
+        likeCountsCache[idStr] = Math.max(0, Number(likeCountsCache[idStr] || 0) - 1);
+      } else {
+        likedProductsSet.add(idStr);
+        likeCountsCache[idStr] = Number(likeCountsCache[idStr] || 0) + 1;
+      }
+      try {
+        localStorage.setItem('rosemary_liked_prods_v1', JSON.stringify([...likedProductsSet]));
+      } catch (_) {}
+      updateLikeButtonsInDom(idStr);
+      try {
+        const op = wasLiked ? 'down' : 'up';
+        const res = await fetch(`https://api.counterapi.dev/v1/rosemary-flowers-daraa/${safeLikeKey(idStr)}/${op}`, { keepalive: true });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && typeof data.count === 'number') {
+            likeCountsCache[idStr] = Math.max(0, data.count);
+            updateLikeButtonsInDom(idStr);
+          }
+        }
+      } catch (_) {}
+    }
+
+    let _likesHydrated = false;
+    async function hydrateVisibleLikeCounts(products) {
+      if (_likesHydrated || !Array.isArray(products) || !products.length) return;
+      _likesHydrated = true;
+      const queue = products.map((p) => String(p.id));
+      const worker = async () => {
+        while (queue.length) {
+          const idStr = queue.shift();
+          try {
+            const res = await fetch(`https://api.counterapi.dev/v1/rosemary-flowers-daraa/${safeLikeKey(idStr)}`, { cache: 'no-store' });
+            if (res.ok) {
+              const data = await res.json();
+              if (data && typeof data.count === 'number' && data.count > 0) {
+                likeCountsCache[idStr] = data.count;
+                updateLikeButtonsInDom(idStr);
+              }
+            }
+          } catch (_) {}
+        }
+      };
+      await Promise.all([worker(), worker(), worker(), worker()]);
+    }
+
     function renderProductCard(p, isLarge = false) {
       const dispName = autoCorrectArabic(p.name);
       const dispDesc = autoCorrectArabic(p.description);
@@ -1559,9 +1678,15 @@
           </div>
 
           <div class="px-3 pb-3 pt-1 sm:px-5 sm:pb-5 sm:pt-2 space-y-2 sm:space-y-3">
-            <div class="flex items-center justify-between border-t border-zinc-800/80 pt-2 sm:pt-3">
-              <span class="hidden sm:inline text-xs text-zinc-400">السعر</span>
-              <span class="text-xs sm:text-lg font-black text-amber-400">${formatPriceHtml(p.price)}</span>
+            <div class="flex items-center justify-between gap-2 border-t border-zinc-800/80 pt-2 sm:pt-3">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="hidden sm:inline text-xs text-zinc-400">السعر:</span>
+                <span class="text-xs sm:text-lg font-black text-amber-400">${formatPriceHtml(p.price)}</span>
+              </div>
+              <button type="button" data-action="like-prod" data-id="${p.id}" aria-label="أعجبني" class="inline-flex items-center gap-1 px-2 py-1 rounded-full border ${likedProductsSet.has(String(p.id)) ? 'bg-rose-500/20 border-rose-500/45 text-rose-400' : 'bg-zinc-900 border-zinc-800 hover:border-rose-500/40 text-zinc-400 hover:text-rose-300'} text-[11px] font-bold transition-colors cursor-pointer shrink-0">
+                <span data-like-icon>${likedProductsSet.has(String(p.id)) ? '❤️' : '🤍'}</span>
+                <span data-like-count="${p.id}">${Number(likeCountsCache[String(p.id)] || 0) > 0 ? Number(likeCountsCache[String(p.id)]).toLocaleString('en-US') : ''}</span>
+              </button>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2.5">
               <button type="button" data-action="order-now" data-id="${p.id}" ${outOfStock ? 'disabled' : ''} class="py-2 sm:py-2.5 px-2 sm:px-3 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-40 disabled:cursor-not-allowed text-zinc-950 font-extrabold text-xs sm:text-sm transition-colors cursor-pointer">
@@ -1658,7 +1783,9 @@
       }
       empty.classList.add('hidden');
       grid.innerHTML = filtered.map((p) => renderProductCard({ ...p, name: getDisplayProductName(p) }, false)).join('');
-      if (window.lucide) lucide.createIcons();
+      trackHiddenVisitorCounts();
+    hydrateVisibleLikeCounts(state.products);
+    if (window.lucide) lucide.createIcons();
     }
 
     function renderBuilderFlowers() {
@@ -2008,6 +2135,54 @@
       }).join('');
     }
 
+
+    function getVisitorPeriodKeys() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return { dayKey: `day-${y}-${m}-${d}`, monthKey: `month-${y}-${m}` };
+    }
+
+    function trackHiddenVisitorCounts() {
+      try {
+        const { dayKey, monthKey } = getVisitorPeriodKeys();
+        if (sessionStorage.getItem('rosemary_visit_' + dayKey)) return;
+        sessionStorage.setItem('rosemary_visit_' + dayKey, '1');
+        const ns = 'rosemary-flowers-daraa';
+        fetch(`https://api.counterapi.dev/v1/${ns}/${dayKey}/up`, { keepalive: true }).catch(() => {});
+        fetch(`https://api.counterapi.dev/v1/${ns}/${monthKey}/up`, { keepalive: true }).catch(() => {});
+      } catch (_) {}
+    }
+
+    async function loadMerchantVisitorStats() {
+      const dayEl = document.getElementById('merchantDailyVisits');
+      const monthEl = document.getElementById('merchantMonthlyVisits');
+      if (!dayEl || !monthEl) return;
+      const { dayKey, monthKey } = getVisitorPeriodKeys();
+      const ns = 'rosemary-flowers-daraa';
+      dayEl.textContent = '...';
+      monthEl.textContent = '...';
+      try {
+        const [dRes, mRes] = await Promise.all([
+          fetch(`https://api.counterapi.dev/v1/${ns}/${dayKey}`, { cache: 'no-store' }),
+          fetch(`https://api.counterapi.dev/v1/${ns}/${monthKey}`, { cache: 'no-store' })
+        ]);
+        const dJson = dRes.ok ? await dRes.json() : null;
+        const mJson = mRes.ok ? await mRes.json() : null;
+        dayEl.textContent = dJson && typeof dJson.count === 'number' ? dJson.count.toLocaleString('en-US') : '0';
+        monthEl.textContent = mJson && typeof mJson.count === 'number' ? mJson.count.toLocaleString('en-US') : '0';
+      } catch (_) {
+        dayEl.textContent = '0';
+        monthEl.textContent = '0';
+      }
+    }
+
+    const refreshStatsBtn = document.getElementById('refreshVisitorStatsBtn');
+    if (refreshStatsBtn) {
+      refreshStatsBtn.addEventListener('click', loadMerchantVisitorStats);
+    }
+
     function renderMerchantPresetList() {
       const select = document.getElementById('presetFlowerSelect');
       if (select) {
@@ -2133,6 +2308,7 @@
       document.getElementById('merchantNewPin').value = '';
       document.getElementById('merchantGithubToken').value = githubToken || '';
       renderMerchantLists();
+      loadMerchantVisitorStats();
       const modal = document.getElementById('merchantModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -2780,6 +2956,8 @@
         showToast('تمت إضافة الباقة إلى السلة.', true);
       } else if (action === 'order-now') {
         openCheckoutModal({ id: product.id, name: dispName, price: product.price, qty: 1, meta: CATEGORY_LABELS[product.category] || '' });
+      } else if (action === 'like-prod') {
+        toggleProductLike(product.id);
       }
     }
 
@@ -3143,6 +3321,38 @@
       modal.classList.remove('hidden');
       modal.classList.add('flex');
       if (window.lucide) lucide.createIcons();
+    }
+
+    function buildProductConsultMessage(product) {
+      const baseUrl = `${window.location.origin}${window.location.pathname}`;
+      const prodUrl = (product && product.id && !String(product.id).startsWith('custom-'))
+        ? `${baseUrl}?product=${encodeURIComponent(product.id)}`
+        : baseUrl;
+      const prodName = product && product.name ? autoCorrectArabic(product.name) : '';
+      return [
+        'معكم متجر أزهار رووز ميري 🌹',
+        `هذه استشارة لهذا المنتج${prodName ? ` (${prodName})` : ''} رأيك يهمنا 🫶`,
+        'شكراً لثقتكم',
+        `رابط المنتج: ${prodUrl}`,
+        `رابط المتجر نتشرف بزيارتكم بمتجرنا المتواضع: ${baseUrl}`
+      ].join('\n');
+    }
+
+    const consultWaBtn = document.getElementById('previewConsultWaBtn');
+    if (consultWaBtn) {
+      consultWaBtn.addEventListener('click', () => {
+        const msg = buildProductConsultMessage(_previewedProduct);
+        window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+      });
+    }
+
+    const copyLinkBtn = document.getElementById('previewCopyLinkBtn');
+    if (copyLinkBtn) {
+      copyLinkBtn.addEventListener('click', () => {
+        const msg = buildProductConsultMessage(_previewedProduct);
+        copyTextFallback(msg);
+        showToast('تم نسخ رسالة ورابط الاستشارة!');
+      });
     }
 
     document.getElementById('previewOrderNowBtn').addEventListener('click', () => {
