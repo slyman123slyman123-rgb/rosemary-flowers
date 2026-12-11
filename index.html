@@ -311,6 +311,8 @@
               </button>
             </div>
 
+            <div id="builderVisualPreview" class="hidden rounded-2xl bg-gradient-to-b from-zinc-900/90 to-zinc-950 border border-zinc-800 p-3.5 space-y-2.5"></div>
+
             <div id="builderSummaryList" class="space-y-2.5 text-sm min-h-[72px]"></div>
 
             <div class="border-t border-zinc-800 pt-4 space-y-2 text-sm">
@@ -508,6 +510,17 @@
       </div>
     </div>
   </footer>
+
+  <!-- Floating WhatsApp Quick Contact -->
+  <button
+    id="floatingWhatsappBtn"
+    type="button"
+    aria-label="تواصل سريع عبر واتساب"
+    class="fixed bottom-5 left-5 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-xs sm:text-sm shadow-xl shadow-emerald-500/25 transition-all hover:scale-105 cursor-pointer"
+  >
+    <i data-lucide="message-circle" class="w-5 h-5"></i>
+    <span class="hidden sm:inline">استفسار سريع</span>
+  </button>
 
     <!-- Merchant Lock Modal -->
   <div id="merchantLockModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
@@ -791,7 +804,7 @@
           <div class="relative">
             <select id="cartPaymentMethod" aria-label="طريقة الدفع" class="w-full appearance-none pl-8 pr-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-xs text-white cursor-pointer">
               <option value="الدفع شام كاش داخل سوريا">💳 الدفع شام كاش داخل سوريا</option>
-              <option value="حوالة مالية (مغتربين / دفع مسبق)">🌍 حوالة مالية (للمغتربين)</option>
+              <option value="حوالة مالية (للمغتربين)">🌍 حوالة مالية (للمغتربين)</option>
             </select>
             <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-zinc-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
           </div>
@@ -836,7 +849,7 @@
         </div>
         <div>
           <label for="customerRecipientPhone" class="block text-xs font-bold text-zinc-300 mb-1.5">رقم هاتف المستلم (إذا كان الطلب هدية لشخص آخر)</label>
-          <input id="customerRecipientPhone" type="tel" placeholder="09xxxxxxxx (اختياري)" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white text-right" />
+          <input id="customerRecipientPhone" type="tel" placeholder="مثال: 09xxxxxxxx (اختياري)" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white text-right" />
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
@@ -859,7 +872,7 @@
             <div class="relative">
               <select id="customerPaymentMethod" class="w-full appearance-none pl-9 pr-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white cursor-pointer">
                 <option value="الدفع شام كاش داخل سوريا">الدفع شام كاش داخل سوريا</option>
-                <option value="حوالة مالية (مغتربين / دفع مسبق)">حوالة مالية (مغتربين / دفع مسبق)</option>
+                <option value="حوالة مالية (للمغتربين)">حوالة مالية (للمغتربين)</option>
               </select>
               <i data-lucide="chevron-down" class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
             </div>
@@ -1447,7 +1460,9 @@
         ? (outOfStock
           ? `<span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-rose-600/90 text-white text-[10px] sm:text-xs font-extrabold">نفدت الكمية</span>`
           : `<span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-amber-500/90 text-zinc-950 text-[10px] sm:text-xs font-extrabold">متبقي ${stockNum} فقط</span>`)
-        : '';
+        : (isLarge
+          ? `<span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 sm:py-1 rounded-full bg-gradient-to-l from-amber-400 to-amber-500 text-zinc-950 text-[10px] sm:text-xs font-extrabold shadow">🔥 الأكثر طلباً</span>`
+          : '');
       const imgHeight = isLarge ? 'h-60 sm:h-72' : 'h-44 sm:h-60';
       return `
         <article class="rounded-2xl sm:rounded-3xl bg-[#141418] border ${isLarge ? 'border-amber-500/35 gold-glow' : 'border-zinc-800 hover:border-amber-500/40'} overflow-hidden flex flex-col justify-between transition-all group">
@@ -1679,6 +1694,100 @@
       return { valid: true, promo };
     }
 
+    function resolveWrapPalette(wrapText) {
+      const t = (wrapText || '').trim().toLowerCase();
+      if (!t) return { bg: 'linear-gradient(165deg, #27272a 0%, #09090b 100%)', border: '#d4af37', ribbon: '#f59e0b', label: 'أسود كلاسيك (افتراضي)' };
+      if (/ابيض|أبيض|اوف|لؤلؤ|white|ivory/.test(t)) return { bg: 'linear-gradient(165deg, #ffffff 0%, #e4e4e7 100%)', border: '#d4af37', ribbon: '#f59e0b', label: wrapText.trim() };
+      if (/وردي|زهري|زهر|بينك|فوشيا|pink|rose/.test(t)) return { bg: 'linear-gradient(165deg, #f472b6 0%, #9d174d 100%)', border: '#fbcfe8', ribbon: '#fdf2f8', label: wrapText.trim() };
+      if (/احمر|أحمر|عنابي|خمري|red|burgundy/.test(t)) return { bg: 'linear-gradient(165deg, #e11d48 0%, #4c0519 100%)', border: '#fda4af', ribbon: '#fbbf24', label: wrapText.trim() };
+      if (/كريمي|بيج|سكري|ذهبي|champagne|cream|beige|gold/.test(t)) return { bg: 'linear-gradient(165deg, #f3e5ab 0%, #b48a4e 100%)', border: '#fef3c7', ribbon: '#78350f', label: wrapText.trim() };
+      if (/ازرق|أزرق|سماوي|كحلي|تركواز|blue|navy/.test(t)) return { bg: 'linear-gradient(165deg, #2563eb 0%, #0f172a 100%)', border: '#93c5fd', ribbon: '#f59e0b', label: wrapText.trim() };
+      if (/بنفسجي|موف|لافندر|purple|violet/.test(t)) return { bg: 'linear-gradient(165deg, #9333ea 0%, #3b0764 100%)', border: '#d8b4fe', ribbon: '#f59e0b', label: wrapText.trim() };
+      if (/اخضر|أخضر|زيتي|نعناعي|green|olive/.test(t)) return { bg: 'linear-gradient(165deg, #10b981 0%, #064e3b 100%)', border: '#6ee7b7', ribbon: '#fbbf24', label: wrapText.trim() };
+      if (/بني|كرافت|كرتون|brown|kraft/.test(t)) return { bg: 'linear-gradient(165deg, #b45309 0%, #451a03 100%)', border: '#fcd34d', ribbon: '#fef3c7', label: wrapText.trim() };
+      return { bg: 'linear-gradient(165deg, #27272a 0%, #09090b 100%)', border: '#d4af37', ribbon: '#f59e0b', label: wrapText.trim() };
+    }
+
+    function renderBuilderVisualPreview(selected, totalCount) {
+      const box = document.getElementById('builderVisualPreview');
+      if (!box) return;
+      if (!selected.length || totalCount <= 0) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      box.classList.remove('hidden');
+
+      const palette = resolveWrapPalette(state.selectedWrap);
+      // Separate fillers/greens vs main blooms for natural layering
+      const isFiller = (name) => /جبسفيلا|اكسسوار|ورق|خضار|سلداغو|مسنجانا/.test(name || '');
+      const fillers = [];
+      const mains = [];
+      selected.forEach((item) => {
+        const count = Math.min(item.qty, 6);
+        for (let i = 0; i < count; i++) {
+          (isFiller(item.name) ? fillers : mains).push(item);
+        }
+      });
+
+      // Interleave/limit total rendered blooms to 15 so bouquet looks lush and clean
+      const combined = [...fillers.slice(0, 6), ...mains.slice(0, 9)].slice(0, 15);
+      // Predefined organic bouquet coordinates (top%, left%, sizePx, zIndex, rotDeg)
+      const slots = [
+        [14, 50, 52, 30, 0],
+        [20, 34, 48, 28, -10],
+        [20, 66, 48, 28, 10],
+        [32, 43, 50, 32, -5],
+        [32, 57, 50, 32, 5],
+        [10, 41, 42, 20, -14],
+        [10, 59, 42, 20, 14],
+        [26, 22, 42, 18, -18],
+        [26, 78, 42, 18, 18],
+        [39, 30, 44, 25, -12],
+        [39, 70, 44, 25, 12],
+        [42, 50, 48, 35, 0],
+        [6, 50, 40, 15, 0],
+        [16, 26, 38, 14, -20],
+        [16, 74, 38, 14, 20]
+      ];
+
+      // Put main roses in front center slots, fillers in outer/back slots
+      const ordered = [...mains, ...fillers].slice(0, 15);
+      const bloomsHtml = ordered.map((item, idx) => {
+        const [top, left, size, z, rot] = slots[idx % slots.length];
+        return `<img src="${item.image}" alt="${autoCorrectArabic(item.name)}" style="top:${top}%;left:${left}%;width:${size}px;height:${size}px;z-index:${z};transform:translate(-50%,-50%) rotate(${rot}deg);" class="absolute rounded-full object-cover border-2 border-white/25 shadow-lg shadow-black/60 transition-all duration-300" />`;
+      }).join('');
+
+      const giftNotePreview = (state.giftMessage || '').trim();
+      const giftBadgeHtml = state.giftCardEnabled ? `
+        <div class="absolute bottom-2.5 right-2.5 z-40 max-w-[140px] px-2.5 py-1.5 rounded-lg bg-amber-50 text-zinc-900 border border-amber-400 shadow-md -rotate-3 text-[10px] leading-tight">
+          <div class="font-extrabold text-amber-800">💌 بطاقة إهداء</div>
+          ${giftNotePreview ? `<div class="truncate text-zinc-700 mt-0.5">${giftNotePreview.replace(/</g, '&lt;')}</div>` : ''}
+        </div>
+      ` : '';
+
+      box.innerHTML = `
+        <div class="flex items-center justify-between text-[11px]">
+          <span class="font-extrabold text-amber-300">✨ معاينة تقريبية لباقتك</span>
+          <span class="text-zinc-400 font-semibold">${palette.label}</span>
+        </div>
+        <div class="relative h-48 w-full flex items-end justify-center overflow-hidden rounded-xl bg-zinc-950/70 border border-zinc-800/80">
+          <!-- Back wrap collar -->
+          <div style="background:${palette.bg};border-color:${palette.border};clip-path:polygon(8% 0%,92% 0%,74% 100%,26% 100%);" class="absolute bottom-4 w-44 h-28 border-t-2 opacity-90 shadow-inner"></div>
+          <!-- Blooms cluster -->
+          <div class="relative w-full h-full">
+            ${bloomsHtml}
+          </div>
+          <!-- Front wrap cone -->
+          <div style="background:${palette.bg};border-top:2px solid ${palette.border};clip-path:polygon(16% 0%,84% 0%,64% 100%,36% 100%);" class="absolute bottom-2 w-40 h-20 z-30 shadow-2xl">
+            <div style="background:${palette.ribbon};" class="w-full h-2 mt-8 opacity-90 shadow"></div>
+          </div>
+          ${giftBadgeHtml}
+        </div>
+        <p class="text-[10px] text-zinc-500 text-center">معاينة تقريبية بالصور الفعلية للورد المختار ولون الغلاف</p>
+      `;
+    }
+
     function renderBuilderSummary() {
       const list = document.getElementById('builderSummaryList');
       const countEl = document.getElementById('builderTotalCount');
@@ -1689,6 +1798,7 @@
       const clearPromoBtn = document.getElementById('clearBuilderPromoBtn');
 
       const { selected, totalCount, totalPrice } = getBuilderSummaryData();
+      renderBuilderVisualPreview(selected, totalCount);
 
       if (!selected.length) {
         list.innerHTML = '<p class="text-zinc-500 text-center py-4">اختر الورود من القائمة لتبدأ بتصميم باقتك.</p>';
@@ -2937,6 +3047,17 @@
         openCheckoutModal(null);
       }
     });
+
+    const floatingWaBtn = document.getElementById('floatingWhatsappBtn');
+    if (floatingWaBtn) {
+      floatingWaBtn.addEventListener('click', () => {
+        if (STORE_CONFIG.whatsappNumber) {
+          window.open(`https://wa.me/${STORE_CONFIG.whatsappNumber}`, '_blank', 'noopener,noreferrer');
+        } else {
+          openCheckoutModal(null);
+        }
+      });
+    }
 
 
     let deliveryLocationUrl = '';
