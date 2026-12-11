@@ -801,6 +801,10 @@
             <input id="merchantWhatsapp2" type="text" placeholder="9639xxxxxxxx" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
           </div>
           <div>
+            <label for="merchantDeliveryWhatsapp" class="block text-xs font-bold text-zinc-300 mb-1">رقم واتساب شركة التوصيل (بدون +)</label>
+            <input id="merchantDeliveryWhatsapp" type="text" placeholder="963986754138" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
+          </div>
+          <div>
             <label for="merchantChannelUrl" class="block text-xs font-bold text-zinc-300 mb-1">رابط قناة رواد الورد</label>
             <input id="merchantChannelUrl" type="url" placeholder="https://whatsapp.com/channel/..." class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
           </div>
@@ -1101,13 +1105,22 @@
       </div>
 
       <form id="deliveryInquiryForm" class="space-y-4">
+        <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-[11px] text-amber-200 leading-relaxed font-semibold">
+          🌍 للمغتربين: لا تستخدم «تحديد موقعي تلقائياً» لأنه يحدد موقعك خارج سوريا؛ اكتب عنوان أهلك في درعا أو الصق رابط موقعهم على الخرائط.
+        </div>
+
         <div>
-          <label for="deliveryAddressInput" class="block text-xs font-bold text-zinc-300 mb-1.5">ضع عنوانك وبلدك *</label>
+          <label for="deliveryAddressInput" class="block text-xs font-bold text-zinc-300 mb-1.5">عنوان المستلم والبلدة *</label>
           <input id="deliveryAddressInput" type="text" required placeholder="مثال: سوريا، درعا — صيدا، الحي الغربي" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
         </div>
 
+        <div>
+          <label for="deliveryTimeInput" class="block text-xs font-bold text-zinc-300 mb-1.5">وقت التوصيل المطلوب (اختياري)</label>
+          <input id="deliveryTimeInput" type="text" placeholder="مثال: اليوم الساعة 5 عصراً / مستعجل" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
+        </div>
+
         <div class="space-y-2.5">
-          <label class="block text-xs font-bold text-zinc-300">إرسال موقعك للدلفري (تلقائي أو لصق رابط)</label>
+          <label class="block text-xs font-bold text-zinc-300">إرسال الموقع للدليفري (تلقائي داخل سوريا أو لصق رابط)</label>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <button id="deliveryGetLocationBtn" type="button" class="py-2.5 px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-amber-500/40 text-amber-300 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
               <i data-lucide="map-pin" class="w-4 h-4"></i>
@@ -1118,8 +1131,14 @@
               <span>فتح خرائط Google لنسخ الرابط</span>
             </a>
           </div>
-          <input id="deliveryManualLocationInput" type="text" dir="ltr" placeholder="أو الصق رابط موقعك من خرائط Google هنا (اختياري)" class="w-full px-3.5 py-2 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-xs text-white" />
-          <p id="deliveryLocationStatus" class="hidden text-xs text-emerald-400 font-semibold"></p>
+          <div>
+            <label for="deliveryManualLocationInput" class="block text-[11px] font-semibold text-zinc-400 mb-1">رابط الموقع من خرائط Google (اختياري)</label>
+            <input id="deliveryManualLocationInput" type="url" dir="ltr" placeholder="https://maps.app.goo.gl/..." class="w-full px-3.5 py-2 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-xs text-white text-left" />
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <p id="deliveryLocationStatus" class="hidden text-xs text-emerald-400 font-semibold"></p>
+            <button id="deliveryClearLocationBtn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-[11px] font-bold text-rose-400 cursor-pointer shrink-0">مسح الموقع المحدد</button>
+          </div>
           <p id="deliveryLocationError" class="hidden text-xs text-amber-300 font-semibold"></p>
         </div>
 
@@ -1137,6 +1156,7 @@
       storeName: 'أزهار رووز ميري',
       whatsappNumber: '',
       whatsappNumber2: '',
+      deliveryWhatsapp: '963986754138',
       channelUrl: '',
       instagramUrl: '',
       facebookUrl: '',
@@ -1185,6 +1205,7 @@
         const parsedCfg = JSON.parse(savedCfg);
         if (parsedCfg.whatsappNumber) STORE_CONFIG.whatsappNumber = parsedCfg.whatsappNumber;
         if (parsedCfg.whatsappNumber2) STORE_CONFIG.whatsappNumber2 = parsedCfg.whatsappNumber2;
+        if (parsedCfg.deliveryWhatsapp) STORE_CONFIG.deliveryWhatsapp = parsedCfg.deliveryWhatsapp;
         if (parsedCfg.channelUrl) STORE_CONFIG.channelUrl = parsedCfg.channelUrl;
         if (parsedCfg.instagramUrl) STORE_CONFIG.instagramUrl = parsedCfg.instagramUrl;
         if (parsedCfg.facebookUrl) STORE_CONFIG.facebookUrl = parsedCfg.facebookUrl;
@@ -1304,6 +1325,7 @@
         updatedAt: localUpdatedAt || Date.now(),
         whatsappNumber: STORE_CONFIG.whatsappNumber,
         whatsappNumber2: STORE_CONFIG.whatsappNumber2,
+        deliveryWhatsapp: STORE_CONFIG.deliveryWhatsapp,
         channelUrl: STORE_CONFIG.channelUrl,
         instagramUrl: STORE_CONFIG.instagramUrl,
         facebookUrl: STORE_CONFIG.facebookUrl,
@@ -1387,6 +1409,7 @@
         if (localUpdatedAt && remoteUpdatedAt && remoteUpdatedAt < localUpdatedAt) return;
         if (typeof data.whatsappNumber === 'string') STORE_CONFIG.whatsappNumber = data.whatsappNumber;
         if (typeof data.whatsappNumber2 === 'string') STORE_CONFIG.whatsappNumber2 = data.whatsappNumber2;
+        if (typeof data.deliveryWhatsapp === 'string' && data.deliveryWhatsapp.trim()) STORE_CONFIG.deliveryWhatsapp = data.deliveryWhatsapp.trim();
         if (typeof data.channelUrl === 'string') STORE_CONFIG.channelUrl = data.channelUrl;
         if (typeof data.instagramUrl === 'string') STORE_CONFIG.instagramUrl = data.instagramUrl;
         if (typeof data.facebookUrl === 'string') STORE_CONFIG.facebookUrl = data.facebookUrl;
@@ -2205,8 +2228,7 @@
       copyQrUrlBtn.addEventListener('click', () => {
         const val = document.getElementById('merchantQrUrlInput')?.value.trim();
         if (val) {
-          copyTextFallback(val);
-          showToast('تم نسخ رابط المتجر!');
+          copyTextFallback(val, 'تم نسخ رابط المتجر!');
         }
       });
     }
@@ -2359,6 +2381,8 @@
       document.getElementById('merchantWhatsapp').value = STORE_CONFIG.whatsappNumber || '';
       const wa2El = document.getElementById('merchantWhatsapp2');
       if (wa2El) wa2El.value = STORE_CONFIG.whatsappNumber2 || '';
+      const delWaEl = document.getElementById('merchantDeliveryWhatsapp');
+      if (delWaEl) delWaEl.value = STORE_CONFIG.deliveryWhatsapp || '963986754138';
       document.getElementById('merchantChannelUrl').value = STORE_CONFIG.channelUrl || '';
       document.getElementById('merchantInstagramUrl').value = STORE_CONFIG.instagramUrl || '';
       document.getElementById('merchantFacebookUrl').value = STORE_CONFIG.facebookUrl || '';
@@ -2569,26 +2593,26 @@
       state.directOrderItem = null;
     }
 
-    function copyTextFallback(text) {
+    function copyTextFallback(text, successMsg = 'تم نسخ تفاصيل الطلب بنجاح.') {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => {
-          showToast('تم نسخ تفاصيل الطلب بنجاح.');
+          showToast(successMsg);
         }).catch(() => {
-          legacyCopy(text);
+          legacyCopy(text, successMsg);
         });
       } else {
-        legacyCopy(text);
+        legacyCopy(text, successMsg);
       }
     }
 
-    function legacyCopy(text) {
+    function legacyCopy(text, successMsg = 'تم نسخ تفاصيل الطلب بنجاح.') {
       const ta = document.createElement('textarea');
       ta.value = text;
       document.body.appendChild(ta);
       ta.select();
       try {
         document.execCommand('copy');
-        showToast('تم نسخ تفاصيل الطلب بنجاح.');
+        showToast(successMsg);
       } catch (_) {
         showToast('تعذر النسخ التلقائي.');
       }
@@ -2896,6 +2920,7 @@
       e.preventDefault();
       STORE_CONFIG.whatsappNumber = document.getElementById('merchantWhatsapp').value.trim();
       STORE_CONFIG.whatsappNumber2 = (document.getElementById('merchantWhatsapp2')?.value || '').trim();
+      STORE_CONFIG.deliveryWhatsapp = (document.getElementById('merchantDeliveryWhatsapp')?.value || '').trim() || '963986754138';
       STORE_CONFIG.channelUrl = document.getElementById('merchantChannelUrl').value.trim();
       STORE_CONFIG.instagramUrl = document.getElementById('merchantInstagramUrl').value.trim();
       STORE_CONFIG.facebookUrl = document.getElementById('merchantFacebookUrl').value.trim();
@@ -3394,8 +3419,8 @@
         : baseUrl;
       const prodName = product && product.name ? autoCorrectArabic(product.name) : '';
       return [
-        'معكم متجر أزهار رووز ميري 🌹',
-        `هذه استشارة لهذا المنتج${prodName ? ` (${prodName})` : ''} رأيك يهمنا 🫶`,
+        'معكم متجر أزهار رووز ميري',
+        `هذه استشارة لهذا المنتج${prodName ? ` (${prodName})` : ''} رأيك يهمنا ❤`,
         'شكراً لثقتكم',
         `رابط المنتج: ${prodUrl}`,
         `رابط المتجر نتشرف بزيارتكم بمتجرنا المتواضع: ${baseUrl}`
@@ -3414,8 +3439,7 @@
     if (copyLinkBtn) {
       copyLinkBtn.addEventListener('click', () => {
         const msg = buildProductConsultMessage(_previewedProduct);
-        copyTextFallback(msg);
-        showToast('تم نسخ رسالة ورابط الاستشارة!');
+        copyTextFallback(msg, 'تم نسخ رسالة ورابط الاستشارة!');
       });
     }
 
@@ -3596,6 +3620,15 @@
     document.getElementById('deliveryInquiryCloseBtn').addEventListener('click', closeDeliveryInquiryModal);
     document.getElementById('deliveryInquiryBackdrop').addEventListener('click', closeDeliveryInquiryModal);
 
+    const clearDelLocBtn = document.getElementById('deliveryClearLocationBtn');
+    if (clearDelLocBtn) {
+      clearDelLocBtn.addEventListener('click', () => {
+        deliveryLocationUrl = '';
+        document.getElementById('deliveryLocationStatus').classList.add('hidden');
+        clearDelLocBtn.classList.add('hidden');
+      });
+    }
+
     document.getElementById('deliveryGetLocationBtn').addEventListener('click', () => {
       const statusEl = document.getElementById('deliveryLocationStatus');
       const errEl = document.getElementById('deliveryLocationError');
@@ -3613,10 +3646,12 @@
           const lng = pos.coords.longitude.toFixed(6);
           deliveryLocationUrl = `https://maps.google.com/?q=${lat},${lng}`;
           statusEl.textContent = 'تم تحديد وإرفاق موقعك بنجاح ✓';
+          if (clearDelLocBtn) clearDelLocBtn.classList.remove('hidden');
         },
         () => {
           deliveryLocationUrl = '';
           statusEl.classList.add('hidden');
+          if (clearDelLocBtn) clearDelLocBtn.classList.add('hidden');
           errEl.textContent = 'تعذر التحديد التلقائي؛ يمكنك لصق رابط الموقع من خرائط Google أو الإرسال بالعنوان فقط.';
           errEl.classList.remove('hidden');
         },
@@ -3627,22 +3662,34 @@
     document.getElementById('deliveryInquiryForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const address = document.getElementById('deliveryAddressInput').value.trim();
+      const delTime = (document.getElementById('deliveryTimeInput')?.value || '').trim();
       const manualLoc = document.getElementById('deliveryManualLocationInput').value.trim();
       const finalLoc = deliveryLocationUrl || manualLoc;
       if (!address) {
-        showToast('يرجى كتابة عنوانك وبلدك.');
+        showToast('يرجى كتابة عنوان المستلم والبلدة.');
         return;
       }
       const msg = [
         'السلام عليكم',
         'لنا طلب عند أزهار رووز ميري',
         'كم تكلفة التوصيل؟',
-        `العنوان والبلد: ${address}`,
+        `العنوان والبلدة: ${address}`,
+        delTime ? `وقت التوصيل المطلوب: ${delTime}` : '',
         finalLoc ? `الموقع على الخريطة: ${finalLoc}` : ''
       ].filter(Boolean).join('\n');
-      const url = `https://wa.me/963986754138?text=${encodeURIComponent(msg)}`;
+      const targetWa = (STORE_CONFIG.deliveryWhatsapp || '963986754138').replace(/[^\d]/g, '') || '963986754138';
+      const url = `https://wa.me/${targetWa}?text=${encodeURIComponent(msg)}`;
       window.open(url, '_blank', 'noopener,noreferrer');
       showToast('جارٍ تحويلك إلى واتساب شركة التوصيل...');
+    });
+
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (typeof closeCheckoutModal === 'function') closeCheckoutModal();
+      if (typeof closeProductPreview === 'function') closeProductPreview();
+      if (typeof closeDeliveryInquiryModal === 'function') closeDeliveryInquiryModal();
+      if (typeof closeCart === 'function') closeCart();
     });
 
     // Init
