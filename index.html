@@ -1926,6 +1926,14 @@
       return { selected, totalCount, totalPrice };
     }
 
+    const remoteUsedPromoKeys = {};
+
+    function getPromoCounterKey(promo) {
+      const clean = String(promo?.code || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '-');
+      const ts = promo?.createdAt ? String(promo.createdAt) : '0';
+      return `promo-${clean}-${ts}`;
+    }
+
     function getUsedPromos() {
       try {
         const raw = localStorage.getItem('rosemary_used_promos_v1');
@@ -1936,7 +1944,7 @@
       }
     }
 
-    function markPromoUsed(code) {
+    function markPromoUsed(code, counterKey = '') {
       if (!code) return;
       const clean = String(code).trim().toLowerCase();
       const used = getUsedPromos();
@@ -1944,6 +1952,34 @@
         used.push(clean);
         try { localStorage.setItem('rosemary_used_promos_v1', JSON.stringify(used)); } catch (_) {}
       }
+      if (counterKey) {
+        remoteUsedPromoKeys[counterKey] = true;
+        fetch(`https://api.counterapi.dev/v1/${LIKE_COUNTER_NAMESPACE}/${encodeURIComponent(counterKey)}/up`, { keepalive: true }).catch(() => {});
+      }
+    }
+
+    async function syncRemotePromoUsage(promo) {
+      if (!promo || promo.duration !== 'once') return false;
+      const key = getPromoCounterKey(promo);
+      if (remoteUsedPromoKeys[key]) return true;
+      try {
+        const res = await fetch(`https://api.counterapi.dev/v1/${LIKE_COUNTER_NAMESPACE}/${encodeURIComponent(key)}`, { cache: 'no-store' });
+        if (!res.ok) return false;
+        const data = await res.json();
+        const count = Number(data?.count || 0);
+        if (count >= 1) {
+          remoteUsedPromoKeys[key] = true;
+          return true;
+        }
+      } catch (_) {}
+      return false;
+    }
+
+    function isPromoUsed(promo) {
+      if (!promo || promo.duration !== 'once') return false;
+      const clean = String(promo.code || '').trim().toLowerCase();
+      const key = getPromoCounterKey(promo);
+      return Boolean(remoteUsedPromoKeys[key] || getUsedPromos().includes(clean));
     }
 
     function validateBuilderPromo(rawCode) {
@@ -1956,7 +1992,7 @@
       if (promo.expiresAt && Date.now() > Number(promo.expiresAt)) {
         return { valid: false, reason: 'انتهت صلاحية هذا الكود.' };
       }
-      if (promo.duration === 'once' && getUsedPromos().includes(clean)) {
+      if (promo.duration === 'once' && isPromoUsed(promo)) {
         return { valid: false, reason: 'تم استخدام هذا الكود مسبقاً (صالح لمرة واحدة فقط).' };
       }
       return { valid: true, promo };
@@ -2006,7 +2042,7 @@
 
       let bestExact = null;
       let bestSimilar = null;
-      let bestScore = 0;
+      let bestDiff = Infinity;
 
       presets.forEach((preset) => {
         const rules = Array.isArray(preset.rules) ? preset.rules : [];
@@ -2018,42 +2054,35 @@
         });
         if (!ruleMap.size) return;
 
+        // 1. Strict 100% flower-type match (no missing types, no extra types)
+        if (selMap.size !== ruleMap.size) return;
+
         const pWrap = normalizeArText(preset.wrapColor || '');
         const wrapMatches = !pWrap || (selWrap && (selWrap.includes(pWrap) || pWrap.includes(selWrap)));
+        if (!wrapMatches) return;
 
-        let isExact = wrapMatches && selMap.size === ruleMap.size;
-        if (isExact) {
-          for (const [k, reqQty] of ruleMap.entries()) {
-            if (selMap.get(k) !== reqQty) {
-              isExact = false;
-              break;
-            }
-          }
+        let isExact = true;
+        let diffSum = 0;
+
+        for (const [k, reqQty] of ruleMap.entries()) {
+          if (!selMap.has(k)) return;
+          const gotQty = selMap.get(k);
+          const minQty = Math.max(1, reqQty - 1);
+          const maxQty = reqQty + 3;
+          // 2. Quantity tolerance: at most -1 below and +3 above per flower type
+          if (gotQty < minQty || gotQty > maxQty) return;
+          if (gotQty !== reqQty) isExact = false;
+          diffSum += Math.abs(gotQty - reqQty);
         }
+
         if (isExact) {
           bestExact = { preset, matchType: 'exact' };
           return;
         }
 
-        let overlapCount = 0;
-        let qtyScoreSum = 0;
-        ruleMap.forEach((reqQty, k) => {
-          if (selMap.has(k)) {
-            overlapCount += 1;
-            const gotQty = selMap.get(k);
-            qtyScoreSum += 1 - Math.min(1, Math.abs(gotQty - reqQty) / Math.max(gotQty, reqQty, 1));
-          }
-        });
-        if (overlapCount === 0) return;
-
-        const coverage = overlapCount / Math.max(ruleMap.size, selMap.size);
-        const qtyCloseness = qtyScoreSum / ruleMap.size;
-        const wrapBonus = (pWrap && wrapMatches) ? 0.2 : (!pWrap ? 0.05 : 0);
-        const score = coverage * 0.5 + qtyCloseness * 0.35 + wrapBonus;
-
-        if (score > bestScore && score >= 0.35) {
-          bestScore = score;
-          bestSimilar = { preset, matchType: 'similar', score };
+        if (diffSum < bestDiff) {
+          bestDiff = diffSum;
+          bestSimilar = { preset, matchType: 'similar', diffSum };
         }
       });
 
@@ -2175,6 +2204,7 @@
     let merchantShowAllProducts = false;
     let merchantShowAllFlowers = false;
 
+    let _promoSyncInFlight = false;
     function renderMerchantPromoList() {
       const promoList = document.getElementById('merchantPromoList');
       if (!promoList) return;
@@ -2182,15 +2212,29 @@
         promoList.innerHTML = '<p class="text-xs text-zinc-500">لا توجد أكواد خصم مفعلة حالياً.</p>';
         return;
       }
+      if (!_promoSyncInFlight) {
+        const oncePromos = state.promoCodes.filter((p) => p.duration === 'once' && !remoteUsedPromoKeys[getPromoCounterKey(p)]);
+        if (oncePromos.length) {
+          _promoSyncInFlight = true;
+          Promise.all(oncePromos.map((p) => syncRemotePromoUsage(p))).then((results) => {
+            _promoSyncInFlight = false;
+            if (results.some(Boolean)) renderMerchantPromoList();
+          }).catch(() => { _promoSyncInFlight = false; });
+        }
+      }
       const durLabels = { once: 'لمرة واحدة', week: 'لمدة أسبوع', month: 'لمدة شهر', unlimited: 'مفتوح' };
       promoList.innerHTML = state.promoCodes.map((p) => {
+        const usedOnce = p.duration === 'once' && isPromoUsed(p);
         const expired = p.expiresAt && Date.now() > Number(p.expiresAt);
         const expText = p.expiresAt ? new Date(Number(p.expiresAt)).toLocaleDateString('ar-SY') : (durLabels[p.duration] || 'مفتوح');
+        let statusHtml = '<span class="text-emerald-400 font-bold">مفعّل</span>';
+        if (usedOnce) statusHtml = '<span class="text-sky-400 font-bold">تم استخدامه</span>';
+        else if (expired) statusHtml = '<span class="text-rose-400 font-bold">انتهت صلاحيته</span>';
         return `
           <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs">
             <div class="space-y-0.5">
               <p class="font-extrabold text-amber-300">${p.code} <span class="text-white">— حسم ${p.percent}%</span></p>
-              <p class="text-[11px] text-zinc-400">${durLabels[p.duration] || ''} ${p.expiresAt ? `(ينتهي: ${expText})` : ''} • ${expired ? '<span class="text-rose-400">منتهي</span>' : '<span class="text-emerald-400">مفعّل</span>'}</p>
+              <p class="text-[11px] text-zinc-400">${durLabels[p.duration] || ''} ${p.expiresAt ? `(ينتهي: ${expText})` : ''} • ${statusHtml}</p>
             </div>
             <button type="button" data-del-promo="${p.code}" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 font-bold cursor-pointer">حذف</button>
           </div>
@@ -2455,13 +2499,16 @@
       if (check.valid) {
         const pct = Number(check.promo.percent) || 0;
         finalPrice = Math.max(0, Math.round(totalPrice * (1 - pct / 100)));
-        promoInfo = { code: check.promo.code, percent: pct, duration: check.promo.duration, originalPrice: totalPrice };
-        if (check.promo.duration === 'once') {
-          markPromoUsed(check.promo.code);
-        }
+        promoInfo = {
+          code: check.promo.code,
+          percent: pct,
+          duration: check.promo.duration,
+          key: getPromoCounterKey(check.promo),
+          originalPrice: totalPrice
+        };
       }
 
-      const promoMeta = promoInfo ? `كود خصم ${promoInfo.code} (${promoInfo.percent}%): المجموع ${formatPrice(promoInfo.originalPrice)} بعد الحسم ${formatPrice(finalPrice)}` : '';
+      const promoMeta = promoInfo ? `كود خصم ${promoInfo.code} (${promoInfo.percent}%): قبل الخصم ${formatPrice(promoInfo.originalPrice)} — بعد الخصم ${formatPrice(finalPrice)}` : '';
       const allMeta = [details, extras, promoMeta].filter(Boolean).join(' — ');
 
       return {
@@ -2472,6 +2519,8 @@
         originalPrice: promoInfo ? promoInfo.originalPrice : totalPrice,
         promoCode: promoInfo ? promoInfo.code : '',
         promoPercent: promoInfo ? promoInfo.percent : 0,
+        promoDuration: promoInfo ? promoInfo.duration : '',
+        promoKey: promoInfo ? promoInfo.key : '',
         qty: 1
       };
     }
@@ -2570,7 +2619,9 @@
         }),
         giftNote ? `بطاقة الإهداء (مجانية): ${giftNote}` : '',
         hasDiscount
-          ? `المجموع ${originalSubtotal.toLocaleString('en-US')} بعد الحسم ${finalTotal.toLocaleString('en-US')} ل.س (قبل أجرة التوصيل)`
+          ? `كود الخصم المستخدم: ${items.filter(i => i.promoCode).map(i => `${i.promoCode} (${i.promoPercent}%)`).join('، ') || 'مطبق'}
+السعر قبل الخصم: ${formatPrice(originalSubtotal)}
+السعر بعد الخصم: ${formatPrice(finalTotal)} (قبل أجرة التوصيل)`
           : `المجموع (قبل أجرة التوصيل): ${formatPrice(finalTotal)}`,
         notes ? `ملاحظات: ${notes}` : ''
       ].filter(Boolean);
@@ -3153,15 +3204,26 @@
 
 
     // Builder Promo Code Listeners
-    document.getElementById('applyBuilderPromoBtn').addEventListener('click', () => {
-      state.builderPromoCode = document.getElementById('builderPromoInput').value.trim();
+    async function applyBuilderPromoCode(rawVal) {
+      state.builderPromoCode = String(rawVal || '').trim();
+      const promoObj = state.promoCodes.find((p) => String(p.code || '').trim().toLowerCase() === state.builderPromoCode.toLowerCase());
+      if (promoObj && promoObj.duration === 'once') {
+        await syncRemotePromoUsage(promoObj);
+      }
       renderBuilderSummary();
+      const check = validateBuilderPromo(state.builderPromoCode);
+      if (state.builderPromoCode) {
+        if (check.valid) showToast(`تم تفعيل كود الخصم ${check.promo.code} بنسبة ${check.promo.percent}%!`);
+        else if (check.reason) showToast(check.reason);
+      }
+    }
+    document.getElementById('applyBuilderPromoBtn').addEventListener('click', () => {
+      applyBuilderPromoCode(document.getElementById('builderPromoInput').value);
     });
     document.getElementById('builderPromoInput').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         e.preventDefault();
-        state.builderPromoCode = e.target.value.trim();
-        renderBuilderSummary();
+        applyBuilderPromoCode(e.target.value);
       }
     });
     document.getElementById('clearBuilderPromoBtn').addEventListener('click', () => {
@@ -3246,7 +3308,7 @@
       renderBuilderSummary();
       e.target.reset();
       showToast(`تم تفعيل كود الخصم ${code} بنسبة ${percent}%.`);
-      if (typeof syncDataToGitHub === 'function' && localStorage.getItem('rosemary_gh_token')) {
+      if (typeof syncDataToGitHub === 'function' && (githubToken || localStorage.getItem('rosemary_github_token_v1'))) {
         syncDataToGitHub();
       }
     });
@@ -3260,7 +3322,7 @@
       renderMerchantPromoList();
       renderBuilderSummary();
       showToast(`تم حذف كود الخصم ${code}.`);
-      if (typeof syncDataToGitHub === 'function' && localStorage.getItem('rosemary_gh_token')) {
+      if (typeof syncDataToGitHub === 'function' && (githubToken || localStorage.getItem('rosemary_github_token_v1'))) {
         syncDataToGitHub();
       }
     });
@@ -3557,6 +3619,16 @@
         setTimeout(() => { submitBtn.disabled = false; }, 3000);
       }
 
+      const orderedItems = state.directOrderItem ? [state.directOrderItem] : state.cart;
+      orderedItems.forEach((item) => {
+        if (item.promoCode && item.promoDuration === 'once') {
+          markPromoUsed(item.promoCode, item.promoKey || '');
+        }
+      });
+      if (state.builderPromoCode) {
+        const usedCheck = validateBuilderPromo(state.builderPromoCode);
+        if (!usedCheck.valid) renderBuilderSummary();
+      }
       const text = buildOrderSummaryText(name, phone, address, deliveryTime, notes);
       const primaryWa = STORE_CONFIG.whatsappNumber || STORE_CONFIG.whatsappNumber2;
       if (primaryWa) {
@@ -3730,7 +3802,8 @@
     let _openedFromUrlId = null;
     function tryOpenProductFromUrl() {
       const prodId = new URLSearchParams(window.location.search).get('product');
-      if (!prodId || _openedFromUrlId === String(prodId)) return false;
+      if (!prodId) return false;
+      if (_openedFromUrlId === String(prodId)) return true;
       const found = state.products.find((p) => String(p.id) === String(prodId));
       if (found) {
         _openedFromUrlId = String(prodId);
