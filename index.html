@@ -1852,7 +1852,7 @@
       empty.classList.add('hidden');
       grid.innerHTML = filtered.map((p) => renderProductCard({ ...p, name: getDisplayProductName(p) }, false)).join('');
       trackHiddenVisitorCounts();
-    hydrateVisibleLikeCounts(state.products);
+      setTimeout(() => hydrateVisibleLikeCounts(state.products), 650);
     if (window.lucide) lucide.createIcons();
     }
 
@@ -2251,15 +2251,26 @@
       return { dayKey: `day-${y}-${m}-${d}`, monthKey: `month-${y}-${m}` };
     }
 
+    let _visitTrackingInFlight = false;
     function trackHiddenVisitorCounts() {
       try {
         const { dayKey, monthKey } = getVisitorPeriodKeys();
-        if (sessionStorage.getItem('rosemary_visit_' + dayKey)) return;
-        sessionStorage.setItem('rosemary_visit_' + dayKey, '1');
+        if (_visitTrackingInFlight || sessionStorage.getItem('rosemary_visit_' + dayKey)) return;
+        _visitTrackingInFlight = true;
         const ns = 'rosemary-flowers-daraa';
-        fetch(`https://api.counterapi.dev/v1/${ns}/${dayKey}/up`, { keepalive: true }).catch(() => {});
-        fetch(`https://api.counterapi.dev/v1/${ns}/${monthKey}/up`, { keepalive: true }).catch(() => {});
-      } catch (_) {}
+        Promise.all([
+          fetch(`https://api.counterapi.dev/v1/${ns}/${dayKey}/up`, { keepalive: true }),
+          fetch(`https://api.counterapi.dev/v1/${ns}/${monthKey}/up`, { keepalive: true })
+        ]).then(([dRes, mRes]) => {
+          if (dRes && dRes.ok && mRes && mRes.ok) {
+            sessionStorage.setItem('rosemary_visit_' + dayKey, '1');
+          }
+        }).catch(() => {}).finally(() => {
+          _visitTrackingInFlight = false;
+        });
+      } catch (_) {
+        _visitTrackingInFlight = false;
+      }
     }
 
     async function loadMerchantVisitorStats() {
