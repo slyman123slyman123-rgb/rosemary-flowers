@@ -1391,6 +1391,9 @@
       try { localStorage.setItem('rosemary_flowers_v1', JSON.stringify(state.flowers)); } catch (_) {}
       return true;
     }
+    function saveCatalogState() {
+      return savePromoCodes();
+    }
     function savePromoCodes() {
       touchUpdatedAt();
       idbSet('promoCodes', state.promoCodes);
@@ -2031,8 +2034,9 @@
       if (!code) return;
       const clean = String(code).trim().toLowerCase();
       const used = getUsedPromos();
-      if (!used.includes(clean)) {
-        used.push(clean);
+      const storeKey = counterKey || clean;
+      if (!used.includes(storeKey)) {
+        used.push(storeKey);
         try { localStorage.setItem('rosemary_used_promos_v1', JSON.stringify(used)); } catch (_) {}
       }
       if (counterKey) {
@@ -2062,7 +2066,11 @@
       if (!promo || promo.duration !== 'once') return false;
       const clean = String(promo.code || '').trim().toLowerCase();
       const key = getPromoCounterKey(promo);
-      return Boolean(remoteUsedPromoKeys[key] || getUsedPromos().includes(clean));
+      const used = getUsedPromos();
+      if (promo.createdAt) {
+        return Boolean(remoteUsedPromoKeys[key] || used.includes(key));
+      }
+      return Boolean(remoteUsedPromoKeys[key] || used.includes(clean));
     }
 
     function validateBuilderPromo(rawCode) {
@@ -2759,12 +2767,23 @@
         if (p.paymentMethod && document.getElementById('customerPaymentMethod')) document.getElementById('customerPaymentMethod').value = p.paymentMethod;
         if (p.area && !document.getElementById('customerArea').value.trim()) {
           document.getElementById('customerArea').value = p.area;
-          document.querySelectorAll('#areaQuickChips .area-chip').forEach((btn) => {
-            const active = btn.getAttribute('data-area') === p.area;
-            btn.classList.toggle('border-amber-500', active);
-            btn.classList.toggle('bg-amber-500/15', active);
-            btn.classList.toggle('text-amber-300', active);
+          let matchedChip = false;
+          document.querySelectorAll('.area-chip-btn').forEach((btn) => {
+            const active = btn.getAttribute('data-area-choice') === p.area;
+            if (active) matchedChip = true;
+            btn.classList.toggle('bg-amber-500', active);
+            btn.classList.toggle('text-zinc-950', active);
+            btn.classList.toggle('border-amber-400', active);
+            btn.classList.toggle('bg-zinc-900', !active);
+            btn.classList.toggle('text-zinc-200', !active);
+            btn.classList.toggle('border-zinc-800', !active);
           });
+          if (!matchedChip) {
+            const customInp = document.getElementById('customAreaNameInput');
+            const otherBox = document.getElementById('otherAreaBox');
+            if (customInp) customInp.value = p.area;
+            if (otherBox) otherBox.classList.remove('hidden');
+          }
         }
       } catch (_) {}
     }
@@ -2772,30 +2791,6 @@
     function openCheckoutModal(directItem = null) {
       state.directOrderItem = directItem;
       restoreCustomerProfile();
-      const cName = document.getElementById('cartReceiverName');
-      const cPhone = document.getElementById('cartReceiverPhone');
-      const cAddr = document.getElementById('cartDeliveryAddress');
-      const cTime = document.getElementById('cartDeliveryTime');
-      const cGift = document.getElementById('cartGiftNote');
-      const cPay = document.getElementById('cartPaymentMethod');
-      if (cName && cName.value.trim() && !document.getElementById('customerName').value.trim()) {
-        document.getElementById('customerName').value = cName.value.trim();
-      }
-      if (cPhone && cPhone.value.trim() && !document.getElementById('customerRecipientPhone').value.trim()) {
-        document.getElementById('customerRecipientPhone').value = cPhone.value.trim();
-      }
-      if (cAddr && cAddr.value.trim() && !document.getElementById('customerAddress').value.trim()) {
-        document.getElementById('customerAddress').value = cAddr.value.trim();
-      }
-      if (cTime && cTime.value.trim() && !document.getElementById('customerDeliveryTime').value.trim()) {
-        document.getElementById('customerDeliveryTime').value = cTime.value.trim();
-      }
-      if (cGift && cGift.value.trim() && !document.getElementById('customerGiftNote').value.trim()) {
-        document.getElementById('customerGiftNote').value = cGift.value.trim();
-      }
-      if (cPay && document.getElementById('customerPaymentMethod')) {
-        document.getElementById('customerPaymentMethod').value = cPay.value;
-      }
       const modal = document.getElementById('checkoutModal');
       const preview = document.getElementById('checkoutOrderPreview');
       preview.textContent = buildOrderSummaryText(
@@ -3441,7 +3436,12 @@
       if (duration === 'week') expiresAt = now + 7 * 24 * 60 * 60 * 1000;
       else if (duration === 'month') expiresAt = now + 30 * 24 * 60 * 60 * 1000;
 
-      state.promoCodes = state.promoCodes.filter((p) => String(p.code).toLowerCase() !== code.toLowerCase());
+      const cleanNewCode = code.toLowerCase();
+      try {
+        const used = getUsedPromos().filter((u) => u !== cleanNewCode);
+        localStorage.setItem('rosemary_used_promos_v1', JSON.stringify(used));
+      } catch (_) {}
+      state.promoCodes = state.promoCodes.filter((p) => String(p.code).toLowerCase() !== cleanNewCode);
       state.promoCodes.unshift({ code, percent, duration, expiresAt, createdAt: now, active: true });
       savePromoCodes();
       renderMerchantPromoList();
@@ -3739,6 +3739,27 @@
     });
 
     let _previewedProduct = null;
+    function openImageModal(imgSrc, title, subtitle) {
+      _previewedProduct = null;
+      const imgEl = document.getElementById('previewProdImg');
+      if (imgEl) {
+        imgEl.src = imgSrc || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+        imgEl.alt = title || 'معاينة الباقة';
+      }
+      document.getElementById('previewProdName').textContent = title || 'معاينة الباقة';
+      document.getElementById('previewProdPrice').innerHTML = '';
+      document.getElementById('previewProdDesc').textContent = subtitle || '';
+      const actionsEl = document.getElementById('previewProdActions');
+      if (actionsEl) {
+        actionsEl.classList.add('hidden');
+        actionsEl.classList.remove('grid');
+      }
+      const modal = document.getElementById('productPreviewModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
     function openProductPreview(product, showActions = false) {
       if (!product) return;
       _previewedProduct = product;
@@ -4117,10 +4138,10 @@
           }
           saveProducts();
           saveFlowers();
-          saveBuilderExtras();
+          savePromoCodes();
           renderCatalog();
           renderBuilderFlowers();
-          renderPresets();
+          renderBuilderSummary();
           renderMerchantLists();
           const savedKb = Math.round(savedBytes / 1024);
           showToast(savedKb > 0 ? `تم ضغط الصور وتوفير ~${savedKb} كيلوبايت! اضغط مزامنة/نشر لحفظها.` : 'جميع الصور مضغوطة بأفضل شكل بالفعل.');
