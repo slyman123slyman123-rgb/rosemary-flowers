@@ -4,11 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-M673QMWL"></script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-GHSCRX6VLV"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
+    gtag('config', 'G-GHSCRX6VLV');
   </script>
   <title>أزهار رووز ميري | Rosemary Flowers — صيدا، درعا</title>
   <meta name="description" content="متجر أزهار رووز ميري في صيدا، درعا — تنسيقات ورد طبيعي وصناعي، باقات هدايا، مستلزمات أعراس، صمّم باقتك بنفسك وخدمة توصيل هدايا المغتربين في درعا." />
@@ -997,20 +998,52 @@
           <label for="customerRecipientPhone" class="block text-xs font-bold text-zinc-300 mb-1.5">رقم هاتف المستلم (إذا كان الطلب هدية لشخص آخر)</label>
           <input id="customerRecipientPhone" type="tel" placeholder="09xxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white text-right" />
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="space-y-3">
           <div>
-            <label for="customerArea" class="block text-xs font-bold text-zinc-300 mb-1.5">منطقة التوصيل</label>
-            <div class="relative">
-              <select id="customerArea" class="w-full appearance-none pl-9 pr-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white cursor-pointer">
-                <option value="">اختر المنطقة...</option>
-                <option value="صيدا">صيدا</option>
-                <option value="أم المياذن">أم المياذن</option>
-                <option value="نصيب">نصيب</option>
-                <option value="درعا المحطة">درعا المحطة</option>
-                <option value="درعا البلد">درعا البلد</option>
-                <option value="منطقة أخرى في درعا">منطقة أخرى في درعا</option>
-              </select>
-              <i data-lucide="chevron-down" class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="block text-xs font-bold text-zinc-300">منطقة التوصيل</label>
+              <button id="toggleMoreAreasBtn" type="button" class="inline-flex items-center gap-1 text-[11px] font-bold text-amber-300 hover:text-amber-200 cursor-pointer">
+                <span id="toggleMoreAreasText">عرض المزيد من المناطق</span>
+                <i id="toggleMoreAreasIcon" data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform"></i>
+              </button>
+            </div>
+            <input type="hidden" id="customerArea" value="" />
+            <div id="primaryAreasGrid" class="flex flex-wrap gap-1.5">
+              <button type="button" data-area-choice="صيدا" class="area-chip-btn px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-bold text-zinc-200 transition-colors cursor-pointer">صيدا</button>
+              <button type="button" data-area-choice="درعا المدينة" class="area-chip-btn px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-bold text-zinc-200 transition-colors cursor-pointer">درعا المدينة</button>
+              <button type="button" data-area-choice="كحيل" class="area-chip-btn px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-bold text-zinc-200 transition-colors cursor-pointer">كحيل</button>
+              <button type="button" data-area-choice="نعيمة" class="area-chip-btn px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-bold text-zinc-200 transition-colors cursor-pointer">نعيمة</button>
+              <button type="button" data-area-choice="الجيزة" class="area-chip-btn px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-bold text-zinc-200 transition-colors cursor-pointer">الجيزة</button>
+              <button type="button" data-area-choice="الغارية الشرقية" class="area-chip-btn px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-bold text-zinc-200 transition-colors cursor-pointer">الغارية الشرقية</button>
+            </div>
+            <div id="moreAreasGrid" class="hidden flex-wrap gap-1.5 mt-1.5">
+              <button type="button" data-area-choice="الغارية الغربية" class="area-chip-btn px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-bold text-zinc-200 transition-colors cursor-pointer">الغارية الغربية</button>
+              <button type="button" data-area-choice="المسيفرة" class="area-chip-btn px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-bold text-zinc-200 transition-colors cursor-pointer">المسيفرة</button>
+              <button type="button" data-area-choice="غصم" class="area-chip-btn px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-bold text-zinc-200 transition-colors cursor-pointer">غصم</button>
+              <button type="button" data-area-choice="السهوة" class="area-chip-btn px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-bold text-zinc-200 transition-colors cursor-pointer">السهوة</button>
+              <button type="button" data-area-choice="بصرى الشام" class="area-chip-btn px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-bold text-zinc-200 transition-colors cursor-pointer">بصرى الشام</button>
+              <button type="button" data-area-choice="أم المياذن" class="area-chip-btn px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-bold text-zinc-200 transition-colors cursor-pointer">أم المياذن</button>
+              <button type="button" data-area-choice="نصيب" class="area-chip-btn px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-bold text-zinc-200 transition-colors cursor-pointer">نصيب</button>
+            </div>
+            <div class="mt-2">
+              <button type="button" data-area-choice="__other__" class="area-chip-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-amber-500/35 text-xs font-bold text-amber-300 transition-colors cursor-pointer">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                <span>غير ذلك (حدد موقعك)</span>
+              </button>
+            </div>
+            <div id="otherAreaBox" class="hidden mt-2.5 p-3 rounded-xl bg-zinc-950/90 border border-amber-500/30 space-y-2">
+              <label for="customAreaNameInput" class="block text-[11px] font-bold text-amber-300">اسم المنطقة (يُضاف لرسالة الطلب فقط)</label>
+              <input id="customAreaNameInput" type="text" placeholder="اكتب اسم المنطقة أو القرية..." class="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-xs text-white" />
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="otherAreaGeoBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-[11px] font-bold text-amber-300 cursor-pointer">
+                  <i data-lucide="locate-fixed" class="w-3.5 h-3.5"></i>
+                  <span>تحديد موقعي الآن</span>
+                </button>
+                <a href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-[11px] font-bold text-zinc-200">
+                  <span>تحديد من خرائط جوجل ↗</span>
+                </a>
+              </div>
+              <input id="manualCustomerLocationInput" type="url" dir="ltr" placeholder="أو الصق رابط موقعك من خرائط جوجل هنا (اختياري)" class="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-[11px] text-white" />
             </div>
           </div>
           <div>
@@ -1031,10 +1064,13 @@
           <label for="customerAddress" class="block text-xs font-bold text-zinc-300 mb-1.5">العنوان / تفاصيل التوصيل</label>
           <input id="customerAddress" type="text" placeholder="الحي أو المعلم القريب" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
           <div class="mt-2 flex items-center gap-2 flex-wrap">
-            <button id="getLocationBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-bold text-amber-300 transition-colors cursor-pointer">
-              <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
-              <span>إرسال موقعي الحالي (اختياري)</span>
+            <button id="getLocationBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-amber-500/35 text-xs font-bold text-amber-300 transition-colors cursor-pointer">
+              <i data-lucide="locate-fixed" class="w-3.5 h-3.5"></i>
+              <span>تحديد موقعي الفوري</span>
             </button>
+            <a href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-[11px] font-bold text-zinc-300">
+              <span>خرائط جوجل ↗</span>
+            </a>
             <button id="clearLocationBtn" type="button" class="hidden px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-xs font-bold text-rose-400 cursor-pointer">إزالة الموقع</button>
             <span id="locationStatus" class="text-[11px] text-emerald-400 font-semibold hidden"></span>
           </div>
@@ -1060,20 +1096,24 @@
 
         <div id="checkoutOrderPreview" class="p-3.5 rounded-xl bg-zinc-900/90 border border-zinc-800 text-xs text-zinc-300 space-y-1 max-h-36 overflow-y-auto whitespace-pre-line"></div>
 
-        <div class="flex flex-wrap gap-2.5 pt-1">
-          <button type="submit" class="flex-1 py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer">
-            <i data-lucide="send" class="w-4 h-4"></i>
-            <span>إرسال الطلب للواتساب</span>
-          </button>
-          <button id="copyOrderTextBtn" type="button" class="px-4 py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold text-sm flex items-center justify-center gap-1.5 cursor-pointer">
-            <i data-lucide="copy" class="w-4 h-4"></i>
-            <span>نسخ النص</span>
-          </button>
+        <div class="space-y-2 pt-1">
+          <div class="flex flex-wrap gap-2.5">
+            <button type="submit" class="flex-1 py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-sm flex flex-col items-center justify-center gap-0.5 transition-colors cursor-pointer">
+              <span class="inline-flex items-center gap-2"><i data-lucide="send" class="w-4 h-4"></i><span>إرسال الطلب لصاحب المتجر (واتساب)</span></span>
+              <span class="text-[11px] font-bold text-emerald-950/90">🕒 صاحب المتجر متواجد من 2 ظهراً حتى 2 ليلاً</span>
+            </button>
+            <button id="copyOrderTextBtn" type="button" class="px-4 py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold text-sm flex items-center justify-center gap-1.5 cursor-pointer">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              <span>نسخ النص</span>
+            </button>
+          </div>
+          <div id="secondWaWrapper" class="hidden">
+            <button id="sendToSecondWaBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-bold text-xs sm:text-sm flex flex-col items-center justify-center gap-0.5 transition-colors cursor-pointer">
+              <span class="inline-flex items-center gap-2"><i data-lucide="send" class="w-4 h-4"></i><span>إرسال الطلب للمنسق الثاني (الرقم الثاني)</span></span>
+              <span class="text-[11px] font-semibold text-amber-200/90">🕒 المنسق الثاني متواجد من 11 صباحاً حتى 5 مساءً</span>
+            </button>
+          </div>
         </div>
-        <button id="sendToSecondWaBtn" type="button" class="hidden w-full py-2.5 px-4 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-bold text-xs sm:text-sm items-center justify-center gap-2 transition-colors cursor-pointer">
-          <i data-lucide="send" class="w-4 h-4"></i>
-          <span>إرسال نسخة من الطلب لمستلم المحل (الرقم الثاني)</span>
-        </button>
       </form>
     </div>
   </div>
@@ -1478,6 +1518,7 @@
         renderBuilderFlowers();
         renderBuilderSummary();
         renderMerchantLists();
+        syncSecondWaVisibility();
       }
     }
 
@@ -2259,8 +2300,8 @@
         _visitTrackingInFlight = true;
         const ns = 'rosemary-flowers-daraa';
         Promise.all([
-          fetch(`https://api.counterapi.dev/v1/${ns}/${dayKey}/up`, { keepalive: true }),
-          fetch(`https://api.counterapi.dev/v1/${ns}/${monthKey}/up`, { keepalive: true })
+          fetch(`https://api.counterapi.dev/v1/${ns}/${dayKey}/up`, { cache: 'no-store' }),
+          fetch(`https://api.counterapi.dev/v1/${ns}/${monthKey}/up`, { cache: 'no-store' })
         ]).then(([dRes, mRes]) => {
           if (dRes && dRes.ok && mRes && mRes.ok) {
             sessionStorage.setItem('rosemary_visit_' + dayKey, '1');
@@ -2619,7 +2660,7 @@
         address ? `العنوان: ${address}` : '',
         deliveryTime ? `موعد التوصيل: ${deliveryTime}` : '',
         `طريقة الدفع: ${paymentMethod}`,
-        state.customerLocationUrl ? `الموقع على الخريطة: ${state.customerLocationUrl}` : '',
+        (state.customerLocationUrl || (document.getElementById('manualCustomerLocationInput')?.value || '').trim()) ? `الموقع على الخريطة: ${state.customerLocationUrl || document.getElementById('manualCustomerLocationInput').value.trim()}` : '',
         '--- تفاصيل الطلب ---',
         ...items.map((i, idx) => {
           const metaLine = i.meta ? `\n   (${i.meta})` : '';
@@ -2638,6 +2679,13 @@
       ].filter(Boolean);
 
       return lines.join('\n');
+    }
+
+    function syncSecondWaVisibility() {
+      const wrap = document.getElementById('secondWaWrapper');
+      if (!wrap) return;
+      const hasSecond = Boolean(STORE_CONFIG.whatsappNumber2 && STORE_CONFIG.whatsappNumber2.trim() && STORE_CONFIG.whatsappNumber2.trim() !== (STORE_CONFIG.whatsappNumber || '').trim());
+      wrap.classList.toggle('hidden', !hasSecond);
     }
 
     function openCheckoutModal(directItem = null) {
@@ -2675,8 +2723,7 @@
         document.getElementById('customerDeliveryTime').value,
         document.getElementById('customerNotes').value
       );
-      const secondBtn = document.getElementById('sendToSecondWaBtn');
-      if (secondBtn) { secondBtn.classList.add('hidden'); secondBtn.classList.remove('flex'); }
+      syncSecondWaVisibility();
       updatePaymentMethodHint();
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -3460,31 +3507,147 @@
       );
     }
 
-    document.getElementById('getLocationBtn').addEventListener('click', () => {
+    function requestFastLocation(onSuccess, onError) {
       if (!navigator.geolocation) {
-        showToast('المتصفح لا يدعم تحديد الموقع، يمكنك المتابعة بدونه.');
+        if (onError) onError('unsupported');
         return;
       }
+      navigator.geolocation.getCurrentPosition(
+        onSuccess,
+        (err) => {
+          if (err && err.code === 1) {
+            if (onError) onError('denied');
+            return;
+          }
+          navigator.geolocation.getCurrentPosition(
+            onSuccess,
+            () => { if (onError) onError('failed'); },
+            { enableHighAccuracy: true, maximumAge: 180000, timeout: 9000 }
+          );
+        },
+        { enableHighAccuracy: false, maximumAge: 60000, timeout: 5000 }
+      );
+    }
+
+    async function autoFillAreaNameFromCoords(lat, lng) {
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&accept-language=ar`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const addr = data && data.address ? data.address : {};
+        const detected = (addr.village || addr.town || addr.suburb || addr.neighbourhood || addr.city_district || addr.city || addr.county || '').trim();
+        if (!detected) return;
+        const areaInput = document.getElementById('customerArea');
+        const customAreaInput = document.getElementById('customAreaNameInput');
+        const otherBox = document.getElementById('otherAreaBox');
+        const isOtherOpen = otherBox && !otherBox.classList.contains('hidden');
+        if (customAreaInput && !customAreaInput.dataset.userEdited && (isOtherOpen || !areaInput?.value)) {
+          customAreaInput.value = detected;
+          if (areaInput) areaInput.value = detected;
+          refreshCheckoutPreview();
+        } else if (areaInput && !areaInput.value) {
+          areaInput.value = detected;
+          refreshCheckoutPreview();
+        }
+      } catch (_) {}
+    }
+
+    function triggerCheckoutLocationLookup() {
       const statusEl = document.getElementById('locationStatus');
       const clearBtn = document.getElementById('clearLocationBtn');
-      statusEl.textContent = 'جارٍ تحديد الموقع...';
-      statusEl.classList.remove('hidden');
-      navigator.geolocation.getCurrentPosition(
+      if (statusEl) {
+        statusEl.textContent = 'جارٍ تحديد الموقع...';
+        statusEl.classList.remove('hidden');
+      }
+      requestFastLocation(
         (pos) => {
           const lat = pos.coords.latitude.toFixed(6);
           const lng = pos.coords.longitude.toFixed(6);
           state.customerLocationUrl = `https://maps.google.com/?q=${lat},${lng}`;
-          statusEl.textContent = 'تم إرفاق الموقع ✓';
-          clearBtn.classList.remove('hidden');
+          if (statusEl) {
+            statusEl.textContent = 'تم تحديد وإرفاق الموقع ✓';
+            statusEl.classList.remove('hidden');
+          }
+          if (clearBtn) clearBtn.classList.remove('hidden');
           refreshCheckoutPreview();
+          autoFillAreaNameFromCoords(lat, lng);
+          showToast('تم تحديد موقعك بنجاح!');
         },
-        () => {
-          statusEl.classList.add('hidden');
-          showToast('تعذر تحديد الموقع، يمكنك إرسال الطلب بدونه.');
-        },
-        { enableHighAccuracy: true, timeout: 10000 }
+        (reason) => {
+          if (statusEl) statusEl.classList.add('hidden');
+          if (reason === 'denied') {
+            showToast('يرجى السماح بصلاحية الموقع أو تحديده من خرائط جوجل.');
+          } else {
+            showToast('تعذر التحديد التلقائي، يمكنك اختيار الموقع من خرائط جوجل.');
+          }
+        }
       );
-    });
+    }
+
+    document.getElementById('getLocationBtn').addEventListener('click', triggerCheckoutLocationLookup);
+
+    const otherAreaGeoBtn = document.getElementById('otherAreaGeoBtn');
+    if (otherAreaGeoBtn) {
+      otherAreaGeoBtn.addEventListener('click', triggerCheckoutLocationLookup);
+    }
+
+    const manualCustomerLocInput = document.getElementById('manualCustomerLocationInput');
+    if (manualCustomerLocInput) {
+      manualCustomerLocInput.addEventListener('input', refreshCheckoutPreview);
+    }
+
+    // Area Picker with "عرض أقل / عرض أكثر" & "غير ذلك (حدد موقعك)"
+    (function initAreaPicker() {
+      const areaInput = document.getElementById('customerArea');
+      const moreGrid = document.getElementById('moreAreasGrid');
+      const toggleBtn = document.getElementById('toggleMoreAreasBtn');
+      const toggleText = document.getElementById('toggleMoreAreasText');
+      const toggleIcon = document.getElementById('toggleMoreAreasIcon');
+      const otherBox = document.getElementById('otherAreaBox');
+      const customAreaInput = document.getElementById('customAreaNameInput');
+      if (!areaInput) return;
+
+      if (toggleBtn && moreGrid) {
+        toggleBtn.addEventListener('click', () => {
+          const isHidden = moreGrid.classList.contains('hidden');
+          moreGrid.classList.toggle('hidden', !isHidden);
+          moreGrid.classList.toggle('flex', isHidden);
+          if (toggleText) toggleText.textContent = isHidden ? 'عرض أقل' : 'عرض المزيد من المناطق';
+          if (toggleIcon) toggleIcon.style.transform = isHidden ? 'rotate(180deg)' : '';
+        });
+      }
+
+      document.querySelectorAll('.area-chip-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.area-chip-btn').forEach((b) => {
+            b.classList.remove('bg-amber-500', 'text-zinc-950', 'border-amber-400');
+            b.classList.add('bg-zinc-900', 'text-zinc-200', 'border-zinc-800');
+          });
+          btn.classList.remove('bg-zinc-900', 'text-zinc-200', 'border-zinc-800');
+          btn.classList.add('bg-amber-500', 'text-zinc-950', 'border-amber-400');
+
+          const choice = btn.getAttribute('data-area-choice') || '';
+          if (choice === '__other__') {
+            if (otherBox) otherBox.classList.remove('hidden');
+            areaInput.value = (customAreaInput?.value || '').trim();
+            triggerCheckoutLocationLookup();
+            if (customAreaInput) customAreaInput.focus();
+          } else {
+            if (otherBox) otherBox.classList.add('hidden');
+            areaInput.value = choice;
+          }
+          refreshCheckoutPreview();
+        });
+      });
+
+      if (customAreaInput) {
+        customAreaInput.addEventListener('input', () => {
+          customAreaInput.dataset.userEdited = customAreaInput.value.trim() ? '1' : '';
+          areaInput.value = customAreaInput.value.trim();
+          refreshCheckoutPreview();
+        });
+      }
+    })();
 
     document.getElementById('clearLocationBtn').addEventListener('click', () => {
       state.customerLocationUrl = '';
@@ -3594,8 +3757,7 @@
       copyTextFallback(text);
     });
 
-    document.getElementById('checkoutForm').addEventListener('submit', (e) => {
-      e.preventDefault();
+    function dispatchCheckoutOrderToWa(targetWaNumber, triggerBtn = null) {
       const nameEl = document.getElementById('customerName');
       const phoneEl = document.getElementById('customerPhone');
       const recPhoneEl = document.getElementById('customerRecipientPhone');
@@ -3623,11 +3785,10 @@
         return;
       }
 
-      const submitBtn = e.target.querySelector('button[type="submit"]');
-      if (submitBtn) {
-        if (submitBtn.disabled) return;
-        submitBtn.disabled = true;
-        setTimeout(() => { submitBtn.disabled = false; }, 3000);
+      if (triggerBtn) {
+        if (triggerBtn.disabled) return;
+        triggerBtn.disabled = true;
+        setTimeout(() => { triggerBtn.disabled = false; }, 3000);
       }
 
       const orderedItems = state.directOrderItem ? [state.directOrderItem] : state.cart;
@@ -3640,39 +3801,31 @@
         const usedCheck = validateBuilderPromo(state.builderPromoCode);
         if (!usedCheck.valid) renderBuilderSummary();
       }
+
       const text = buildOrderSummaryText(name, phone, address, deliveryTime, notes);
-      const primaryWa = STORE_CONFIG.whatsappNumber || STORE_CONFIG.whatsappNumber2;
-      if (primaryWa) {
-        const url = `https://wa.me/${primaryWa}?text=${encodeURIComponent(text)}`;
+      if (targetWaNumber) {
+        const url = `https://wa.me/${targetWaNumber}?text=${encodeURIComponent(text)}`;
         window.open(url, '_blank', 'noopener,noreferrer');
         showToast('جارٍ تحويلك إلى واتساب لإرسال الطلب...');
-        const secondBtn = document.getElementById('sendToSecondWaBtn');
-        if (secondBtn && STORE_CONFIG.whatsappNumber && STORE_CONFIG.whatsappNumber2 && STORE_CONFIG.whatsappNumber2 !== STORE_CONFIG.whatsappNumber) {
-          secondBtn.dataset.orderText = text;
-          secondBtn.classList.remove('hidden');
-          secondBtn.classList.add('flex');
-        }
       } else {
         copyTextFallback(text);
         showToast('تم نسخ نص الطلب! أضف رقم الواتساب من إعدادات التاجر.');
       }
-    });
+    }
 
+    document.getElementById('checkoutForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const primaryWa = STORE_CONFIG.whatsappNumber || STORE_CONFIG.whatsappNumber2;
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      dispatchCheckoutOrderToWa(primaryWa, submitBtn);
+    });
 
     const sendToSecondWaBtn = document.getElementById('sendToSecondWaBtn');
     if (sendToSecondWaBtn) {
       sendToSecondWaBtn.addEventListener('click', () => {
         const wa2 = STORE_CONFIG.whatsappNumber2;
         if (!wa2) return;
-        const text = sendToSecondWaBtn.dataset.orderText || buildOrderSummaryText(
-          document.getElementById('customerName').value.trim(),
-          document.getElementById('customerPhone').value.trim(),
-          document.getElementById('customerAddress').value.trim(),
-          document.getElementById('customerDeliveryTime').value.trim(),
-          document.getElementById('customerNotes').value.trim()
-        );
-        window.open(`https://wa.me/${wa2}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
-        showToast('جارٍ إرسال نسخة لمستلم المحل...');
+        dispatchCheckoutOrderToWa(wa2, sendToSecondWaBtn);
       });
     }
 
@@ -3757,7 +3910,7 @@
       }
       statusEl.textContent = 'جارٍ تحديد موقعك...';
       statusEl.classList.remove('hidden');
-      navigator.geolocation.getCurrentPosition(
+      requestFastLocation(
         (pos) => {
           const lat = pos.coords.latitude.toFixed(6);
           const lng = pos.coords.longitude.toFixed(6);
@@ -3771,8 +3924,7 @@
           if (clearDelLocBtn) clearDelLocBtn.classList.add('hidden');
           errEl.textContent = 'تعذر التحديد التلقائي؛ يمكنك لصق رابط الموقع من خرائط Google أو الإرسال بالعنوان فقط.';
           errEl.classList.remove('hidden');
-        },
-        { enableHighAccuracy: true, timeout: 10000 }
+        }
       );
     });
 
@@ -3824,6 +3976,7 @@
       return false;
     }
 
+    trackHiddenVisitorCounts();
     window._publicDataReady = loadPublicDataJson().then(() => {
       if (!tryOpenProductFromUrl()) {
         const prodId = new URLSearchParams(window.location.search).get('product');
