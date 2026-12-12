@@ -20,6 +20,9 @@
   <meta property="og:title" content="أزهار رووز ميري | Rosemary Flowers — صيدا، درعا" />
   <meta property="og:description" content="أرقى تنسيقات الورد الطبيعي والصناعي في صيدا، درعا. صمّم باقتك بنفسك أو أرسل هدية لأهلك من الغربة مع التوصيل السريع." />
   <meta property="og:url" content="https://slyman123slyman123-rgb.github.io/rosemary-flowers/" />
+  <meta property="og:image" content="https://slyman123slyman123-rgb.github.io/rosemary-flowers/og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="675" />
   <meta property="og:locale" content="ar_SY" />
   <script type="application/ld+json">
 {
@@ -543,10 +546,10 @@
         <span id="secretMerchantTrigger" class="select-none">أزهار رووز ميري — صيدا، درعا</span>
       </div>
       <div class="flex flex-wrap items-center justify-center gap-4">
-        <button id="footerWhatsappBtn" type="button" class="inline-flex items-center gap-1.5 text-emerald-400 hover:text-emerald-300 font-semibold cursor-pointer">
+        <a id="footerWhatsappBtn" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-emerald-400 hover:text-emerald-300 font-semibold cursor-pointer">
           <i data-lucide="message-circle" class="w-4 h-4"></i>
           <span>تواصل عبر واتساب</span>
-        </button>
+        </a>
         <a id="footerInstagramBtn" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-pink-400 hover:text-pink-300 font-semibold cursor-pointer">
           <i data-lucide="instagram" class="w-4 h-4"></i>
           <span>إنستغرام</span>
@@ -634,6 +637,17 @@
             <p id="merchantMonthlyVisits" class="text-xl font-black text-amber-400 mt-0.5">—</p>
           </div>
         </div>
+      </div>
+
+      <!-- 0.4 Image WebP Optimizer -->
+      <div class="p-4 rounded-2xl bg-zinc-900/70 border border-zinc-800 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p class="text-sm font-extrabold text-emerald-300">تسريع المتجر وضغط الصور (WebP)</p>
+          <p class="text-xs text-zinc-400">يضغط جميع صور المنتجات والورود الحالية لتقليل حجم البيانات وتسريع التحميل.</p>
+        </div>
+        <button id="compressAllImagesBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-xs cursor-pointer shrink-0">
+          ضغط جميع الصور الآن
+        </button>
       </div>
 
       <!-- 0.5 Store QR Code Generator -->
@@ -937,9 +951,14 @@
           <i data-lucide="shopping-bag" class="w-5 h-5 text-amber-400"></i>
           <span>سلة الطلبات</span>
         </h3>
-        <button id="cartCloseBtn" type="button" aria-label="إغلاق السلة" class="w-9 h-9 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 flex items-center justify-center cursor-pointer">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
+        <div class="flex items-center gap-2">
+          <button id="clearCartBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-rose-500/20 border border-zinc-800 hover:border-rose-500/40 text-xs font-bold text-zinc-400 hover:text-rose-300 transition-colors disabled:opacity-40 disabled:pointer-events-none cursor-pointer">
+            تفريغ السلة
+          </button>
+          <button id="cartCloseBtn" type="button" aria-label="إغلاق السلة" class="w-9 h-9 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 flex items-center justify-center cursor-pointer">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
       </div>
 
       <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-5 space-y-4"></div>
@@ -1522,6 +1541,7 @@
         renderBuilderSummary();
         renderMerchantLists();
         syncSecondWaVisibility();
+        if (typeof syncSocialLinks === 'function') syncSocialLinks();
       }
     }
 
@@ -1609,10 +1629,28 @@
         canvas.height = h;
         const ctx = canvas.getContext('2d');
         ctx.drawImage(img, 0, 0, w, h);
+        const webp = canvas.toDataURL('image/webp', Math.min(0.82, quality + 0.1));
+        if (webp && webp.startsWith('data:image/webp')) return webp;
         return canvas.toDataURL('image/jpeg', quality);
       } catch (_) {
         return fallbackResult || null;
       }
+    }
+
+    function recompressDataUrlToWebp(dataUrl, maxWidth = 520, quality = 0.72) {
+      return new Promise((resolve) => {
+        if (!dataUrl || !String(dataUrl).startsWith('data:image/') || String(dataUrl).startsWith('data:image/webp')) {
+          resolve(dataUrl);
+          return;
+        }
+        const img = new Image();
+        img.onload = () => {
+          const out = compressImageElement(img, maxWidth, quality, dataUrl);
+          resolve(out && out.length < dataUrl.length ? out : dataUrl);
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
     }
 
     function readFileAsDataUrl(file, maxWidth = 560, quality = 0.62) {
@@ -1895,7 +1933,8 @@
       }
       empty.classList.add('hidden');
       grid.innerHTML = filtered.map((p) => renderProductCard({ ...p, name: getDisplayProductName(p) }, false)).join('');
-      trackHiddenVisitorCounts();
+      if (typeof syncSocialLinks === 'function') syncSocialLinks();
+    setTimeout(trackHiddenVisitorCounts, 1200);
       setTimeout(() => hydrateVisibleLikeCounts(state.products), 650);
     if (window.lucide) lucide.createIcons();
     }
@@ -2592,6 +2631,8 @@
       countEl.textContent = totalQty;
       totalEl.innerHTML = formatPriceHtml(totalPrice);
       checkoutBtn.disabled = state.cart.length === 0;
+      const clearBtn = document.getElementById('clearCartBtn');
+      if (clearBtn) clearBtn.disabled = state.cart.length === 0;
 
       if (!state.cart.length) {
         container.innerHTML = `
@@ -2691,8 +2732,46 @@
       wrap.classList.toggle('hidden', !hasSecond);
     }
 
+
+    function saveCustomerProfile() {
+      try {
+        const profile = {
+          name: (document.getElementById('customerName')?.value || '').trim(),
+          phone: (document.getElementById('customerPhone')?.value || '').trim(),
+          recipientPhone: (document.getElementById('customerRecipientPhone')?.value || '').trim(),
+          area: (document.getElementById('customerArea')?.value || '').trim(),
+          address: (document.getElementById('customerAddress')?.value || '').trim(),
+          paymentMethod: (document.getElementById('customerPaymentMethod')?.value || '').trim()
+        };
+        localStorage.setItem('rosemary_customer_profile_v1', JSON.stringify(profile));
+      } catch (_) {}
+    }
+
+    function restoreCustomerProfile() {
+      try {
+        const raw = localStorage.getItem('rosemary_customer_profile_v1');
+        if (!raw) return;
+        const p = JSON.parse(raw);
+        if (p.name && !document.getElementById('customerName').value.trim()) document.getElementById('customerName').value = p.name;
+        if (p.phone && !document.getElementById('customerPhone').value.trim()) document.getElementById('customerPhone').value = p.phone;
+        if (p.recipientPhone && !document.getElementById('customerRecipientPhone').value.trim()) document.getElementById('customerRecipientPhone').value = p.recipientPhone;
+        if (p.address && !document.getElementById('customerAddress').value.trim()) document.getElementById('customerAddress').value = p.address;
+        if (p.paymentMethod && document.getElementById('customerPaymentMethod')) document.getElementById('customerPaymentMethod').value = p.paymentMethod;
+        if (p.area && !document.getElementById('customerArea').value.trim()) {
+          document.getElementById('customerArea').value = p.area;
+          document.querySelectorAll('#areaQuickChips .area-chip').forEach((btn) => {
+            const active = btn.getAttribute('data-area') === p.area;
+            btn.classList.toggle('border-amber-500', active);
+            btn.classList.toggle('bg-amber-500/15', active);
+            btn.classList.toggle('text-amber-300', active);
+          });
+        }
+      } catch (_) {}
+    }
+
     function openCheckoutModal(directItem = null) {
       state.directOrderItem = directItem;
+      restoreCustomerProfile();
       const cName = document.getElementById('cartReceiverName');
       const cPhone = document.getElementById('cartReceiverPhone');
       const cAddr = document.getElementById('cartDeliveryAddress');
@@ -3805,6 +3884,7 @@
         if (!usedCheck.valid) renderBuilderSummary();
       }
 
+      saveCustomerProfile();
       const text = buildOrderSummaryText(name, phone, address, deliveryTime, notes);
       if (targetWaNumber) {
         const url = `https://wa.me/${targetWaNumber}?text=${encodeURIComponent(text)}`;
@@ -3858,10 +3938,20 @@
       }
     });
 
-    document.getElementById('footerWhatsappBtn').addEventListener('click', () => {
+    function syncSocialLinks() {
+      const ig = document.getElementById('footerInstagramBtn');
+      const fb = document.getElementById('footerFacebookBtn');
+      const wa = document.getElementById('footerWhatsappBtn');
+      if (ig) ig.href = STORE_CONFIG.instagramUrl || '#';
+      if (fb) fb.href = STORE_CONFIG.facebookUrl || '#';
+      if (wa) wa.href = STORE_CONFIG.whatsappNumber ? `https://wa.me/${STORE_CONFIG.whatsappNumber}` : '#';
+    }
+
+    document.getElementById('footerWhatsappBtn').addEventListener('click', (e) => {
       if (STORE_CONFIG.whatsappNumber) {
-        window.open(`https://wa.me/${STORE_CONFIG.whatsappNumber}`, '_blank', 'noopener,noreferrer');
+        e.currentTarget.href = `https://wa.me/${STORE_CONFIG.whatsappNumber}`;
       } else {
+        e.preventDefault();
         openCheckoutModal(null);
       }
     });
@@ -3877,6 +3967,33 @@
       });
     }
 
+
+
+    // Auto-hide floating WhatsApp button when overlapping filter bar or footer
+    (function setupFloatingWaAutoHide() {
+      const btn = document.getElementById('floatingWhatsappBtn');
+      if (!btn) return;
+      const updateVisibility = () => {
+        const vh = window.innerHeight || document.documentElement.clientHeight;
+        const filtersEl = document.getElementById('budgetFilters') || document.getElementById('categoryFilters');
+        const footerEl = document.querySelector('footer');
+        let shouldHide = false;
+        if (filtersEl) {
+          const r = filtersEl.getBoundingClientRect();
+          if (r.bottom > vh - 84 && r.top < vh - 8) shouldHide = true;
+        }
+        if (!shouldHide && footerEl) {
+          const fr = footerEl.getBoundingClientRect();
+          if (fr.top < vh - 12) shouldHide = true;
+        }
+        btn.classList.toggle('opacity-0', shouldHide);
+        btn.classList.toggle('pointer-events-none', shouldHide);
+        btn.classList.toggle('scale-90', shouldHide);
+      };
+      window.addEventListener('scroll', updateVisibility, { passive: true });
+      window.addEventListener('resize', updateVisibility, { passive: true });
+      setTimeout(updateVisibility, 250);
+    })();
 
     let deliveryLocationUrl = '';
     function openDeliveryInquiryModal() {
@@ -3965,6 +4082,66 @@
       if (typeof closeDeliveryInquiryModal === 'function') closeDeliveryInquiryModal();
       if (typeof closeCart === 'function') closeCart();
     });
+
+
+    const compressAllImagesBtn = document.getElementById('compressAllImagesBtn');
+    if (compressAllImagesBtn) {
+      compressAllImagesBtn.addEventListener('click', async () => {
+        compressAllImagesBtn.disabled = true;
+        const origText = compressAllImagesBtn.textContent;
+        compressAllImagesBtn.textContent = 'جارٍ الضغط...';
+        let savedBytes = 0;
+        try {
+          for (const p of state.products) {
+            if (p.image) {
+              const next = await recompressDataUrlToWebp(p.image, 520, 0.72);
+              savedBytes += Math.max(0, p.image.length - next.length);
+              p.image = next;
+            }
+          }
+          for (const type of ['natural', 'artificial']) {
+            for (const f of (state.flowers[type] || [])) {
+              if (f.image) {
+                const next = await recompressDataUrlToWebp(f.image, 240, 0.70);
+                savedBytes += Math.max(0, f.image.length - next.length);
+                f.image = next;
+              }
+            }
+          }
+          for (const pr of (state.bouquetPresets || [])) {
+            if (pr.image) {
+              const next = await recompressDataUrlToWebp(pr.image, 520, 0.72);
+              savedBytes += Math.max(0, pr.image.length - next.length);
+              pr.image = next;
+            }
+          }
+          saveProducts();
+          saveFlowers();
+          saveBuilderExtras();
+          renderCatalog();
+          renderBuilderFlowers();
+          renderPresets();
+          renderMerchantLists();
+          const savedKb = Math.round(savedBytes / 1024);
+          showToast(savedKb > 0 ? `تم ضغط الصور وتوفير ~${savedKb} كيلوبايت! اضغط مزامنة/نشر لحفظها.` : 'جميع الصور مضغوطة بأفضل شكل بالفعل.');
+        } finally {
+          compressAllImagesBtn.disabled = false;
+          compressAllImagesBtn.textContent = origText;
+        }
+      });
+    }
+
+
+    const clearCartBtn = document.getElementById('clearCartBtn');
+    if (clearCartBtn) {
+      clearCartBtn.addEventListener('click', () => {
+        if (!state.cart.length) return;
+        state.cart = [];
+        saveCart();
+        renderCart();
+        showToast('تم تفريغ السلة.');
+      });
+    }
 
     // Init
     let _openedFromUrlId = null;
