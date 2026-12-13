@@ -105,6 +105,13 @@
 </head>
 <body class="min-h-screen flex flex-col selection:bg-amber-400/30 selection:text-amber-200">
 
+  <!-- Top Rotating Announcement Bar -->
+  <div id="announcementBar" class="bg-gradient-to-l from-amber-500/20 via-[#17140d] to-amber-500/20 border-b border-amber-500/25 text-amber-200 text-xs sm:text-sm font-bold py-2 px-4 text-center">
+    <div class="max-w-7xl mx-auto flex items-center justify-center gap-2 min-h-[20px]">
+      <span id="announcementText" class="transition-opacity duration-300">أهلاً بكم في أزهار رووز ميري — صيدا، درعا 🌸</span>
+    </div>
+  </div>
+
   <!-- Header -->
   <header class="sticky top-0 z-40 bg-[#0b0b0d]/90 backdrop-blur-md border-b border-amber-500/20">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
@@ -160,6 +167,10 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <!-- Text -->
           <div class="lg:col-span-6 space-y-6">
+            <div id="storeHoursBadge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-zinc-900/90 border border-zinc-800 text-xs text-zinc-200 shadow-sm">
+              <span id="storeStatusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+              <span id="storeStatusText" class="font-extrabold text-emerald-300">مفتوح الآن</span>
+            </div>
             <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-300 text-xs sm:text-sm font-semibold leading-relaxed">
               <i data-lucide="sparkles" class="w-4 h-4 shrink-0 text-amber-400"></i>
               <span>ورود طبيعية وصناعية، هدايا، زينة حفلات، زينة سيارات، أعراس وكل ما يخص المناسبات</span>
@@ -278,6 +289,15 @@
             <span class="text-xs text-zinc-400">اضغط على الصورة للتكبير</span>
           </div>
           <div id="featuredLargeGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </div>
+
+        <!-- Natural Flower & Wrapping Notice -->
+        <div class="mb-5 p-3.5 sm:p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-start sm:items-center gap-3 text-xs sm:text-sm text-amber-200">
+          <i data-lucide="info" class="w-5 h-5 text-amber-400 shrink-0 mt-0.5 sm:mt-0"></i>
+          <p class="font-semibold leading-relaxed">
+            <span class="font-extrabold text-amber-300">ملاحظة مهمة عند اختيار الباقة:</span>
+            الورد الطبيعي يختلف حجمه حسب الموسم، والغلاف يختلف شكله حسب الموجود.
+          </p>
         </div>
 
         <!-- Product Grid -->
@@ -870,6 +890,34 @@
             <input id="merchantFacebookUrl" type="url" placeholder="https://facebook.com/..." class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
           </div>
           <div class="sm:col-span-2">
+            <label for="merchantAnnouncementTexts" class="block text-xs font-bold text-zinc-300 mb-1">عبارات الشريط العلوي المتحرك (كل جملة في سطر جديد — عدد غير محدود)</label>
+            <textarea id="merchantAnnouncementTexts" rows="4" placeholder="أهلاً بكم في أزهار رووز ميري — صيدا، درعا 🌸&#10;بطاقة إهداء مجانية مع كل باقة&#10;توصيل سريع في صيدا ودرعا" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white leading-relaxed"></textarea>
+          </div>
+          <div>
+            <label for="merchantAnnouncementSeconds" class="block text-xs font-bold text-zinc-300 mb-1">مدة بقاء كل جملة (بالثواني)</label>
+            <input id="merchantAnnouncementSeconds" type="number" min="1" max="60" value="4" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
+          </div>
+          <div>
+            <label for="merchantOpenTime" class="block text-xs font-bold text-zinc-300 mb-1">نفتح من الساعة</label>
+            <input id="merchantOpenTime" type="time" value="11:00" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
+          </div>
+          <div>
+            <label for="merchantCloseTime" class="block text-xs font-bold text-zinc-300 mb-1">نسكر الساعة</label>
+            <input id="merchantCloseTime" type="time" value="21:00" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
+          </div>
+          <div class="sm:col-span-2 p-3.5 rounded-xl bg-zinc-950/70 border border-zinc-800 space-y-2.5">
+            <label for="merchantFeaturedNewEnabled" class="flex items-center gap-2 text-xs font-extrabold text-amber-300 cursor-pointer">
+              <input id="merchantFeaturedNewEnabled" type="checkbox" class="w-4 h-4 accent-amber-500 rounded cursor-pointer" />
+              <span>تفعيل نافذة إعلان «جديدنا» عند فتح المتجر</span>
+            </label>
+            <div>
+              <label for="merchantFeaturedNewProductId" class="block text-xs font-bold text-zinc-300 mb-1">اختر المنتج المعروض في إعلان «جديدنا»</label>
+              <select id="merchantFeaturedNewProductId" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white cursor-pointer">
+                <option value="">-- اختر منتجاً --</option>
+              </select>
+            </div>
+          </div>
+          <div class="sm:col-span-2">
             <label for="merchantNewPin" class="block text-xs font-bold text-zinc-300 mb-1">تغيير رمز قفل التاجر</label>
             <input id="merchantNewPin" type="text" inputmode="numeric" placeholder="أدخل رمزاً جديداً إذا أردت تغييره" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
           </div>
@@ -934,6 +982,13 @@
         <div>
           <label for="editProdDesc" class="block text-xs font-bold text-zinc-300 mb-1">الوصف *</label>
           <textarea id="editProdDesc" rows="2" required class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white resize-none"></textarea>
+        </div>
+        <div>
+          <label for="editProdImage" class="block text-xs font-bold text-zinc-300 mb-1">تغيير صورة المنتج (اختياري)</label>
+          <div class="flex items-center gap-3">
+            <img id="editProdImgPreview" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="صورة المنتج الحالية" class="w-12 h-12 rounded-xl object-cover border border-zinc-800 shrink-0" />
+            <input id="editProdImage" type="file" accept="image/*" class="w-full text-xs text-zinc-300 file:ml-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-amber-500 file:text-zinc-950 file:font-bold cursor-pointer" />
+          </div>
         </div>
         <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-sm cursor-pointer">
           حفظ التعديل ونشره
@@ -1131,6 +1186,35 @@
     <button id="toastOpenCartBtn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold cursor-pointer">عرض السلة</button>
   </div>
 
+  <!-- New Arrival Spotlight Modal -->
+  <div id="newArrivalModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div id="newArrivalBackdrop" class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
+    <div class="relative w-full max-w-md rounded-3xl bg-[#141418] border gold-border overflow-hidden shadow-2xl">
+      <button id="newArrivalCloseIconBtn" type="button" aria-label="إغلاق الإعلان" class="absolute top-3 left-3 z-10 w-9 h-9 rounded-full bg-black/75 hover:bg-black text-white flex items-center justify-center cursor-pointer">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+      <div class="relative bg-zinc-950">
+        <span class="absolute top-3 right-3 z-10 px-3 py-1 rounded-full bg-gradient-to-l from-amber-400 to-amber-500 text-zinc-950 text-xs font-black shadow-lg">✨ جديدنا</span>
+        <img id="newArrivalImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="جديدنا" class="w-full max-h-72 object-cover bg-zinc-950" />
+      </div>
+      <div class="p-5 space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <h3 id="newArrivalName" class="text-lg font-extrabold text-white leading-snug"></h3>
+          <span id="newArrivalPrice" class="text-base font-black text-amber-400 shrink-0"></span>
+        </div>
+        <p id="newArrivalDesc" class="text-sm text-zinc-400 leading-relaxed line-clamp-3"></p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
+          <button id="newArrivalGoBtn" type="button" class="py-2.5 px-4 rounded-xl bg-gradient-to-l from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-zinc-950 font-extrabold text-sm cursor-pointer">
+            الانتقال للمنتج
+          </button>
+          <button id="newArrivalDismissBtn" type="button" class="py-2.5 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 font-bold text-sm cursor-pointer">
+            إغلاق ومتابعة التصفح
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Product Preview Modal (Lightbox) -->
   <div id="productPreviewModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
     <div id="productPreviewBackdrop" class="absolute inset-0 bg-black/85 backdrop-blur-sm"></div>
@@ -1144,7 +1228,10 @@
           <h3 id="previewProdName" class="text-lg font-extrabold text-white"></h3>
           <span id="previewProdPrice" class="text-base font-black text-amber-400 shrink-0"></span>
         </div>
-        <p id="previewProdDesc" class="text-sm text-zinc-400 leading-relaxed"></p>
+                <p id="previewProdDesc" class="text-sm text-zinc-400 leading-relaxed"></p>
+        <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-[11px] sm:text-xs text-amber-200/95 font-semibold leading-relaxed">
+          ملاحظة: الورد الطبيعي يختلف حجمه حسب الموسم، والغلاف يختلف شكله حسب الموجود.
+        </div>
         <div id="previewProdActions" class="hidden grid-cols-2 gap-2.5 pt-1">
           <button id="previewOrderNowBtn" type="button" class="py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-sm cursor-pointer">اطلب الآن</button>
           <button id="previewAddCartBtn" type="button" class="py-2.5 px-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white font-bold text-sm cursor-pointer">أضف للسلة</button>
@@ -1256,6 +1343,15 @@
       channelUrl: '',
       instagramUrl: '',
       facebookUrl: '',
+      announcementTexts: [
+        'أهلاً بكم في أزهار رووز ميري — صيدا، درعا 🌸',
+        'بطاقة إهداء مجانية مع كل باقة • توصيل سريع في صيدا ودرعا'
+      ],
+      announcementSeconds: 4,
+      openTime: '11:00',
+      closeTime: '21:00',
+      featuredNewEnabled: false,
+      featuredNewProductId: '',
       merchantPin: '',
       merchantPinHash: '57f19b1647d623597c09ad21536b292c3348b28610b9fd4cc79b1d8c61f62a4b'
     };
@@ -1305,6 +1401,12 @@
         if (parsedCfg.channelUrl) STORE_CONFIG.channelUrl = parsedCfg.channelUrl;
         if (parsedCfg.instagramUrl) STORE_CONFIG.instagramUrl = parsedCfg.instagramUrl;
         if (parsedCfg.facebookUrl) STORE_CONFIG.facebookUrl = parsedCfg.facebookUrl;
+        if (Array.isArray(parsedCfg.announcementTexts)) STORE_CONFIG.announcementTexts = parsedCfg.announcementTexts;
+        if (parsedCfg.announcementSeconds) STORE_CONFIG.announcementSeconds = Math.max(1, Number(parsedCfg.announcementSeconds) || 4);
+        if (parsedCfg.openTime) STORE_CONFIG.openTime = parsedCfg.openTime;
+        if (parsedCfg.closeTime) STORE_CONFIG.closeTime = parsedCfg.closeTime;
+        if (typeof parsedCfg.featuredNewEnabled === 'boolean') STORE_CONFIG.featuredNewEnabled = parsedCfg.featuredNewEnabled;
+        if (parsedCfg.featuredNewProductId) STORE_CONFIG.featuredNewProductId = String(parsedCfg.featuredNewProductId);
         if (parsedCfg.merchantPinHash) STORE_CONFIG.merchantPinHash = parsedCfg.merchantPinHash;
       }
       const savedPromos = localStorage.getItem('rosemary_promos_v1');
@@ -1428,6 +1530,12 @@
         channelUrl: STORE_CONFIG.channelUrl,
         instagramUrl: STORE_CONFIG.instagramUrl,
         facebookUrl: STORE_CONFIG.facebookUrl,
+        announcementTexts: Array.isArray(STORE_CONFIG.announcementTexts) ? STORE_CONFIG.announcementTexts : [],
+        announcementSeconds: Number(STORE_CONFIG.announcementSeconds) || 4,
+        openTime: STORE_CONFIG.openTime || '11:00',
+        closeTime: STORE_CONFIG.closeTime || '21:00',
+        featuredNewEnabled: Boolean(STORE_CONFIG.featuredNewEnabled),
+        featuredNewProductId: String(STORE_CONFIG.featuredNewProductId || ''),
         merchantPinHash: STORE_CONFIG.merchantPinHash || '',
         products: state.products,
         flowers: state.flowers,
@@ -1455,6 +1563,14 @@
         if (getRes.ok) {
           const getData = await getRes.json();
           sha = getData.sha;
+        } else if (getRes.status === 403) {
+          const treeRes = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/git/trees/HEAD?t=${Date.now()}`, { headers, cache: 'no-store' });
+          if (treeRes.ok) {
+            const treeData = await treeRes.json();
+            const entry = (treeData.tree || []).find((t) => t.path === 'data.json');
+            if (entry) sha = entry.sha;
+          }
+          if (!sha) throw new Error('HTTP 403');
         } else if (getRes.status !== 404) {
           throw new Error('HTTP ' + getRes.status);
         }
@@ -1512,6 +1628,12 @@
         if (typeof data.channelUrl === 'string') STORE_CONFIG.channelUrl = data.channelUrl;
         if (typeof data.instagramUrl === 'string') STORE_CONFIG.instagramUrl = data.instagramUrl;
         if (typeof data.facebookUrl === 'string') STORE_CONFIG.facebookUrl = data.facebookUrl;
+        if (Array.isArray(data.announcementTexts)) STORE_CONFIG.announcementTexts = data.announcementTexts;
+        if (data.announcementSeconds) STORE_CONFIG.announcementSeconds = Math.max(1, Number(data.announcementSeconds) || 4);
+        if (typeof data.openTime === 'string' && data.openTime) STORE_CONFIG.openTime = data.openTime;
+        if (typeof data.closeTime === 'string' && data.closeTime) STORE_CONFIG.closeTime = data.closeTime;
+        if (typeof data.featuredNewEnabled === 'boolean') STORE_CONFIG.featuredNewEnabled = data.featuredNewEnabled;
+        if (typeof data.featuredNewProductId === 'string') STORE_CONFIG.featuredNewProductId = data.featuredNewProductId;
         if (typeof data.merchantPinHash === 'string' && data.merchantPinHash) STORE_CONFIG.merchantPinHash = data.merchantPinHash;
         if (Array.isArray(data.products)) state.products = data.products;
         if (Array.isArray(data.promoCodes)) state.promoCodes = data.promoCodes;
@@ -1545,6 +1667,11 @@
         renderMerchantLists();
         syncSecondWaVisibility();
         if (typeof syncSocialLinks === 'function') syncSocialLinks();
+    renderAnnouncementBar();
+    updateStoreHoursBadge();
+    setInterval(updateStoreHoursBadge, 60000);
+        if (typeof renderAnnouncementBar === 'function') renderAnnouncementBar();
+        if (typeof updateStoreHoursBadge === 'function') updateStoreHoursBadge();
       }
     }
 
@@ -2478,6 +2605,7 @@
     }
 
     function renderMerchantLists() {
+      if (typeof populateFeaturedNewProductSelect === 'function') populateFeaturedNewProductSelect();
       renderMerchantPresetList();
       renderMerchantPromoList();
       const prodList = document.getElementById('merchantProductList');
@@ -2557,6 +2685,16 @@
       lockModal.classList.remove('flex');
     }
 
+    function populateFeaturedNewProductSelect() {
+      const sel = document.getElementById('merchantFeaturedNewProductId');
+      if (!sel) return;
+      const current = String(STORE_CONFIG.featuredNewProductId || '');
+      sel.innerHTML = '<option value="">-- اختر منتجاً --</option>' + state.products.map((p) =>
+        `<option value="${escapeHtml(p.id)}">${escapeHtml(autoCorrectArabic(p.name))} (${Number(p.price || 0).toLocaleString('en-US')} ل.س)</option>`
+      ).join('');
+      if (current) sel.value = current;
+    }
+
     function openMerchantModal() {
       document.getElementById('merchantWhatsapp').value = STORE_CONFIG.whatsappNumber || '';
       const wa2El = document.getElementById('merchantWhatsapp2');
@@ -2566,6 +2704,19 @@
       document.getElementById('merchantChannelUrl').value = STORE_CONFIG.channelUrl || '';
       document.getElementById('merchantInstagramUrl').value = STORE_CONFIG.instagramUrl || '';
       document.getElementById('merchantFacebookUrl').value = STORE_CONFIG.facebookUrl || '';
+      const annTxtEl = document.getElementById('merchantAnnouncementTexts');
+      if (annTxtEl) annTxtEl.value = (Array.isArray(STORE_CONFIG.announcementTexts) ? STORE_CONFIG.announcementTexts : []).join('\n');
+      const annSecEl = document.getElementById('merchantAnnouncementSeconds');
+      if (annSecEl) annSecEl.value = Number(STORE_CONFIG.announcementSeconds) || 4;
+      const openTimeEl = document.getElementById('merchantOpenTime');
+      if (openTimeEl) openTimeEl.value = STORE_CONFIG.openTime || '11:00';
+      const closeTimeEl = document.getElementById('merchantCloseTime');
+      if (closeTimeEl) closeTimeEl.value = STORE_CONFIG.closeTime || '21:00';
+      populateFeaturedNewProductSelect();
+      const fnEnEl = document.getElementById('merchantFeaturedNewEnabled');
+      if (fnEnEl) fnEnEl.checked = Boolean(STORE_CONFIG.featuredNewEnabled);
+      const fnIdEl = document.getElementById('merchantFeaturedNewProductId');
+      if (fnIdEl) fnIdEl.value = String(STORE_CONFIG.featuredNewProductId || '');
       document.getElementById('merchantNewPin').value = '';
       document.getElementById('merchantGithubToken').value = githubToken || '';
       renderMerchantLists();
@@ -2907,6 +3058,8 @@
       const name = getUniqueProductName(rawName, state.products);
       const description = autoCorrectArabic(rawDesc);
 
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
       try {
         const image = await readFileAsDataUrl(file, 560, 0.62);
         const prodObj = {
@@ -2932,6 +3085,8 @@
         syncDataToGitHub();
       } catch (_) {
         showToast('تعذر تحميل الصورة، جرّب صورة أخرى.');
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
       }
     });
 
@@ -2943,6 +3098,10 @@
       document.getElementById('editProdPrice').value = prod.price || '';
       document.getElementById('editProdStock').value = hasLimitedStock(prod) ? String(prod.stock) : '';
       document.getElementById('editProdDesc').value = autoCorrectArabic(prod.description || '');
+      const prevImg = document.getElementById('editProdImgPreview');
+      if (prevImg) prevImg.src = prod.image || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+      const fileInp = document.getElementById('editProdImage');
+      if (fileInp) fileInp.value = '';
       const modal = document.getElementById('editProductModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -2958,7 +3117,7 @@
     document.getElementById('editProductCloseBtn').addEventListener('click', closeEditProductModal);
     document.getElementById('editProductBackdrop').addEventListener('click', closeEditProductModal);
 
-    document.getElementById('editProductForm').addEventListener('submit', (e) => {
+    document.getElementById('editProductForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const id = document.getElementById('editProdId').value;
       const prod = state.products.find((p) => String(p.id) === String(id));
@@ -2968,11 +3127,25 @@
       const price = Number(document.getElementById('editProdPrice').value);
       const description = autoCorrectArabic(document.getElementById('editProdDesc').value.trim());
       const stockRaw = document.getElementById('editProdStock').value.trim();
+      const imgFile = document.getElementById('editProdImage')?.files?.[0];
 
       if (!name || !price || !description) {
         showToast('يرجى تعبئة الاسم والسعر والوصف.');
         return;
       }
+
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
+      try {
+        if (imgFile) {
+          prod.image = await readFileAsDataUrl(imgFile, 560, 0.62);
+        }
+      } catch (_) {
+        if (submitBtn) submitBtn.disabled = false;
+        showToast('تعذر تحميل الصورة الجديدة، جرّب صورة أخرى.');
+        return;
+      }
+      if (submitBtn) submitBtn.disabled = false;
 
       prod.name = name;
       prod.category = category;
@@ -3144,6 +3317,16 @@
       STORE_CONFIG.channelUrl = document.getElementById('merchantChannelUrl').value.trim();
       STORE_CONFIG.instagramUrl = document.getElementById('merchantInstagramUrl').value.trim();
       STORE_CONFIG.facebookUrl = document.getElementById('merchantFacebookUrl').value.trim();
+      const annRaw = (document.getElementById('merchantAnnouncementTexts')?.value || '');
+      STORE_CONFIG.announcementTexts = annRaw.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+      STORE_CONFIG.announcementSeconds = Math.max(1, Math.min(60, Number(document.getElementById('merchantAnnouncementSeconds')?.value || 4) || 4));
+      STORE_CONFIG.openTime = document.getElementById('merchantOpenTime')?.value || '11:00';
+      STORE_CONFIG.closeTime = document.getElementById('merchantCloseTime')?.value || '21:00';
+      STORE_CONFIG.featuredNewEnabled = Boolean(document.getElementById('merchantFeaturedNewEnabled')?.checked);
+      STORE_CONFIG.featuredNewProductId = String(document.getElementById('merchantFeaturedNewProductId')?.value || '');
+      if (typeof renderAnnouncementBar === 'function') renderAnnouncementBar();
+      if (typeof updateStoreHoursBadge === 'function') updateStoreHoursBadge();
+      if (typeof syncSocialLinks === 'function') syncSocialLinks();
       const newPin = document.getElementById('merchantNewPin').value.trim();
       if (newPin) {
         STORE_CONFIG.merchantPin = newPin;
@@ -4102,6 +4285,7 @@
       if (typeof closeProductPreview === 'function') closeProductPreview();
       if (typeof closeDeliveryInquiryModal === 'function') closeDeliveryInquiryModal();
       if (typeof closeCart === 'function') closeCart();
+      if (typeof closeNewArrivalModal === 'function') closeNewArrivalModal();
     });
 
 
@@ -4164,6 +4348,127 @@
       });
     }
 
+
+    let _announcementTimer = null;
+    let _announcementIdx = 0;
+    function renderAnnouncementBar() {
+      const bar = document.getElementById('announcementBar');
+      const textEl = document.getElementById('announcementText');
+      if (!bar || !textEl) return;
+      if (_announcementTimer) {
+        clearInterval(_announcementTimer);
+        _announcementTimer = null;
+      }
+      const list = Array.isArray(STORE_CONFIG.announcementTexts)
+        ? STORE_CONFIG.announcementTexts.map((s) => String(s || '').trim()).filter(Boolean)
+        : [];
+      if (!list.length) {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      _announcementIdx = 0;
+      textEl.textContent = list[0];
+      textEl.classList.remove('opacity-0');
+      if (list.length === 1) return;
+      const ms = Math.max(1, Number(STORE_CONFIG.announcementSeconds) || 4) * 1000;
+      _announcementTimer = setInterval(() => {
+        textEl.classList.add('opacity-0');
+        setTimeout(() => {
+          _announcementIdx = (_announcementIdx + 1) % list.length;
+          textEl.textContent = list[_announcementIdx];
+          textEl.classList.remove('opacity-0');
+        }, 260);
+      }, ms);
+    }
+
+    function getSyriaTimeParts() {
+      try {
+        const parts = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'Asia/Damascus',
+          month: 'numeric',
+          hour: 'numeric',
+          minute: 'numeric',
+          hour12: false
+        }).formatToParts(new Date());
+        const map = {};
+        parts.forEach((p) => { map[p.type] = Number(p.value); });
+        return { month: map.month || 1, hour: (map.hour === 24 ? 0 : map.hour) || 0, minute: map.minute || 0 };
+      } catch (_) {
+        const d = new Date(Date.now() + 3 * 3600 * 1000);
+        return { month: d.getUTCMonth() + 1, hour: d.getUTCHours(), minute: d.getUTCMinutes() };
+      }
+    }
+
+    function parseTimeToMinutes(hhmm, fallbackMins) {
+      const m = String(hhmm || '').match(/^(\d{1,2}):(\d{2})$/);
+      if (!m) return fallbackMins;
+      return Math.min(23, Math.max(0, Number(m[1]))) * 60 + Math.min(59, Math.max(0, Number(m[2])));
+    }
+
+    function updateStoreHoursBadge() {
+      const dotEl = document.getElementById('storeStatusDot');
+      const statusEl = document.getElementById('storeStatusText');
+      if (!dotEl || !statusEl) return;
+
+      const { hour, minute } = getSyriaTimeParts();
+      const mins = hour * 60 + minute;
+      const openMins = parseTimeToMinutes(STORE_CONFIG.openTime, 11 * 60);
+      const closeMins = parseTimeToMinutes(STORE_CONFIG.closeTime, 21 * 60);
+
+      const isOpen = closeMins > openMins
+        ? (mins >= openMins && mins < closeMins)
+        : (mins >= openMins || mins < closeMins);
+
+      statusEl.textContent = isOpen ? 'مفتوح الآن' : 'مغلق الآن';
+      statusEl.className = isOpen ? 'font-extrabold text-emerald-300' : 'font-extrabold text-rose-300';
+      dotEl.className = isOpen
+        ? 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0'
+        : 'w-2.5 h-2.5 rounded-full bg-rose-400 shrink-0';
+    }
+
+
+    let _newArrivalProduct = null;
+    function closeNewArrivalModal() {
+      const modal = document.getElementById('newArrivalModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      try { sessionStorage.setItem('rosemary_new_arrival_closed', '1'); } catch (_) {}
+    }
+
+    function maybeShowNewArrivalModal() {
+      if (!STORE_CONFIG.featuredNewEnabled || !STORE_CONFIG.featuredNewProductId) return;
+      if (new URLSearchParams(window.location.search).get('product')) return;
+      try {
+        if (sessionStorage.getItem('rosemary_new_arrival_closed') === '1') return;
+      } catch (_) {}
+      const prod = state.products.find((p) => String(p.id) === String(STORE_CONFIG.featuredNewProductId));
+      if (!prod) return;
+      _newArrivalProduct = prod;
+      const imgEl = document.getElementById('newArrivalImg');
+      if (imgEl) {
+        imgEl.src = prod.image || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+        imgEl.alt = autoCorrectArabic(prod.name || 'جديدنا');
+      }
+      document.getElementById('newArrivalName').textContent = autoCorrectArabic(prod.name || '');
+      document.getElementById('newArrivalPrice').innerHTML = formatPriceHtml(prod.price);
+      document.getElementById('newArrivalDesc').textContent = autoCorrectArabic(prod.description || '');
+      const modal = document.getElementById('newArrivalModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.getElementById('newArrivalBackdrop')?.addEventListener('click', closeNewArrivalModal);
+    document.getElementById('newArrivalCloseIconBtn')?.addEventListener('click', closeNewArrivalModal);
+    document.getElementById('newArrivalDismissBtn')?.addEventListener('click', closeNewArrivalModal);
+    document.getElementById('newArrivalGoBtn')?.addEventListener('click', () => {
+      const target = _newArrivalProduct;
+      closeNewArrivalModal();
+      if (target) openProductPreview(target, true);
+    });
+
     // Init
     let _openedFromUrlId = null;
     function tryOpenProductFromUrl() {
@@ -4185,6 +4490,7 @@
         const prodId = new URLSearchParams(window.location.search).get('product');
         if (prodId) showToast('عذراً، لم يتم العثور على هذا المنتج.');
       }
+      maybeShowNewArrivalModal();
     });
     renderCatalog();
     if (new URLSearchParams(window.location.search).get('product') && !tryOpenProductFromUrl()) {
