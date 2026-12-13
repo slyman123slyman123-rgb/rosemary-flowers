@@ -1670,12 +1670,6 @@
         renderMerchantLists();
         syncSecondWaVisibility();
         if (typeof syncSocialLinks === 'function') syncSocialLinks();
-    document.getElementById('closeAnnouncementBtn')?.addEventListener('click', () => {
-      document.getElementById('announcementBar')?.classList.add('hidden');
-    });
-    renderAnnouncementBar();
-    updateStoreHoursBadge();
-    setInterval(updateStoreHoursBadge, 60000);
         if (typeof renderAnnouncementBar === 'function') renderAnnouncementBar();
         if (typeof updateStoreHoursBadge === 'function') updateStoreHoursBadge();
       }
@@ -4484,6 +4478,13 @@
       return false;
     }
 
+    if (typeof syncSocialLinks === 'function') syncSocialLinks();
+    document.getElementById('closeAnnouncementBtn')?.addEventListener('click', () => {
+      document.getElementById('announcementBar')?.classList.add('hidden');
+    });
+    renderAnnouncementBar();
+    updateStoreHoursBadge();
+    setInterval(updateStoreHoursBadge, 60000);
     trackHiddenVisitorCounts();
     window._publicDataReady = loadPublicDataJson().then(() => {
       if (!tryOpenProductFromUrl()) {
