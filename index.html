@@ -1000,6 +1000,57 @@
     </div>
   </div>
 
+  <!-- Edit Flower Modal (Custom Builder) -->
+  <div id="editFlowerModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4">
+    <div id="editFlowerBackdrop" class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
+    <div class="relative w-full max-w-md rounded-3xl bg-[#141418] border gold-border p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+        <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+          <i data-lucide="pencil" class="w-4 h-4 text-amber-400"></i>
+          <span>تعديل صنف الورد (صمم باقتك)</span>
+        </h3>
+        <button id="editFlowerCloseBtn" type="button" aria-label="إغلاق" class="w-8 h-8 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300 flex items-center justify-center cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="editFlowerForm" class="space-y-3">
+        <input id="editFlowerId" type="hidden" />
+        <input id="editFlowerOrigType" type="hidden" />
+        <div>
+          <label for="editFlowerName" class="block text-xs font-bold text-zinc-300 mb-1">اسم الوردة *</label>
+          <input id="editFlowerName" type="text" required class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="editFlowerType" class="block text-xs font-bold text-zinc-300 mb-1">النوع *</label>
+            <select id="editFlowerType" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white">
+              <option value="natural">ورد طبيعي فاخر</option>
+              <option value="artificial">ورد صناعي فخم</option>
+            </select>
+          </div>
+          <div>
+            <label for="editFlowerPrice" class="block text-xs font-bold text-zinc-300 mb-1">السعر (ل.س) *</label>
+            <input id="editFlowerPrice" type="number" min="1" required class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
+          </div>
+        </div>
+        <div>
+          <label for="editFlowerStock" class="block text-xs font-bold text-zinc-300 mb-1">الكمية المتوفرة (اتركه فارغاً للمتوفر دائماً)</label>
+          <input id="editFlowerStock" type="number" min="0" placeholder="غير محدود" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
+        </div>
+        <div>
+          <label for="editFlowerImage" class="block text-xs font-bold text-zinc-300 mb-1">تغيير صورة الوردة (اختياري)</label>
+          <div class="flex items-center gap-3">
+            <img id="editFlowerImgPreview" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="صورة الوردة الحالية" class="w-12 h-12 rounded-xl object-cover border border-zinc-800 shrink-0" />
+            <input id="editFlowerImage" type="file" accept="image/*" class="w-full text-xs text-zinc-300 file:ml-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-amber-500 file:text-zinc-950 file:font-bold cursor-pointer" />
+          </div>
+        </div>
+        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-sm cursor-pointer">
+          حفظ التعديل ونشره
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- Cart Drawer -->
   <div id="cartDrawer" class="fixed inset-0 z-50 hidden">
     <div id="cartBackdrop" class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
@@ -2657,6 +2708,7 @@
               </div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-edit-flower="${f.id}" data-flower-type="${f.type}" class="px-2 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 font-bold cursor-pointer" title="تعديل الاسم والنوع والسعر والكمية والصورة">تعديل</button>
               <button type="button" data-edit-flower-stock="${f.id}" data-flower-type="${f.type}" class="px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-amber-300 font-bold cursor-pointer" title="تعديل الكمية المتوفرة">الكمية</button>
               <button type="button" data-del-flower="${f.id}" data-flower-type="${f.type}" class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 font-bold cursor-pointer">حذف</button>
             </div>
@@ -3258,10 +3310,109 @@
       }
     });
 
+
+    function openEditFlowerModal(flw, type) {
+      if (!flw) return;
+      document.getElementById('editFlowerId').value = flw.id;
+      document.getElementById('editFlowerOrigType').value = type;
+      document.getElementById('editFlowerName').value = autoCorrectArabic(flw.name || '');
+      document.getElementById('editFlowerType').value = type || 'natural';
+      document.getElementById('editFlowerPrice').value = flw.price || '';
+      document.getElementById('editFlowerStock').value = hasLimitedStock(flw) ? String(flw.stock) : '';
+      const prevImg = document.getElementById('editFlowerImgPreview');
+      if (prevImg) prevImg.src = flw.image || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+      const fileInp = document.getElementById('editFlowerImage');
+      if (fileInp) fileInp.value = '';
+      const modal = document.getElementById('editFlowerModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeEditFlowerModal() {
+      const modal = document.getElementById('editFlowerModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('editFlowerCloseBtn')?.addEventListener('click', closeEditFlowerModal);
+    document.getElementById('editFlowerBackdrop')?.addEventListener('click', closeEditFlowerModal);
+
+    document.getElementById('editFlowerForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('editFlowerId').value;
+      const origType = document.getElementById('editFlowerOrigType').value || 'natural';
+      const newType = document.getElementById('editFlowerType').value || 'natural';
+      const origArr = state.flowers[origType] || [];
+      const idx = origArr.findIndex((f) => String(f.id) === String(id));
+      if (idx === -1) return;
+      const flw = origArr[idx];
+
+      const name = autoCorrectArabic(document.getElementById('editFlowerName').value.trim());
+      const price = Number(document.getElementById('editFlowerPrice').value);
+      const stockRaw = document.getElementById('editFlowerStock').value.trim();
+      const imgFile = document.getElementById('editFlowerImage')?.files?.[0];
+
+      if (!name || !(price > 0)) {
+        showToast('يرجى إدخال اسم الوردة وسعر صحيح.');
+        return;
+      }
+
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
+      try {
+        if (imgFile) {
+          flw.image = await readFileAsDataUrl(imgFile, 240, 0.60);
+        }
+      } catch (_) {
+        if (submitBtn) submitBtn.disabled = false;
+        showToast('تعذر تحميل الصورة الجديدة، جرّب صورة أخرى.');
+        return;
+      }
+      if (submitBtn) submitBtn.disabled = false;
+
+      flw.name = name;
+      flw.price = price;
+      if (stockRaw === '') {
+        delete flw.stock;
+      } else {
+        const sNum = Math.max(0, Number(stockRaw));
+        if (!Number.isNaN(sNum)) {
+          flw.stock = sNum;
+          if ((state.builderCounts[flw.id] || 0) > sNum) {
+            state.builderCounts[flw.id] = sNum;
+          }
+        }
+      }
+
+      if (newType !== origType) {
+        origArr.splice(idx, 1);
+        if (!Array.isArray(state.flowers[newType])) state.flowers[newType] = [];
+        state.flowers[newType].push(flw);
+      }
+
+      saveFlowers();
+      renderBuilderFlowers();
+      renderBuilderSummary();
+      renderMerchantLists();
+      closeEditFlowerModal();
+      showToast(githubToken ? 'تم تعديل الوردة وجارٍ النشر للزبائن...' : 'تم تعديل الوردة بنجاح.');
+      syncDataToGitHub();
+    });
+
     document.getElementById('merchantFlowerList').addEventListener('click', (e) => {
       if (e.target.closest('#toggleMerchantFlowersBtn')) {
         merchantShowAllFlowers = !merchantShowAllFlowers;
         renderMerchantLists();
+        return;
+      }
+      const editFlwBtn = e.target.closest('[data-edit-flower]');
+      if (editFlwBtn) {
+        const id = editFlwBtn.getAttribute('data-edit-flower');
+        const type = editFlwBtn.getAttribute('data-flower-type');
+        const flw = (state.flowers[type] || []).find((f) => String(f.id) === String(id));
+        if (flw) openEditFlowerModal(flw, type);
         return;
       }
       const stockBtn = e.target.closest('[data-edit-flower-stock]');
