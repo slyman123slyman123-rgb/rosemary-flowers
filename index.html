@@ -106,10 +106,13 @@
 <body class="min-h-screen flex flex-col selection:bg-amber-400/30 selection:text-amber-200">
 
   <!-- Top Rotating Announcement Bar -->
-  <div id="announcementBar" class="bg-gradient-to-l from-amber-500/20 via-[#17140d] to-amber-500/20 border-b border-amber-500/25 text-amber-200 text-xs sm:text-sm font-bold py-2 px-4 text-center">
-    <div class="max-w-7xl mx-auto flex items-center justify-center gap-2 min-h-[20px]">
-      <span id="announcementText" class="transition-opacity duration-300">أهلاً بكم في أزهار رووز ميري — صيدا، درعا 🌸</span>
+  <div id="announcementBar" class="relative bg-gradient-to-l from-amber-500/30 via-[#1f180b] to-amber-500/30 border-b-2 border-amber-500/45 text-amber-100 text-sm sm:text-base font-extrabold py-3 px-10 text-center shadow-md shadow-amber-500/10">
+    <div class="max-w-7xl mx-auto flex items-center justify-center gap-2.5 min-h-[26px]">
+      <span id="announcementText" class="transition-opacity duration-300 leading-snug">أهلاً بكم في أزهار رووز ميري — صيدا، درعا 🌸</span>
     </div>
+    <button id="closeAnnouncementBtn" type="button" aria-label="إخفاء الشريط العلوي" class="absolute left-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg bg-black/35 hover:bg-black/60 text-amber-200 flex items-center justify-center cursor-pointer transition-colors">
+      <i data-lucide="x" class="w-4 h-4"></i>
+    </button>
   </div>
 
   <!-- Header -->
@@ -1667,6 +1670,9 @@
         renderMerchantLists();
         syncSecondWaVisibility();
         if (typeof syncSocialLinks === 'function') syncSocialLinks();
+    document.getElementById('closeAnnouncementBtn')?.addEventListener('click', () => {
+      document.getElementById('announcementBar')?.classList.add('hidden');
+    });
     renderAnnouncementBar();
     updateStoreHoursBadge();
     setInterval(updateStoreHoursBadge, 60000);
@@ -3324,6 +3330,7 @@
       STORE_CONFIG.closeTime = document.getElementById('merchantCloseTime')?.value || '21:00';
       STORE_CONFIG.featuredNewEnabled = Boolean(document.getElementById('merchantFeaturedNewEnabled')?.checked);
       STORE_CONFIG.featuredNewProductId = String(document.getElementById('merchantFeaturedNewProductId')?.value || '');
+      try { sessionStorage.removeItem('rosemary_new_arrival_closed'); } catch (_) {}
       if (typeof renderAnnouncementBar === 'function') renderAnnouncementBar();
       if (typeof updateStoreHoursBadge === 'function') updateStoreHoursBadge();
       if (typeof syncSocialLinks === 'function') syncSocialLinks();
@@ -4033,6 +4040,8 @@
     document.getElementById('productPreviewBackdrop').addEventListener('click', closeProductPreview);
 
     document.getElementById('copyOrderTextBtn').addEventListener('click', () => {
+      const form = document.getElementById('checkoutForm');
+      if (form && !form.reportValidity()) return;
       const text = buildOrderSummaryText(
         document.getElementById('customerName').value,
         document.getElementById('customerPhone').value,
@@ -4148,12 +4157,14 @@
       const wa = document.getElementById('footerWhatsappBtn');
       if (ig) ig.href = STORE_CONFIG.instagramUrl || '#';
       if (fb) fb.href = STORE_CONFIG.facebookUrl || '#';
-      if (wa) wa.href = STORE_CONFIG.whatsappNumber ? `https://wa.me/${STORE_CONFIG.whatsappNumber}` : '#';
+      const cleanWa = String(STORE_CONFIG.whatsappNumber || '').replace(/[^\d]/g, '');
+      if (wa) wa.href = cleanWa ? `https://wa.me/${cleanWa}` : '#';
     }
 
     document.getElementById('footerWhatsappBtn').addEventListener('click', (e) => {
-      if (STORE_CONFIG.whatsappNumber) {
-        e.currentTarget.href = `https://wa.me/${STORE_CONFIG.whatsappNumber}`;
+      const cleanWa = String(STORE_CONFIG.whatsappNumber || '').replace(/[^\d]/g, '');
+      if (cleanWa) {
+        e.currentTarget.href = `https://wa.me/${cleanWa}`;
       } else {
         e.preventDefault();
         openCheckoutModal(null);
@@ -4163,8 +4174,9 @@
     const floatingWaBtn = document.getElementById('floatingWhatsappBtn');
     if (floatingWaBtn) {
       floatingWaBtn.addEventListener('click', () => {
-        if (STORE_CONFIG.whatsappNumber) {
-          window.open(`https://wa.me/${STORE_CONFIG.whatsappNumber}`, '_blank', 'noopener,noreferrer');
+        const cleanWa = String(STORE_CONFIG.whatsappNumber || '').replace(/[^\d]/g, '');
+        if (cleanWa) {
+          window.open(`https://wa.me/${cleanWa}`, '_blank', 'noopener,noreferrer');
         } else {
           openCheckoutModal(null);
         }
@@ -4383,21 +4395,9 @@
     }
 
     function getSyriaTimeParts() {
-      try {
-        const parts = new Intl.DateTimeFormat('en-US', {
-          timeZone: 'Asia/Damascus',
-          month: 'numeric',
-          hour: 'numeric',
-          minute: 'numeric',
-          hour12: false
-        }).formatToParts(new Date());
-        const map = {};
-        parts.forEach((p) => { map[p.type] = Number(p.value); });
-        return { month: map.month || 1, hour: (map.hour === 24 ? 0 : map.hour) || 0, minute: map.minute || 0 };
-      } catch (_) {
-        const d = new Date(Date.now() + 3 * 3600 * 1000);
-        return { month: d.getUTCMonth() + 1, hour: d.getUTCHours(), minute: d.getUTCMinutes() };
-      }
+      // Syria uses permanent UTC+3 year-round; direct UTC+3 avoids outdated phone timezone tables
+      const d = new Date(Date.now() + 3 * 3600 * 1000);
+      return { month: d.getUTCMonth() + 1, hour: d.getUTCHours(), minute: d.getUTCMinutes() };
     }
 
     function parseTimeToMinutes(hhmm, fallbackMins) {
