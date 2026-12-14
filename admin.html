@@ -630,10 +630,18 @@
           <label for="editPresetWrap" class="block text-xs font-bold text-zinc-300 mb-1">لون الغلاف (اختياري)</label>
           <input id="editPresetWrap" type="text" placeholder="مثال: أسود، سومو..." class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
         </div>
-        <div>
-          <label for="editPresetRulesText" class="block text-xs font-bold text-zinc-300 mb-1">شروط الورد والأعداد *</label>
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="editPresetRulesText" class="block text-xs font-bold text-zinc-300">شروط الورد والأعداد *</label>
+            <button id="editClearPresetRulesBtn" type="button" class="text-[11px] text-rose-400 hover:underline font-bold cursor-pointer">مسح الشروط</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="editPresetFlowerSelect" aria-label="اختر نوع الورد" class="flex-1 min-w-[140px] px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white"></select>
+            <input id="editPresetFlowerQty" aria-label="عدد الورود" type="number" min="1" value="10" class="w-20 px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white text-center" />
+            <button id="editAppendPresetRuleBtn" type="button" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-amber-300 text-xs font-bold cursor-pointer">+ إضافة للشرط</button>
+          </div>
           <input id="editPresetRulesText" type="text" required placeholder="مثال: 10 جوري زهر + 2 خضار + 5 جبسفيلا" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
-          <p class="text-[11px] text-zinc-500 mt-1">افصل بين الأصناف بعلامة + (مثال: 10 جوري أحمر + 5 جبسفيلا)</p>
+          <p class="text-[11px] text-zinc-500">اختر الصنف والعدد واضغط «+ إضافة للشرط» أو عدّل النص مباشرة</p>
         </div>
         <div>
           <label for="editPresetImage" class="block text-xs font-bold text-zinc-300 mb-1">تغيير صورة المعاينة (اختياري)</label>
@@ -3157,7 +3165,21 @@
     });
 
 
+    function populateEditPresetFlowerSelect() {
+      const sel = document.getElementById('editPresetFlowerSelect');
+      if (!sel) return;
+      const allFlowers = [
+        ...(state.flowers.natural || []).map((f) => ({ ...f, grp: 'طبيعي' })),
+        ...(state.flowers.artificial || []).map((f) => ({ ...f, grp: 'صناعي' }))
+      ];
+      sel.innerHTML = allFlowers.map((f) => {
+        const cleanName = autoCorrectArabic(f.name);
+        return `<option value="${cleanName.replace(/"/g, '&quot;')}">${cleanName} (${f.grp})</option>`;
+      }).join('');
+    }
+
     function openEditPresetModal(preset) {
+      populateEditPresetFlowerSelect();
       document.getElementById('editPresetId').value = preset.id;
       document.getElementById('editPresetTitle').value = preset.title || '';
       document.getElementById('editPresetWrap').value = preset.wrapColor || '';
@@ -3175,6 +3197,22 @@
       modal.classList.add('hidden');
       modal.classList.remove('flex');
     }
+
+    document.getElementById('editAppendPresetRuleBtn')?.addEventListener('click', () => {
+      const sel = document.getElementById('editPresetFlowerSelect');
+      const qtyInput = document.getElementById('editPresetFlowerQty');
+      const rulesInput = document.getElementById('editPresetRulesText');
+      if (!sel || !qtyInput || !rulesInput || !sel.value) return;
+      const qty = Math.max(1, Number(qtyInput.value) || 1);
+      const piece = `${qty} ${sel.value}`;
+      const existing = rulesInput.value.trim();
+      rulesInput.value = existing ? `${existing} + ${piece}` : piece;
+    });
+    document.getElementById('editClearPresetRulesBtn')?.addEventListener('click', () => {
+      const rulesInput = document.getElementById('editPresetRulesText');
+      if (rulesInput) rulesInput.value = '';
+    });
+
     document.getElementById('editPresetCloseBtn')?.addEventListener('click', closeEditPresetModal);
     document.getElementById('editPresetBackdrop')?.addEventListener('click', closeEditPresetModal);
     document.getElementById('editPresetForm')?.addEventListener('submit', async (e) => {
