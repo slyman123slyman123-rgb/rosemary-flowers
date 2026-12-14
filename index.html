@@ -1048,7 +1048,8 @@
     function safeImageUrl(url) {
       const s = String(url ?? '').trim();
       if (!s) return 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
-      if (/^(https?:\/\/|data:image\/|images\/|\.\/)/i.test(s)) return escapeHtml(s);
+      if (/^(https?:\/\/|data:image\/)/i.test(s)) return escapeHtml(s);
+      if (!/^[a-z][a-z0-9+.-]*:/i.test(s)) return escapeHtml(s);
       return 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
     }
 
@@ -1101,6 +1102,7 @@
       builderPromoCode: '',
       promoCodes: [],
       bouquetPresets: [],
+      activePresetPreviewId: null,
       cart: [],
       directOrderItem: null,
       customerLocationUrl: ''
@@ -1147,7 +1149,8 @@
           };
         }
       }
-      const savedCart = localStorage.getItem('rosemary_cart_v1');
+      try { localStorage.removeItem('rosemary_cart_v1'); } catch (_) {}
+      const savedCart = localStorage.getItem('rosemary_cart_v2');
       if (savedCart) {
         const parsedCart = JSON.parse(savedCart);
         if (Array.isArray(parsedCart)) state.cart = parsedCart;
@@ -1223,7 +1226,7 @@
       return true;
     }
     function saveCart() {
-      try { localStorage.setItem('rosemary_cart_v1', JSON.stringify(state.cart)); } catch (_) {}
+      try { localStorage.setItem('rosemary_cart_v2', JSON.stringify(state.cart)); } catch (_) {}
     }
     function saveConfig() {
       try {
@@ -1943,17 +1946,17 @@
       let bestSimilar = null;
       let bestDiff = Infinity;
 
-      presets.forEach((preset) => {
+      presets.forEach((preset, idx) => {
         const rules = Array.isArray(preset.rules) ? preset.rules : [];
         if (!rules.length) return;
         const ruleMap = new Map();
         rules.forEach((r) => {
-          const key = normalizeArText(r.flowerName);
-          if (key) ruleMap.set(key, (ruleMap.get(key) || 0) + Number(r.qty || 1));
+          const key = normalizeArText(r.flowerName || r.name || '');
+          if (key) ruleMap.set(key, (ruleMap.get(key) || 0) + Number(r.qty ?? r.count ?? 1));
         });
         if (!ruleMap.size) return;
 
-        // 1. Strict 100% flower-type match (no missing types, no extra types)
+        // 1. Flower-type match (exact key first, then flexible contains match)
         if (selMap.size !== ruleMap.size) return;
 
         const pWrap = normalizeArText(preset.wrapColor || '');
@@ -1962,10 +1965,21 @@
 
         let isExact = true;
         let diffSum = 0;
+        const usedSelKeys = new Set();
 
         for (const [k, reqQty] of ruleMap.entries()) {
-          if (!selMap.has(k)) return;
-          const gotQty = selMap.get(k);
+          let matchedKey = selMap.has(k) && !usedSelKeys.has(k) ? k : null;
+          if (!matchedKey) {
+            for (const sk of selMap.keys()) {
+              if (!usedSelKeys.has(sk) && (sk.includes(k) || k.includes(sk))) {
+                matchedKey = sk;
+                break;
+              }
+            }
+          }
+          if (!matchedKey) return;
+          usedSelKeys.add(matchedKey);
+          const gotQty = selMap.get(matchedKey);
           const minQty = Math.max(1, reqQty - 1);
           const maxQty = reqQty + 3;
           // 2. Quantity tolerance: at most -1 below and +3 above per flower type
@@ -1985,7 +1999,14 @@
         }
       });
 
-      return bestExact || bestSimilar;
+      if (bestExact || bestSimilar) return bestExact || bestSimilar;
+
+      if (state.activePresetPreviewId !== null) {
+        const forced = presets.find((p, idx) => String(p.id || idx) === String(state.activePresetPreviewId));
+        if (forced) return { preset: forced, matchType: 'exact' };
+      }
+
+      return null;
     }
 
     function renderBuilderVisualPreview(selected, totalCount) {
@@ -2021,7 +2042,7 @@
           ${preset.title ? `<span class="text-[11px] text-zinc-300 font-bold truncate">${preset.title.replace(/</g, '&lt;')}</span>` : ''}
         </div>
         <div data-action="preview-preset-img" class="relative rounded-xl overflow-hidden bg-zinc-950 border border-zinc-800 cursor-pointer group">
-          <img src="${safeImageUrl(preset.image)}" alt="${escapeHtml(preset.title || badgeText)}" loading="lazy" decoding="async" class="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300" />
+          <img src="${safeImageUrl(preset.image)}" alt="${escapeHtml(preset.title || badgeText)}" loading="eager" decoding="async" class="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300" />
           <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-lg bg-black/70 text-[10px] text-zinc-200 font-semibold">اضغط للتكبير</span>
         </div>
         <p class="text-[11px] text-zinc-400 leading-relaxed">${rulesSummary.replace(/</g, '&lt;')}</p>
@@ -2550,36 +2571,91 @@
 
     document.getElementById('tryPresetHintBtn')?.addEventListener('click', () => {
       const presets = (Array.isArray(state.bouquetPresets) ? state.bouquetPresets : []).filter((p) => p && Array.isArray(p.rules) && p.rules.length);
-      const preset = presets[_presetHintIdx] || presets[0];
+      const activeIdx = presets[_presetHintIdx] ? _presetHintIdx : 0;
+      const preset = presets[activeIdx];
       if (!preset) {
         showToast('لا توجد باقات معاينة مضافة حالياً.');
         return;
       }
       state.builderCounts = {};
+      state.activePresetPreviewId = String(preset.id || activeIdx);
       let targetTab = null;
-      const groups = ['natural', 'artificial', 'wedding'];
+      const presetHintGroup = (preset.tab && state.flowers[preset.tab]) ? preset.tab : ((preset.category && state.flowers[preset.category]) ? preset.category : null);
+      const titleNorm = normalizeArText(preset.title || '');
+      const getGroupOrder = (wantText) => {
+        let preferred = 'natural';
+        if (presetHintGroup) preferred = presetHintGroup;
+        else if (wantText.includes('مسك') || wantText.includes('عروس') || titleNorm.includes('مسك') || titleNorm.includes('عروس')) preferred = 'wedding';
+        else if (wantText.includes('صناعي') || titleNorm.includes('صناعي')) preferred = 'artificial';
+        else if (wantText.includes('طبيعي') || titleNorm.includes('طبيعي')) preferred = 'natural';
+        return [preferred, ...['natural', 'artificial', 'wedding'].filter((g) => g !== preferred)];
+      };
+
       preset.rules.forEach((r) => {
         const want = normalizeArText(r.flowerName || r.name || '');
         const qty = Math.max(1, Number(r.qty ?? r.count) || 1);
         if (!want) return;
+        const groups = getGroupOrder(want);
+        let match = null;
+        let matchedGroup = null;
+
+        // Pass 1: exact normalized match
         for (const grp of groups) {
-          const match = (state.flowers[grp] || []).find((f) => normalizeArText(f.name) === want || normalizeArText(f.name).includes(want) || want.includes(normalizeArText(f.name)));
-          if (match) {
-            state.builderCounts[match.id] = qty;
-            if (!targetTab) targetTab = grp;
+          const found = (state.flowers[grp] || []).find((f) => normalizeArText(f.name) === want);
+          if (found) {
+            match = found;
+            matchedGroup = grp;
             break;
           }
         }
+        // Pass 2: partial match (prefer longest matching flower name)
+        if (!match) {
+          let bestScore = -1;
+          for (const grp of groups) {
+            (state.flowers[grp] || []).forEach((f) => {
+              const fn = normalizeArText(f.name);
+              if (fn && (fn.includes(want) || want.includes(fn))) {
+                const score = Math.min(fn.length, want.length) - Math.abs(fn.length - want.length) * 0.1;
+                if (score > bestScore) {
+                  bestScore = score;
+                  match = f;
+                  matchedGroup = grp;
+                }
+              }
+            });
+            if (match) break;
+          }
+        }
+        if (match) {
+          state.builderCounts[match.id] = qty;
+          if (!targetTab) targetTab = matchedGroup;
+        }
       });
+
       if (preset.wrapColor) {
         state.selectedWrap = preset.wrapColor;
         const wrapInp = document.getElementById('customWrapInput');
         if (wrapInp) wrapInp.value = preset.wrapColor;
+        const wrapNorm = normalizeArText(preset.wrapColor);
+        document.querySelectorAll('.wrap-chip-btn').forEach((b) => {
+          const active = normalizeArText(b.getAttribute('data-wrap-chip') || '') === wrapNorm;
+          b.classList.toggle('bg-amber-500', active);
+          b.classList.toggle('text-zinc-950', active);
+          b.classList.toggle('border-amber-400', active);
+          b.classList.toggle('bg-zinc-900', !active);
+          b.classList.toggle('text-zinc-200', !active);
+          b.classList.toggle('border-zinc-700', !active);
+        });
       }
       if (targetTab) setBuilderTab(targetTab);
       else renderBuilderFlowers();
       renderBuilderSummary();
-      document.getElementById('builderVisualPreview')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      const previewEl = document.getElementById('builderVisualPreview');
+      if (previewEl && !previewEl.classList.contains('hidden')) {
+        previewEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        document.getElementById('builderSummaryList')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
     });
 
     document.getElementById('flowersGrid').addEventListener('click', (e) => {
@@ -2601,6 +2677,7 @@
       const inc = e.target.closest('[data-flower-inc]');
       const dec = e.target.closest('[data-flower-dec]');
       if (inc) {
+        state.activePresetPreviewId = null;
         const id = inc.getAttribute('data-flower-inc');
         const flower = getAllFlowers().find((f) => String(f.id) === String(id));
         const nextQty = (state.builderCounts[id] || 0) + 1;
