@@ -5,44 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   
+  <meta name="robots" content="noindex, nofollow" />
   <title>لوحة التاجر | أزهار رووز ميري</title>
-  <meta name="description" content="متجر أزهار رووز ميري في صيدا، درعا — تنسيقات ورد طبيعي وصناعي، باقات هدايا، مستلزمات أعراس، صمّم باقتك بنفسك وخدمة توصيل هدايا المغتربين في درعا." />
-  <meta name="keywords" content="أزهار رووز ميري, محل ورد صيدا درعا, ورد طبيعي درعا, باقات ورد درعا, هدايا مغتربين درعا, تنسيق ورود صيدا, Rosemary Flowers" />
-  <link rel="canonical" href="https://slyman123slyman123-rgb.github.io/rosemary-flowers/" />
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="أزهار رووز ميري | Rosemary Flowers — صيدا، درعا" />
-  <meta property="og:description" content="أرقى تنسيقات الورد الطبيعي والصناعي في صيدا، درعا. صمّم باقتك بنفسك أو أرسل هدية لأهلك من الغربة مع التوصيل السريع." />
-  <meta property="og:url" content="https://slyman123slyman123-rgb.github.io/rosemary-flowers/" />
-  <meta property="og:image" content="https://slyman123slyman123-rgb.github.io/rosemary-flowers/og-image.jpg" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="675" />
-  <meta property="og:locale" content="ar_SY" />
-  <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Florist",
-  "name": "أزهار رووز ميري",
-  "alternateName": "Rosemary Flowers",
-  "url": "https://slyman123slyman123-rgb.github.io/rosemary-flowers/",
-  "description": "متجر أزهار رووز ميري في صيدا، درعا لتنسيق باقات الورد الطبيعي والصناعي، الهدايا، مستلزمات الأعراس والمناسبات، وخدمة إرسال الهدايا للمغتربين.",
-  "address": {
-    "@type": "PostalAddress",
-    "addressLocality": "صيدا",
-    "addressRegion": "درعا",
-    "addressCountry": "SY"
-  },
-  "areaServed": [
-    "صيدا",
-    "درعا",
-    "أم المياذن",
-    "نصيب",
-    "درعا المحطة",
-    "درعا البلد"
-  ],
-  "currenciesAccepted": "SYP",
-  "paymentAccepted": "شام كاش، حوالة مالية للمغتربين"
-}
-  </script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -106,9 +70,6 @@
           <i data-lucide="lock" class="w-5 h-5 text-amber-400"></i>
           <span>قفل إعدادات التاجر</span>
         </h3>
-        <button id="merchantLockCloseBtn" class="hidden" type="button" aria-label="إغلاق" class="w-8 h-8 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300 flex items-center justify-center cursor-pointer">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
       </div>
       <form id="merchantLockForm" class="space-y-4">
         <div>
@@ -304,6 +265,7 @@
             <select id="newFlowerType" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white">
               <option value="natural">ورد طبيعي فاخر</option>
               <option value="artificial">ورد صناعي فخم</option>
+              <option value="wedding">صممي مسكة العرس</option>
             </select>
           </div>
           <div>
@@ -579,6 +541,7 @@
             <select id="editFlowerType" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white">
               <option value="natural">ورد طبيعي فاخر</option>
               <option value="artificial">ورد صناعي فخم</option>
+              <option value="wedding">صممي مسكة العرس</option>
             </select>
           </div>
           <div>
@@ -862,7 +825,8 @@
       products: [],
       flowers: {
         natural: [],
-        artificial: []
+        artificial: [],
+        wedding: []
       },
       activeCategory: 'all',
       searchQuery: '',
@@ -915,7 +879,11 @@
       if (savedFlowers) {
         const parsedFlowers = JSON.parse(savedFlowers);
         if (parsedFlowers && Array.isArray(parsedFlowers.natural) && Array.isArray(parsedFlowers.artificial)) {
-          state.flowers = parsedFlowers;
+          state.flowers = {
+            natural: parsedFlowers.natural,
+            artificial: parsedFlowers.artificial,
+            wedding: Array.isArray(parsedFlowers.wedding) ? parsedFlowers.wedding : []
+          };
         }
       }
       const savedCart = localStorage.getItem('rosemary_cart_v1');
@@ -1096,7 +1064,11 @@
           const idbPresets = await idbGet('bouquetPresets');
           if (Array.isArray(idbPresets)) state.bouquetPresets = idbPresets;
           if (idbFlowers && Array.isArray(idbFlowers.natural) && Array.isArray(idbFlowers.artificial)) {
-            state.flowers = idbFlowers;
+            state.flowers = {
+              natural: idbFlowers.natural,
+              artificial: idbFlowers.artificial,
+              wedding: Array.isArray(idbFlowers.wedding) ? idbFlowers.wedding : []
+            };
           }
           if (idbUpdatedAt) localUpdatedAt = idbUpdatedAt;
           renderCatalog();
@@ -1129,7 +1101,11 @@
         if (Array.isArray(data.promoCodes)) state.promoCodes = data.promoCodes;
         if (Array.isArray(data.bouquetPresets)) state.bouquetPresets = data.bouquetPresets;
         if (data.flowers && Array.isArray(data.flowers.natural) && Array.isArray(data.flowers.artificial)) {
-          state.flowers = data.flowers;
+          state.flowers = {
+            natural: data.flowers.natural,
+            artificial: data.flowers.artificial,
+            wedding: Array.isArray(data.flowers.wedding) ? data.flowers.wedding : []
+          };
         }
         if (remoteUpdatedAt) {
           localUpdatedAt = remoteUpdatedAt;
@@ -1378,7 +1354,7 @@
     }
 
     function getAllFlowers() {
-      return [...state.flowers.natural, ...state.flowers.artificial];
+      return [...(state.flowers.natural || []), ...(state.flowers.artificial || []), ...(state.flowers.wedding || [])];
     }
 
     function renderCategoryFilters() {
@@ -2126,8 +2102,15 @@
     function renderMerchantPresetList() {
       const select = document.getElementById('presetFlowerSelect');
       if (select) {
-        const allFlowers = [...(state.flowers.natural || []), ...(state.flowers.artificial || [])];
-        select.innerHTML = allFlowers.map((f) => `<option value="${autoCorrectArabic(f.name).replace(/"/g, '&quot;')}">${autoCorrectArabic(f.name)}</option>`).join('');
+        const allFlowers = [
+          ...(state.flowers.natural || []).map((f) => ({ ...f, grp: 'طبيعي' })),
+          ...(state.flowers.artificial || []).map((f) => ({ ...f, grp: 'صناعي' })),
+          ...(state.flowers.wedding || []).map((f) => ({ ...f, grp: 'مسكة عرس' }))
+        ];
+        select.innerHTML = allFlowers.map((f) => {
+          const cleanName = autoCorrectArabic(f.name);
+          return `<option value="${cleanName.replace(/"/g, '&quot;')}">${cleanName} (${f.grp})</option>`;
+        }).join('');
       }
       const list = document.getElementById('merchantPresetList');
       if (!list) return;
@@ -2204,8 +2187,9 @@
       }
 
       const allFlowers = [
-        ...state.flowers.natural.map((f) => ({ ...f, type: 'natural', typeLabel: 'طبيعي' })),
-        ...state.flowers.artificial.map((f) => ({ ...f, type: 'artificial', typeLabel: 'صناعي' }))
+        ...(state.flowers.natural || []).map((f) => ({ ...f, type: 'natural', typeLabel: 'طبيعي' })),
+        ...(state.flowers.artificial || []).map((f) => ({ ...f, type: 'artificial', typeLabel: 'صناعي' })),
+        ...(state.flowers.wedding || []).map((f) => ({ ...f, type: 'wedding', typeLabel: 'مسكة عرس' }))
       ];
 
       if (!allFlowers.length) {
@@ -2297,8 +2281,11 @@
 
     function closeMerchantModal() {
       const modal = document.getElementById('merchantModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+      openMerchantLockModal();
     }
 
     function buildCustomBouquetItem() {
@@ -2397,11 +2384,11 @@
     }
 
     function openCart() {
-      document.getElementById('cartDrawer').classList.remove('hidden');
+      document.getElementById('cartDrawer')?.classList.remove('hidden');
     }
 
     function closeCart() {
-      document.getElementById('cartDrawer').classList.add('hidden');
+      document.getElementById('cartDrawer')?.classList.add('hidden');
     }
 
     function getStoreBaseUrl() {
@@ -2475,48 +2462,39 @@
 
     function restoreCustomerProfile() {
       try {
+        const nameEl = document.getElementById('customerName');
+        const phoneEl = document.getElementById('customerPhone');
+        const recPhoneEl = document.getElementById('customerRecipientPhone');
+        const addrEl = document.getElementById('customerAddress');
+        const payEl = document.getElementById('customerPaymentMethod');
+        const areaEl = document.getElementById('customerArea');
+        if (!nameEl && !phoneEl && !addrEl && !areaEl) return;
         const raw = localStorage.getItem('rosemary_customer_profile_v1');
         if (!raw) return;
         const p = JSON.parse(raw);
-        if (p.name && !document.getElementById('customerName').value.trim()) document.getElementById('customerName').value = p.name;
-        if (p.phone && !document.getElementById('customerPhone').value.trim()) document.getElementById('customerPhone').value = p.phone;
-        if (p.recipientPhone && !document.getElementById('customerRecipientPhone').value.trim()) document.getElementById('customerRecipientPhone').value = p.recipientPhone;
-        if (p.address && !document.getElementById('customerAddress').value.trim()) document.getElementById('customerAddress').value = p.address;
-        if (p.paymentMethod && document.getElementById('customerPaymentMethod')) document.getElementById('customerPaymentMethod').value = p.paymentMethod;
-        if (p.area && !document.getElementById('customerArea').value.trim()) {
-          document.getElementById('customerArea').value = p.area;
-          let matchedChip = false;
-          document.querySelectorAll('.area-chip-btn').forEach((btn) => {
-            const active = btn.getAttribute('data-area-choice') === p.area;
-            if (active) matchedChip = true;
-            btn.classList.toggle('bg-amber-500', active);
-            btn.classList.toggle('text-zinc-950', active);
-            btn.classList.toggle('border-amber-400', active);
-            btn.classList.toggle('bg-zinc-900', !active);
-            btn.classList.toggle('text-zinc-200', !active);
-            btn.classList.toggle('border-zinc-800', !active);
-          });
-          if (!matchedChip) {
-            const customInp = document.getElementById('customAreaNameInput');
-            const otherBox = document.getElementById('otherAreaBox');
-            if (customInp) customInp.value = p.area;
-            if (otherBox) otherBox.classList.remove('hidden');
-          }
+        if (p.name && nameEl && !nameEl.value.trim()) nameEl.value = p.name;
+        if (p.phone && phoneEl && !phoneEl.value.trim()) phoneEl.value = p.phone;
+        if (p.recipientPhone && recPhoneEl && !recPhoneEl.value.trim()) recPhoneEl.value = p.recipientPhone;
+        if (p.address && addrEl && !addrEl.value.trim()) addrEl.value = p.address;
+        if (p.paymentMethod && payEl) payEl.value = p.paymentMethod;
+        if (p.area && areaEl && !areaEl.value.trim()) {
+          areaEl.value = p.area;
         }
       } catch (_) {}
     }
 
     function openCheckoutModal(directItem = null) {
-      state.directOrderItem = directItem;
-      restoreCustomerProfile();
       const modal = document.getElementById('checkoutModal');
       const preview = document.getElementById('checkoutOrderPreview');
+      if (!modal || !preview) return;
+      state.directOrderItem = directItem;
+      restoreCustomerProfile();
       preview.textContent = buildOrderSummaryText(
-        document.getElementById('customerName').value,
-        document.getElementById('customerPhone').value,
-        document.getElementById('customerAddress').value,
-        document.getElementById('customerDeliveryTime').value,
-        document.getElementById('customerNotes').value
+        document.getElementById('customerName')?.value || '',
+        document.getElementById('customerPhone')?.value || '',
+        document.getElementById('customerAddress')?.value || '',
+        document.getElementById('customerDeliveryTime')?.value || '',
+        document.getElementById('customerNotes')?.value || ''
       );
       syncSecondWaVisibility();
       updatePaymentMethodHint();
@@ -2526,6 +2504,7 @@
 
     function closeCheckoutModal() {
       const modal = document.getElementById('checkoutModal');
+      if (!modal) return;
       modal.classList.add('hidden');
       modal.classList.remove('flex');
       state.directOrderItem = null;
@@ -2558,24 +2537,30 @@
     }
 
     // Event Listeners
-    let _secretTapCount = 0;
-    let _secretTapTimer = null;
-    document.getElementById('secretMerchantTrigger')?.addEventListener('click', () => {
-      _secretTapCount += 1;
-      clearTimeout(_secretTapTimer);
-      if (_secretTapCount >= 5) {
-        _secretTapCount = 0;
-        openMerchantLockModal();
-        return;
+    const PIN_LOCK_STORAGE_KEY = 'rosemary_pin_lock_v1';
+    function getPinLockState() {
+      try {
+        const raw = localStorage.getItem(PIN_LOCK_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : { fails: 0, until: 0 };
+      } catch (_) {
+        return { fails: 0, until: 0 };
       }
-      _secretTapTimer = setTimeout(() => {
-        _secretTapCount = 0;
-      }, 2000);
-    });
-    document.getElementById('merchantLockCloseBtn').addEventListener('click', closeMerchantLockModal);
-    document.getElementById('merchantLockBackdrop').addEventListener('click', closeMerchantLockModal);
+    }
+    function setPinLockState(st) {
+      try { localStorage.setItem(PIN_LOCK_STORAGE_KEY, JSON.stringify(st)); } catch (_) {}
+    }
+
     document.getElementById('merchantLockForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const errEl = document.getElementById('merchantLockError');
+      const lockState = getPinLockState();
+      const now = Date.now();
+      if (lockState.until && now < lockState.until) {
+        const secs = Math.ceil((lockState.until - now) / 1000);
+        errEl.textContent = `تم إدخال الرمز بشكل خاطئ عدة مرات. يرجى الانتظار ${secs} ثانية قبل المحاولة مجدداً.`;
+        errEl.classList.remove('hidden');
+        return;
+      }
       if (window._publicDataReady) {
         try { await window._publicDataReady; } catch (_) {}
       }
@@ -2588,10 +2573,21 @@
         isValid = entered === STORE_CONFIG.merchantPin;
       }
       if (isValid) {
+        setPinLockState({ fails: 0, until: 0 });
+        errEl.textContent = 'الرمز غير صحيح، حاول مجدداً.';
+        errEl.classList.add('hidden');
         closeMerchantLockModal();
         openMerchantModal();
       } else {
-        document.getElementById('merchantLockError').classList.remove('hidden');
+        const fails = (lockState.fails || 0) + 1;
+        if (fails >= 5) {
+          setPinLockState({ fails: 0, until: now + 30000 });
+          errEl.textContent = 'تم إدخال الرمز بشكل خاطئ 5 مرات. يرجى الانتظار 30 ثانية قبل المحاولة مجدداً.';
+        } else {
+          setPinLockState({ fails, until: 0 });
+          errEl.textContent = `الرمز غير صحيح، حاول مجدداً (${fails}/5).`;
+        }
+        errEl.classList.remove('hidden');
       }
     });
     document.getElementById('merchantCloseBtn').addEventListener('click', closeMerchantModal);
@@ -2809,6 +2805,7 @@
           image
         };
         if (stock !== null && !Number.isNaN(stock)) flowerObj.stock = stock;
+        if (!Array.isArray(state.flowers[type])) state.flowers[type] = [];
         state.flowers[type].push(flowerObj);
         if (!saveFlowers()) {
           state.flowers[type].pop();
@@ -3170,7 +3167,8 @@
       if (!sel) return;
       const allFlowers = [
         ...(state.flowers.natural || []).map((f) => ({ ...f, grp: 'طبيعي' })),
-        ...(state.flowers.artificial || []).map((f) => ({ ...f, grp: 'صناعي' }))
+        ...(state.flowers.artificial || []).map((f) => ({ ...f, grp: 'صناعي' })),
+        ...(state.flowers.wedding || []).map((f) => ({ ...f, grp: 'مسكة عرس' }))
       ];
       sel.innerHTML = allFlowers.map((f) => {
         const cleanName = autoCorrectArabic(f.name);
