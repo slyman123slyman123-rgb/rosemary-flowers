@@ -368,7 +368,7 @@
           <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">صمم باقتك على ذوقك</h2>
           <p class="text-zinc-400 text-sm sm:text-base mt-1">اختر نوع الورد، حدد عدد الوردات من كل صنف، واكتب لون الغلاف ورسالة الإهداء.</p>
           <div class="mt-3 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-200 text-xs sm:text-sm font-semibold">
-            <span>💡 للمعاينة: جرّب اختيار <strong>10 وردات جوري أحمر</strong> و<strong>5 جبسفيلا</strong> و<strong>غلاف أسود</strong> لتشاهد معاينة حقيقية للباقة.</span>
+            <span id="builderPresetHintText" class="transition-opacity duration-200">💡 للمعاينة: جرّب اختيار <strong>10 وردات جوري أحمر</strong> و<strong>5 جبسفيلا</strong> و<strong>غلاف أسود</strong> لتشاهد معاينة حقيقية للباقة.</span>
           </div>
         </div>
 
@@ -1306,6 +1306,7 @@
         renderCatalog();
         renderBuilderFlowers();
         renderBuilderSummary();
+    startBuilderPresetHintRotation();
         
         syncSecondWaVisibility();
         if (typeof syncSocialLinks === 'function') syncSocialLinks();
@@ -3618,6 +3619,7 @@
         if (prodId) showToast('عذراً، لم يتم العثور على هذا المنتج.');
       }
       maybeShowNewArrivalModal();
+      startBuilderPresetHintRotation();
     });
     renderCatalog();
     if (new URLSearchParams(window.location.search).get('product') && !tryOpenProductFromUrl()) {
@@ -3627,6 +3629,50 @@
     renderBuilderSummary();
     renderCart();
     if (window.lucide) lucide.createIcons();
+
+
+    // Rotating Builder Preset Hints (every 5 seconds)
+    let _presetHintIdx = 0;
+    let _presetHintTimer = null;
+
+    function formatPresetHintHtml(preset) {
+      if (!preset || !Array.isArray(preset.rules) || !preset.rules.length) return '';
+      const parts = preset.rules.map((r) => `<strong>${Number(r.qty ?? r.count) || 1} ${escapeHtml(autoCorrectArabic(r.flowerName || r.name || ''))}</strong>`);
+      const rulesStr = parts.join(' و');
+      const wrapStr = preset.wrapColor ? ` و<strong>غلاف ${escapeHtml(autoCorrectArabic(preset.wrapColor))}</strong>` : '';
+      const titlePrefix = preset.title ? `<span class="text-amber-300 font-extrabold">[${escapeHtml(autoCorrectArabic(preset.title))}]</span> ` : '';
+      return `💡 للمعاينة: ${titlePrefix}جرّب اختيار ${rulesStr}${wrapStr} لتشاهد معاينة حقيقية للباقة.`;
+    }
+
+    function updateBuilderPresetHint(animate = false) {
+      const el = document.getElementById('builderPresetHintText');
+      if (!el) return;
+      const presets = (Array.isArray(state.bouquetPresets) ? state.bouquetPresets : []).filter((p) => p && Array.isArray(p.rules) && p.rules.length);
+      if (!presets.length) return;
+      if (_presetHintIdx >= presets.length) _presetHintIdx = 0;
+      const html = formatPresetHintHtml(presets[_presetHintIdx]);
+      if (!html) return;
+      if (animate) {
+        el.style.opacity = '0';
+        setTimeout(() => {
+          el.innerHTML = html;
+          el.style.opacity = '1';
+        }, 200);
+      } else {
+        el.innerHTML = html;
+      }
+    }
+
+    function startBuilderPresetHintRotation() {
+      if (_presetHintTimer) clearInterval(_presetHintTimer);
+      updateBuilderPresetHint(false);
+      _presetHintTimer = setInterval(() => {
+        const presets = (Array.isArray(state.bouquetPresets) ? state.bouquetPresets : []).filter((p) => p && Array.isArray(p.rules) && p.rules.length);
+        if (presets.length <= 1) return;
+        _presetHintIdx = (_presetHintIdx + 1) % presets.length;
+        updateBuilderPresetHint(true);
+      }, 5000);
+    }
 
     // Policies Modal
     const policiesModal = document.getElementById('policiesModal');

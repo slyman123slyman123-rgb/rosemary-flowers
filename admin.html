@@ -606,6 +606,49 @@
 
 
 
+
+  <!-- Edit Bouquet Preset Modal -->
+  <div id="editPresetModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4">
+    <div id="editPresetBackdrop" class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
+    <div class="relative w-full max-w-md rounded-3xl bg-[#141418] border gold-border p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+        <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+          <i data-lucide="pencil" class="w-4 h-4 text-amber-400"></i>
+          <span>تعديل صورة المعاينة والشروط</span>
+        </h3>
+        <button id="editPresetCloseBtn" type="button" aria-label="إغلاق" class="w-8 h-8 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300 flex items-center justify-center cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="editPresetForm" class="space-y-3">
+        <input id="editPresetId" type="hidden" />
+        <div>
+          <label for="editPresetTitle" class="block text-xs font-bold text-zinc-300 mb-1">اسم الباقة (اختياري)</label>
+          <input id="editPresetTitle" type="text" placeholder="مثال: باقة جوري زهر مع خضار" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
+        </div>
+        <div>
+          <label for="editPresetWrap" class="block text-xs font-bold text-zinc-300 mb-1">لون الغلاف (اختياري)</label>
+          <input id="editPresetWrap" type="text" placeholder="مثال: أسود، سومو..." class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
+        </div>
+        <div>
+          <label for="editPresetRulesText" class="block text-xs font-bold text-zinc-300 mb-1">شروط الورد والأعداد *</label>
+          <input id="editPresetRulesText" type="text" required placeholder="مثال: 10 جوري زهر + 2 خضار + 5 جبسفيلا" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
+          <p class="text-[11px] text-zinc-500 mt-1">افصل بين الأصناف بعلامة + (مثال: 10 جوري أحمر + 5 جبسفيلا)</p>
+        </div>
+        <div>
+          <label for="editPresetImage" class="block text-xs font-bold text-zinc-300 mb-1">تغيير صورة المعاينة (اختياري)</label>
+          <div class="flex items-center gap-3">
+            <img id="editPresetImgPreview" title="اضغط للتكبير والتدقيق" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="صورة المعاينة الحالية" class="w-14 h-14 rounded-xl object-cover border border-zinc-800 shrink-0 cursor-zoom-in hover:opacity-90 transition-opacity" />
+            <input id="editPresetImage" type="file" accept="image/*" class="w-full text-xs text-zinc-300 file:ml-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-amber-500 file:text-zinc-950 file:font-bold cursor-pointer" />
+          </div>
+        </div>
+        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-sm cursor-pointer">
+          حفظ التعديل ونشره
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- Image Zoom / Inspection Modal -->
   <div id="imageZoomModal" class="fixed inset-0 z-[90] hidden items-center justify-center p-4">
     <div id="imageZoomBackdrop" class="absolute inset-0 bg-black/90 backdrop-blur-sm"></div>
@@ -2093,9 +2136,19 @@
               <p class="text-amber-300 truncate">${formatPresetRules(p.rules)}${p.wrapColor ? ` • غلاف ${p.wrapColor}` : ''}</p>
             </div>
           </div>
-          <button type="button" data-delete-preset="${p.id}" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 font-bold shrink-0 cursor-pointer">حذف</button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" data-edit-preset="${p.id}" class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 font-bold cursor-pointer">تعديل</button>
+            <button type="button" data-delete-preset="${p.id}" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 font-bold cursor-pointer">حذف</button>
+          </div>
         </div>
       `).join('');
+      list.querySelectorAll('[data-edit-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-edit-preset');
+          const preset = state.bouquetPresets.find((p) => String(p.id) === String(id));
+          if (preset) openEditPresetModal(preset);
+        });
+      });
       list.querySelectorAll('[data-delete-preset]').forEach((btn) => {
         btn.addEventListener('click', async () => {
           const id = btn.getAttribute('data-delete-preset');
@@ -2773,7 +2826,7 @@
       document.getElementById('editFlowerType').value = type || 'natural';
       document.getElementById('editFlowerPrice').value = flw.price || '';
       document.getElementById('editFlowerStock').value = hasLimitedStock(flw) ? String(flw.stock) : '';
-      const prevImg = document.getElementById('editFlowerImgPreview');
+      const prevImg = document.getElementById('editFlowerImgPreview', 'editPresetImgPreview');
       if (prevImg) prevImg.src = flw.image || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
       const fileInp = document.getElementById('editFlowerImage');
       if (fileInp) fileInp.value = '';
@@ -3086,7 +3139,7 @@
     document.getElementById('imageZoomCloseBtn')?.addEventListener('click', closeImageZoom);
     document.getElementById('imageZoomBackdrop')?.addEventListener('click', closeImageZoom);
 
-    ['newProdImgPreview', 'newFlowerImgPreview', 'newPresetImgPreview', 'editProdImgPreview', 'editFlowerImgPreview'].forEach((pid) => {
+    ['newProdImgPreview', 'newFlowerImgPreview', 'newPresetImgPreview', 'editProdImgPreview', 'editFlowerImgPreview', 'editPresetImgPreview'].forEach((pid) => {
       document.getElementById(pid)?.addEventListener('click', (e) => {
         openImageZoom(e.currentTarget.src);
       });
@@ -3103,12 +3156,66 @@
       });
     });
 
+
+    function openEditPresetModal(preset) {
+      document.getElementById('editPresetId').value = preset.id;
+      document.getElementById('editPresetTitle').value = preset.title || '';
+      document.getElementById('editPresetWrap').value = preset.wrapColor || '';
+      document.getElementById('editPresetRulesText').value = formatPresetRules(preset.rules || []);
+      document.getElementById('editPresetImgPreview').src = safeImageUrl(preset.image);
+      document.getElementById('editPresetImage').value = '';
+      delete pendingImageCache['editPresetImage'];
+      const modal = document.getElementById('editPresetModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeEditPresetModal() {
+      const modal = document.getElementById('editPresetModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+    document.getElementById('editPresetCloseBtn')?.addEventListener('click', closeEditPresetModal);
+    document.getElementById('editPresetBackdrop')?.addEventListener('click', closeEditPresetModal);
+    document.getElementById('editPresetForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('editPresetId').value;
+      const preset = state.bouquetPresets.find((p) => String(p.id) === String(id));
+      if (!preset) return;
+      const rulesText = document.getElementById('editPresetRulesText').value.trim();
+      const rules = parsePresetRulesText(rulesText);
+      if (!rules.length) {
+        showToast('يرجى إدخال شروط الورد والأعداد بشكل صحيح (مثال: 10 جوري + 5 جبسفيلا).');
+        return;
+      }
+      preset.title = document.getElementById('editPresetTitle').value.trim();
+      preset.wrapColor = document.getElementById('editPresetWrap').value.trim();
+      preset.rules = rules;
+      const fileInput = document.getElementById('editPresetImage');
+      const imgFile = fileInput.files && fileInput.files[0];
+      if (imgFile) {
+        try {
+          preset.image = (pendingImageCache['editPresetImage'] && pendingImageCache['editPresetImage'].file === imgFile)
+            ? pendingImageCache['editPresetImage'].dataUrl
+            : await readFileAsDataUrl(imgFile, 560, 0.65);
+        } catch (_) {
+          showToast('تعذر قراءة الصورة الجديدة، تم الإبقاء على الصورة السابقة.');
+        }
+      }
+      saveCatalogState();
+      renderMerchantPresetList();
+      closeEditPresetModal();
+      showToast(githubToken ? 'تم تعديل المعاينة وجارٍ النشر...' : 'تم تعديل صورة المعاينة بنجاح.');
+      await syncDataToGitHub(true);
+    });
+
     // Bind live immediate image previews
     bindImmediateImagePreview('newProdImage', 'newProdImgPreview', 'newProdImgStatus', 560, 0.62);
     bindImmediateImagePreview('newFlowerImage', 'newFlowerImgPreview', 'newFlowerImgStatus', 240, 0.60);
     bindImmediateImagePreview('newPresetImage', 'newPresetImgPreview', 'newPresetImgStatus', 560, 0.65);
     bindImmediateImagePreview('editProdImage', 'editProdImgPreview', null, 560, 0.62);
-    bindImmediateImagePreview('editFlowerImage', 'editFlowerImgPreview', null, 240, 0.60);
+    bindImmediateImagePreview('editFlowerImage', 'editFlowerImgPreview', 'editPresetImgPreview', null, 240, 0.60);
+    bindImmediateImagePreview('editPresetImage', 'editPresetImgPreview', null, 560, 0.65);
 
     // Safe no-op stubs for customer-only renderers
     function renderCatalog() {}
