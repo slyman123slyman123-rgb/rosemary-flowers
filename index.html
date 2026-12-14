@@ -322,7 +322,7 @@
         </div>
 
         <!-- Natural Flower & Wrapping Notice -->
-        <div class="mb-5 p-3.5 sm:p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-start sm:items-center gap-3 text-xs sm:text-sm text-amber-200">
+        <div id="catalogNaturalNote" class="hidden mb-5 p-3.5 sm:p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-start sm:items-center gap-3 text-xs sm:text-sm text-amber-200">
           <i data-lucide="info" class="w-5 h-5 text-amber-400 shrink-0 mt-0.5 sm:mt-0"></i>
           <p class="font-semibold leading-relaxed">
             <span class="font-extrabold text-amber-300">ملاحظة مهمة عند اختيار الباقة:</span>
@@ -365,6 +365,12 @@
               <button id="tabWedding" type="button" class="px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-zinc-300 hover:text-white transition-all cursor-pointer">
                 صممي مسكة العرس
               </button>
+            </div>
+
+            <!-- Natural Flower Notice (Builder Natural Tab Only) -->
+            <div id="builderNaturalNote" class="p-3 sm:p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-start sm:items-center gap-2.5 text-xs sm:text-sm text-amber-200">
+              <i data-lucide="info" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5 sm:mt-0"></i>
+              <p class="font-semibold leading-relaxed">ملاحظة: الورد الطبيعي يختلف حجمه حسب الموسم، والغلاف يختلف شكله حسب الموجود.</p>
             </div>
 
             <!-- Flowers Grid -->
@@ -941,7 +947,7 @@
           <span id="previewProdPrice" class="text-base font-black text-amber-400 shrink-0"></span>
         </div>
                 <p id="previewProdDesc" class="text-sm text-zinc-400 leading-relaxed"></p>
-        <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-[11px] sm:text-xs text-amber-200/95 font-semibold leading-relaxed">
+        <div id="previewNaturalNote" class="hidden p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-[11px] sm:text-xs text-amber-200/95 font-semibold leading-relaxed">
           ملاحظة: الورد الطبيعي يختلف حجمه حسب الموسم، والغلاف يختلف شكله حسب الموجود.
         </div>
         <div id="previewProdActions" class="hidden grid-cols-2 gap-2.5 pt-1">
@@ -1690,6 +1696,7 @@
     }
 
     function renderCatalog() {
+      document.getElementById('catalogNaturalNote')?.classList.toggle('hidden', state.activeCategory !== 'natural');
       const grid = document.getElementById('catalogGrid');
       const empty = document.getElementById('catalogEmpty');
       const q = state.searchQuery.trim().toLowerCase();
@@ -1743,6 +1750,7 @@
     }
 
     function renderBuilderFlowers() {
+      document.getElementById('builderNaturalNote')?.classList.toggle('hidden', state.builderTab !== 'natural');
       const grid = document.getElementById('flowersGrid');
       const tabArt = document.getElementById('tabArtificial');
       if (tabArt) {
@@ -2280,7 +2288,7 @@
           const imgLine = (i.id && !String(i.id).startsWith('custom-'))
             ? `\n   صورة المنتج: ${baseUrl}?product=${encodeURIComponent(i.id)}`
             : '';
-          return `${idx + 1}. ${i.name} × ${i.qty} = ${formatPrice(i.price * i.qty)}${metaLine}${imgLine}`;
+          return `${idx + 1}. ${i.name} — العدد ${i.qty} = ${formatPrice(i.price * i.qty)}${metaLine}${imgLine}`;
         }),
         giftNote ? `نص بطاقة الإهداء: ${giftNote}` : '',
         hasDiscount
@@ -2584,6 +2592,7 @@
             image: flower.image,
             name: flower.name,
             price: flower.price,
+            flowerType: state.builderTab,
             description: 'السعر للوردة الواحدة — قسم صمم باقتك على ذوقك'
           });
         }
@@ -2952,6 +2961,7 @@
       document.getElementById('previewProdName').textContent = title || 'معاينة الباقة';
       document.getElementById('previewProdPrice').innerHTML = '';
       document.getElementById('previewProdDesc').textContent = subtitle || '';
+      document.getElementById('previewNaturalNote')?.classList.add('hidden');
       const actionsEl = document.getElementById('previewProdActions');
       if (actionsEl) {
         actionsEl.classList.add('hidden');
@@ -2971,6 +2981,8 @@
       document.getElementById('previewProdName').textContent = autoCorrectArabic(product.name || '');
       document.getElementById('previewProdPrice').innerHTML = formatPriceHtml(product.price);
       document.getElementById('previewProdDesc').textContent = autoCorrectArabic(product.description || '');
+      const isNaturalItem = product.category === 'natural' || product.flowerType === 'natural';
+      document.getElementById('previewNaturalNote')?.classList.toggle('hidden', !isNaturalItem);
       const actionsEl = document.getElementById('previewProdActions');
       const outOfStock = hasLimitedStock(product) && Number(product.stock) <= 0;
       if (showActions && product.id) {

@@ -3312,7 +3312,7 @@
       const receivedCode = codeMatch[1].toUpperCase();
 
       const itemLines = [];
-      const itemRegex = /^\s*\d+\.\s+(.+?)\s+×\s+(\d+)\s*=\s*([^\n\r]+)/gm;
+      const itemRegex = /^\s*\d+\.\s+(.+?)\s+(?:×|—\s*العدد|العدد:?)\s+(\d+)\s*=\s*([^\n\r]+)/gm;
       let m;
       while ((m = itemRegex.exec(raw)) !== null) {
         const name = m[1].trim();
