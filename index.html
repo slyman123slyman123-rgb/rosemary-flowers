@@ -695,7 +695,7 @@
         </button>
       </div>
 
-      <form id="checkoutForm" class="space-y-4">
+      <form id="checkoutForm" novalidate class="space-y-4">
         <div>
           <label for="customerName" class="block text-xs font-bold text-zinc-300 mb-1.5">الاسم الكامل *</label>
           <input id="customerName" type="text" required placeholder="أدخل اسمك" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
@@ -783,8 +783,8 @@
           💳 يُعتمد الطلب ويبدأ التنسيق فور إرسال إشعار الدفع عبر شام كاش على واتساب.
         </div>
         <div>
-          <label for="customerAddress" class="block text-xs font-bold text-zinc-300 mb-1.5">العنوان / تفاصيل التوصيل</label>
-          <input id="customerAddress" type="text" placeholder="الحي أو المعلم القريب" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
+          <label for="customerAddress" class="block text-xs font-bold text-zinc-300 mb-1.5">العنوان / أو اضغط خرائط قوقل وانسخ رابط الموقع</label>
+          <input id="customerAddress" type="text" placeholder="الحي، المعلم القريب، أو الصق رابط خرائط قوقل" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
           <div class="mt-2 flex items-center gap-2 flex-wrap">
             <button id="getLocationBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-amber-500/35 text-xs font-bold text-amber-300 transition-colors cursor-pointer">
               <i data-lucide="locate-fixed" class="w-3.5 h-3.5"></i>
@@ -2279,6 +2279,14 @@
       document.getElementById('cartDrawer').classList.add('hidden');
     }
 
+    function safeOpenExternal(url) {
+      if (!url) return;
+      const win = safeOpenExternal(url);
+      if (!win) {
+        window.location.href = url;
+      }
+    }
+
     function getStoreBaseUrl() {
       const p = window.location.pathname;
       const base = p.endsWith('/') ? p : (p.endsWith('.html') ? p.replace(/[^/]+$/, '') : p + '/');
@@ -3194,7 +3202,7 @@
     if (consultWaBtn) {
       consultWaBtn.addEventListener('click', () => {
         const msg = buildProductConsultMessage(_previewedProduct);
-        window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+        safeOpenExternal(`https://wa.me/?text=${encodeURIComponent(msg)}`);
       });
     }
 
@@ -3266,12 +3274,14 @@
 
       if (name.length < 2) {
         showToast('يرجى إدخال الاسم الكامل بشكل صحيح.');
+        nameEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
         nameEl.focus();
         return;
       }
       const phoneDigits = phone.replace(/[^\d]/g, '');
       if (phoneDigits.length < 8) {
         showToast('يرجى إدخال رقم هاتف صحيح (8 أرقام على الأقل).');
+        phoneEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
         phoneEl.focus();
         return;
       }
@@ -3280,11 +3290,13 @@
         const recName = (recNameEl?.value || '').trim();
         if (recName.length < 2) {
           showToast('يرجى إدخال اسم المستلم.');
+          recNameEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
           recNameEl?.focus();
           return;
         }
         if (recPhone.replace(/[^\d]/g, '').length < 8) {
           showToast('يرجى إدخال رقم هاتف المستلم بشكل صحيح (8 أرقام على الأقل).');
+          recPhoneEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
           recPhoneEl?.focus();
           return;
         }
@@ -3309,9 +3321,13 @@
 
       saveCustomerProfile();
       const text = buildOrderSummaryText(name, phone, address, deliveryTime, notes);
-      if (targetWaNumber) {
-        const url = `https://wa.me/${targetWaNumber}?text=${encodeURIComponent(text)}`;
-        window.open(url, '_blank', 'noopener,noreferrer');
+      const cleanTargetWa = String(targetWaNumber || '').replace(/[^\d]/g, '');
+      if (cleanTargetWa) {
+        const url = `https://wa.me/${cleanTargetWa}?text=${encodeURIComponent(text)}`;
+        const waWin = safeOpenExternal(url);
+        if (!waWin) {
+          window.location.href = url;
+        }
         showToast('جارٍ تحويلك إلى واتساب لإرسال الطلب...');
       } else {
         copyTextFallback(text);
@@ -3337,7 +3353,7 @@
 
     document.getElementById('joinChannelBtn').addEventListener('click', () => {
       if (STORE_CONFIG.channelUrl) {
-        window.open(STORE_CONFIG.channelUrl, '_blank', 'noopener,noreferrer');
+        safeOpenExternal(STORE_CONFIG.channelUrl);
       } else {
         showToast('أضف رابط قناة رواد الورد من إعدادات التاجر.');
       }
@@ -3386,7 +3402,7 @@
       floatingWaBtn.addEventListener('click', () => {
         const cleanWa = String(STORE_CONFIG.whatsappNumber || '').replace(/[^\d]/g, '');
         if (cleanWa) {
-          window.open(`https://wa.me/${cleanWa}`, '_blank', 'noopener,noreferrer');
+          safeOpenExternal(`https://wa.me/${cleanWa}`);
         } else {
           openCheckoutModal(null);
         }
@@ -3496,7 +3512,7 @@
       ].filter(Boolean).join('\n');
       const targetWa = (STORE_CONFIG.deliveryWhatsapp || '963986754138').replace(/[^\d]/g, '') || '963986754138';
       const url = `https://wa.me/${targetWa}?text=${encodeURIComponent(msg)}`;
-      window.open(url, '_blank', 'noopener,noreferrer');
+      safeOpenExternal(url);
       showToast('جارٍ تحويلك إلى واتساب شركة التوصيل...');
     });
 
