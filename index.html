@@ -464,7 +464,7 @@
             <!-- Required Note -->
             <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200 font-semibold flex items-center gap-2">
               <i data-lucide="info" class="w-4 h-4 text-amber-400 shrink-0"></i>
-              <span>ملاحظة: الجبسفيلا يوضع بين الورد</span>
+              <span>تنبيه: الجبسفيلا يوضع بين الورد في الباقات</span>
             </div>
 
             <div class="space-y-2.5 pt-1">
@@ -2622,18 +2622,39 @@
       }
       state.builderCounts = {};
       let targetTab = null;
-      const groups = ['natural', 'artificial', 'wedding'];
+      const allGroups = ['natural', 'artificial', 'wedding'];
+      const groups = state.builderTab
+        ? [state.builderTab, ...allGroups.filter((g) => g !== state.builderTab)]
+        : allGroups;
       preset.rules.forEach((r) => {
         const want = normalizeArText(r.flowerName || r.name || '');
         const qty = Math.max(1, Number(r.qty ?? r.count) || 1);
         if (!want) return;
+        let matched = null;
+        let matchedGrp = null;
+        // 1) Exact match first across prioritized groups
         for (const grp of groups) {
-          const match = (state.flowers[grp] || []).find((f) => normalizeArText(f.name) === want || normalizeArText(f.name).includes(want) || want.includes(normalizeArText(f.name)));
-          if (match) {
-            state.builderCounts[match.id] = qty;
-            if (!targetTab) targetTab = grp;
+          const exact = (state.flowers[grp] || []).find((f) => normalizeArText(f.name) === want);
+          if (exact) {
+            matched = exact;
+            matchedGrp = grp;
             break;
           }
+        }
+        // 2) Fallback to partial match only if no exact match exists
+        if (!matched) {
+          for (const grp of groups) {
+            const partial = (state.flowers[grp] || []).find((f) => normalizeArText(f.name).includes(want) || want.includes(normalizeArText(f.name)));
+            if (partial) {
+              matched = partial;
+              matchedGrp = grp;
+              break;
+            }
+          }
+        }
+        if (matched) {
+          state.builderCounts[matched.id] = qty;
+          if (!targetTab) targetTab = matchedGrp;
         }
       });
       if (preset.wrapColor) {
