@@ -796,6 +796,14 @@
             <button id="clearLocationBtn" type="button" class="hidden px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-xs font-bold text-rose-400 cursor-pointer">إزالة الموقع</button>
             <span id="locationStatus" class="text-[11px] text-emerald-400 font-semibold hidden"></span>
           </div>
+          <div id="locationPermissionHelp" class="hidden mt-2.5 p-3 rounded-xl bg-amber-500/10 border border-amber-500/35 text-xs text-amber-100 space-y-2">
+            <p class="font-bold text-amber-300">📍 صلاحية الموقع محظورة في المتصفح</p>
+            <p class="text-[11px] leading-relaxed text-zinc-300">لتفعيلها فوراً دون الخروج: اضغط على أيقونة الإعدادات (أو القفل 🔒) بجانب رابط الموقع في أعلى المتصفح ← الأذونات ← الموقع الجغرافي ← <strong class="text-white">سماح</strong>، ثم اضغط إعادة المحاولة.</p>
+            <div class="flex flex-wrap items-center gap-2 pt-0.5">
+              <button id="retryGeoPermBtn" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-[11px] cursor-pointer">أعد المحاولة الآن</button>
+              <a href="https://www.google.com/maps/@32.633,36.183,14z" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 font-bold text-[11px]">فتح خرائط جوجل ↗</a>
+            </div>
+          </div>
         </div>
         <div>
           <label for="customerDeliveryTime" class="block text-xs font-bold text-zinc-300 mb-1.5">موعد التوصيل المطلوب</label>
@@ -2217,17 +2225,36 @@
         return;
       }
 
-      container.innerHTML = state.cart.map((item) => `
+      container.innerHTML = state.cart.map((item) => {
+        const prod = state.products.find((p) => String(p.id) === String(item.id));
+        const thumbSrc = item.image || (prod && prod.image) || '';
+        const isCustom = String(item.id).startsWith('custom-');
+        const thumbHtml = thumbSrc
+          ? `<img src="${safeImageUrl(thumbSrc)}" alt="${escapeHtml(item.name)}" class="w-14 h-14 rounded-xl object-cover border border-zinc-700 shrink-0 bg-zinc-950" />`
+          : `<div class="w-14 h-14 rounded-xl bg-zinc-800/90 border border-zinc-700 flex items-center justify-center text-amber-400 shrink-0"><i data-lucide="${isCustom ? 'sparkles' : 'flower-2'}" class="w-6 h-6"></i></div>`;
+        return `
         <div class="p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800 space-y-2.5">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <h4 class="text-sm font-extrabold text-white leading-snug">${escapeHtml(item.name)}</h4>
-              ${item.meta ? `<p class="text-xs text-zinc-400 mt-1 leading-relaxed">${escapeHtml(item.meta)}</p>` : ''}
+          <div class="flex items-start justify-between gap-2.5">
+            <div class="flex items-start gap-3 min-w-0 flex-1">
+              <button type="button" data-cart-preview="${item.id}" title="${isCustom ? 'العودة لمصمم الباقات' : 'معاينة وتكبير الصورة'}" class="shrink-0 cursor-pointer hover:opacity-90 transition-opacity">
+                ${thumbHtml}
+              </button>
+              <div class="min-w-0 flex-1">
+                <button type="button" data-cart-preview="${item.id}" class="text-right cursor-pointer hover:text-amber-300 transition-colors">
+                  <h4 class="text-sm font-extrabold text-white leading-snug">${escapeHtml(item.name)}</h4>
+                </button>
+                ${item.meta ? `<p class="text-xs text-zinc-400 mt-1 leading-relaxed">${escapeHtml(item.meta)}</p>` : ''}
+                <button type="button" data-cart-preview="${item.id}" class="mt-1.5 inline-flex items-center gap-1 text-[11px] font-bold text-amber-400 hover:text-amber-300 cursor-pointer">
+                  <i data-lucide="${isCustom ? 'sliders-horizontal' : 'eye'}" class="w-3 h-3"></i>
+                  <span>${isCustom ? 'تعديل في المصمم' : 'معاينة وتكبير الصورة'}</span>
+                </button>
+              </div>
             </div>
-            <button type="button" data-cart-remove="${item.id}" aria-label="حذف" class="text-zinc-500 hover:text-rose-400 p-1 cursor-pointer">
+            <button type="button" data-cart-remove="${item.id}" aria-label="حذف" class="text-zinc-500 hover:text-rose-400 p-1 cursor-pointer shrink-0">
               <i data-lucide="trash-2" class="w-4 h-4"></i>
             </button>
-          </div>
+          </div>`;
+      }).join('');
           <div class="flex items-center justify-between pt-1">
             <div class="inline-flex items-center gap-2 bg-zinc-950 rounded-xl p-1 border border-zinc-800">
               <button type="button" data-cart-dec="${item.id}" class="w-7 h-7 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold cursor-pointer">−</button>
@@ -2237,7 +2264,7 @@
             <span class="text-sm font-black text-amber-400">${formatPriceHtml(item.price * item.qty)}</span>
           </div>
         </div>
-      `).join('');
+      `;
 
       if (window.lucide) lucide.createIcons();
     }
@@ -2300,48 +2327,61 @@
         `طريقة الدفع: ${paymentMethod}`,
         (state.customerLocationUrl || (document.getElementById('manualCustomerLocationInput')?.value || '').trim()) ? `الموقع على الخريطة: ${state.customerLocationUrl || document.getElementById('manualCustomerLocationInput').value.trim()}` : '',
         '--- تفاصيل الطلب ---',
-        ...items.map((i) => {
+        ...items.map((i, idx) => {
+          const isCustomItem = String(i.id || '').startsWith('custom-');
+          const headerBadge = isCustomItem
+            ? `🎨 *باقة مصممة (${idx + 1})*`
+            : `🎁 *منتج جاهز (${idx + 1})*`;
           const itemLines = [
-            `${i.name} العدد ${i.qty} باقة`,
-            `السعر: ${formatPrice(i.price * i.qty)}`
+            '──────────',
+            headerBadge
           ];
-          if (i.meta) {
-            const segments = String(i.meta).split(' — ').map((s) => s.trim()).filter(Boolean);
-            const flowerLines = [];
-            let wrapLine = '';
-            const extraLines = [];
-            segments.forEach((seg) => {
-              if (seg.startsWith('لون الغلاف:')) {
-                wrapLine = seg.replace('لون الغلاف:', 'الغلاف:').trim();
-              } else if (seg.startsWith('الغلاف:')) {
-                wrapLine = seg;
-              } else if (/\(\d+\)/.test(seg) && !seg.includes('بطاقة')) {
-                seg.split('،').map((x) => x.trim()).filter(Boolean).forEach((entry) => {
-                  const m = entry.match(/^(.+?)\s*\((\d+)\)$/);
-                  if (m) {
-                    const n = Number(m[2]);
-                    const unit = (n >= 2 && n <= 10) ? 'وردات' : 'وردة';
-                    flowerLines.push(`${m[1].trim()} ${n} ${unit}`);
-                  } else {
-                    flowerLines.push(entry);
-                  }
-                });
-              } else {
-                extraLines.push(seg);
+          if (isCustomItem) {
+            itemLines.push(`${i.name} — العدد: ${i.qty} باقة`);
+            itemLines.push(`السعر: ${formatPrice(i.price * i.qty)}`);
+            if (i.meta) {
+              const segments = String(i.meta).split(' — ').map((s) => s.trim()).filter(Boolean);
+              const flowerLines = [];
+              let wrapLine = '';
+              const extraLines = [];
+              segments.forEach((seg) => {
+                if (seg.startsWith('لون الغلاف:')) {
+                  wrapLine = seg.replace('لون الغلاف:', 'الغلاف:').trim();
+                } else if (seg.startsWith('الغلاف:')) {
+                  wrapLine = seg;
+                } else if (/\(\d+\)/.test(seg) && !seg.includes('بطاقة')) {
+                  seg.split('،').map((x) => x.trim()).filter(Boolean).forEach((entry) => {
+                    const m = entry.match(/^(.+?)\s*\((\d+)\)$/);
+                    if (m) {
+                      const n = Number(m[2]);
+                      const unit = (n >= 2 && n <= 10) ? 'وردات' : 'وردة';
+                      flowerLines.push(`• ${m[1].trim()}: ${n} ${unit}`);
+                    } else {
+                      flowerLines.push(`• ${entry}`);
+                    }
+                  });
+                } else {
+                  extraLines.push(seg);
+                }
+              });
+              if (flowerLines.length) {
+                itemLines.push('تفاصيل الورد:');
+                flowerLines.forEach((fl) => itemLines.push(fl));
               }
-            });
-            if (flowerLines.length) {
-              itemLines.push('تفاصيل الورد:');
-              flowerLines.forEach((fl) => itemLines.push(fl));
+              if (wrapLine) itemLines.push(wrapLine);
+              extraLines.forEach((ex) => itemLines.push(ex));
             }
-            if (wrapLine) itemLines.push(wrapLine);
-            extraLines.forEach((ex) => itemLines.push(ex));
-          }
-          if (i.id && !String(i.id).startsWith('custom-')) {
-            itemLines.push(`صورة المنتج: ${baseUrl}?product=${encodeURIComponent(i.id)}`);
+          } else {
+            const catText = i.meta ? ` (${i.meta})` : '';
+            itemLines.push(`${i.name}${catText} — العدد: ${i.qty}`);
+            itemLines.push(`السعر: ${formatPrice(i.price * i.qty)}`);
+            if (i.id) {
+              itemLines.push(`صورة المنتج: ${baseUrl}?product=${encodeURIComponent(i.id)}`);
+            }
           }
           return itemLines.join('\n');
         }),
+        '──────────',
         giftNote ? `نص بطاقة الإهداء: ${giftNote}` : '',
         `المجموع: ${formatPrice(hasDiscount ? originalSubtotal : finalTotal)}`,
         hasDiscount
@@ -2789,6 +2829,23 @@
     document.getElementById('cartBackdrop').addEventListener('click', closeCart);
 
     document.getElementById('cartItemsContainer').addEventListener('click', (e) => {
+      const prevBtn = e.target.closest('[data-cart-preview]');
+      if (prevBtn) {
+        const id = prevBtn.getAttribute('data-cart-preview');
+        const item = state.cart.find((c) => String(c.id) === String(id));
+        if (item) {
+          const prod = state.products.find((p) => String(p.id) === String(item.id));
+          if (prod) {
+            openProductPreview(prod, false);
+          } else if (item.image) {
+            openProductPreview({ id: item.id, name: item.name, price: item.price, image: item.image, description: item.meta || '' }, false);
+          } else {
+            if (typeof closeCartDrawer === 'function') closeCartDrawer();
+            document.getElementById('builder')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }
+        return;
+      }
       const inc = e.target.closest('[data-cart-inc]');
       const dec = e.target.closest('[data-cart-dec]');
       const rem = e.target.closest('[data-cart-remove]');
@@ -2942,9 +2999,22 @@
       } catch (_) {}
     }
 
-    function triggerCheckoutLocationLookup() {
+    async function triggerCheckoutLocationLookup() {
       const statusEl = document.getElementById('locationStatus');
       const clearBtn = document.getElementById('clearLocationBtn');
+      const helpEl = document.getElementById('locationPermissionHelp');
+      if (helpEl) helpEl.classList.add('hidden');
+      if (navigator.permissions && navigator.permissions.query) {
+        try {
+          const perm = await navigator.permissions.query({ name: 'geolocation' });
+          if (perm.state === 'denied') {
+            if (statusEl) statusEl.classList.add('hidden');
+            if (helpEl) helpEl.classList.remove('hidden');
+            showToast('صلاحية الموقع محظورة؛ اتبع الخطوات الظاهرة لتفعيلها بسرعة.');
+            return;
+          }
+        } catch (_) {}
+      }
       if (statusEl) {
         statusEl.textContent = 'جارٍ تحديد الموقع...';
         statusEl.classList.remove('hidden');
@@ -2966,6 +3036,7 @@
         (reason) => {
           if (statusEl) statusEl.classList.add('hidden');
           if (reason === 'denied') {
+            if (helpEl) helpEl.classList.remove('hidden');
             showToast('يرجى السماح بصلاحية الموقع أو تحديده من خرائط جوجل.');
           } else {
             showToast('تعذر التحديد التلقائي، يمكنك اختيار الموقع من خرائط جوجل.');
@@ -2975,6 +3046,7 @@
     }
 
     document.getElementById('getLocationBtn').addEventListener('click', triggerCheckoutLocationLookup);
+    document.getElementById('retryGeoPermBtn')?.addEventListener('click', triggerCheckoutLocationLookup);
 
     const otherAreaGeoBtn = document.getElementById('otherAreaGeoBtn');
     if (otherAreaGeoBtn) {
