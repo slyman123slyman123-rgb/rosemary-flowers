@@ -235,7 +235,7 @@
           <div class="lg:col-span-6">
             <div class="relative rounded-3xl overflow-hidden border gold-border gold-glow bg-zinc-900">
               <img
-                src="hero-showcase.webp" decoding="async"
+                src="og-image.jpg" decoding="async"
                 alt="تنسيقات باقات أزهار رووز ميري"
                 class="w-full h-72 sm:h-96 object-cover"
               />
@@ -449,7 +449,7 @@
               <div id="builderPromoBox" class="hidden pt-2 border-t border-zinc-800/80 space-y-2">
                 <label for="builderPromoInput" class="block text-xs font-bold text-amber-300">هل لديك كود خصم؟</label>
                 <div class="flex items-center gap-2">
-                  <input id="builderPromoInput" type="text" placeholder="أدخل كود الخصم (مثال: ROSE10)" class="flex-1 px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-xs text-white" />
+                  <input id="builderPromoInput" type="text" placeholder="أدخل كود الخصم إن وجد" class="flex-1 px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-xs text-white" />
                   <button id="applyBuilderPromoBtn" type="button" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold cursor-pointer">تطبيق</button>
                   <button id="clearBuilderPromoBtn" type="button" class="hidden px-2.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-bold cursor-pointer">إلغاء</button>
                 </div>
@@ -711,11 +711,11 @@
           </label>
           <div id="giftRecipientFields" class="hidden space-y-3 pt-1 border-t border-zinc-800/80">
             <div>
-              <label for="customerRecipientName" class="block text-xs font-bold text-zinc-300 mb-1.5">اسم المستلم</label>
+              <label for="customerRecipientName" class="block text-xs font-bold text-zinc-300 mb-1.5">اسم المستلم *</label>
               <input id="customerRecipientName" type="text" placeholder="أدخل اسم المستلم" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
             </div>
             <div>
-              <label for="customerRecipientPhone" class="block text-xs font-bold text-zinc-300 mb-1.5">رقم هاتف المستلم</label>
+              <label for="customerRecipientPhone" class="block text-xs font-bold text-zinc-300 mb-1.5">رقم هاتف المستلم *</label>
               <input id="customerRecipientPhone" type="tel" placeholder="09xxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white text-right" />
             </div>
           </div>
@@ -2300,19 +2300,53 @@
         `طريقة الدفع: ${paymentMethod}`,
         (state.customerLocationUrl || (document.getElementById('manualCustomerLocationInput')?.value || '').trim()) ? `الموقع على الخريطة: ${state.customerLocationUrl || document.getElementById('manualCustomerLocationInput').value.trim()}` : '',
         '--- تفاصيل الطلب ---',
-        ...items.map((i, idx) => {
-          const metaLine = i.meta ? `\n   (${i.meta})` : '';
-          const imgLine = (i.id && !String(i.id).startsWith('custom-'))
-            ? `\n   صورة المنتج: ${baseUrl}?product=${encodeURIComponent(i.id)}`
-            : '';
-          return `${idx + 1}. ${i.name} — العدد ${i.qty} = ${formatPrice(i.price * i.qty)}${metaLine}${imgLine}`;
+        ...items.map((i) => {
+          const itemLines = [
+            `${i.name} العدد ${i.qty} باقة`,
+            `السعر: ${formatPrice(i.price * i.qty)}`
+          ];
+          if (i.meta) {
+            const segments = String(i.meta).split(' — ').map((s) => s.trim()).filter(Boolean);
+            const flowerLines = [];
+            let wrapLine = '';
+            const extraLines = [];
+            segments.forEach((seg) => {
+              if (seg.startsWith('لون الغلاف:')) {
+                wrapLine = seg.replace('لون الغلاف:', 'الغلاف:').trim();
+              } else if (seg.startsWith('الغلاف:')) {
+                wrapLine = seg;
+              } else if (/\(\d+\)/.test(seg) && !seg.includes('بطاقة')) {
+                seg.split('،').map((x) => x.trim()).filter(Boolean).forEach((entry) => {
+                  const m = entry.match(/^(.+?)\s*\((\d+)\)$/);
+                  if (m) {
+                    const n = Number(m[2]);
+                    const unit = (n >= 2 && n <= 10) ? 'وردات' : 'وردة';
+                    flowerLines.push(`${m[1].trim()} ${n} ${unit}`);
+                  } else {
+                    flowerLines.push(entry);
+                  }
+                });
+              } else {
+                extraLines.push(seg);
+              }
+            });
+            if (flowerLines.length) {
+              itemLines.push('تفاصيل الورد:');
+              flowerLines.forEach((fl) => itemLines.push(fl));
+            }
+            if (wrapLine) itemLines.push(wrapLine);
+            extraLines.forEach((ex) => itemLines.push(ex));
+          }
+          if (i.id && !String(i.id).startsWith('custom-')) {
+            itemLines.push(`صورة المنتج: ${baseUrl}?product=${encodeURIComponent(i.id)}`);
+          }
+          return itemLines.join('\n');
         }),
         giftNote ? `نص بطاقة الإهداء: ${giftNote}` : '',
+        `المجموع: ${formatPrice(hasDiscount ? originalSubtotal : finalTotal)}`,
         hasDiscount
-          ? `كود الخصم المستخدم: ${items.filter(i => i.promoCode).map(i => `${i.promoCode} (${i.promoPercent}%)`).join('، ') || 'مطبق'}
-السعر قبل الخصم: ${formatPrice(originalSubtotal)}
-السعر بعد الخصم: ${formatPrice(finalTotal)} (قبل أجرة التوصيل)`
-          : `المجموع (قبل أجرة التوصيل): ${formatPrice(finalTotal)}`,
+          ? `كود الحسم: ${items.filter(i => i.promoCode).map(i => `${i.promoCode} (${i.promoPercent}%)`).join('، ') || 'مطبق'}\nالمجموع النهائي بعد الحسم: ${formatPrice(finalTotal)}`
+          : 'كود الحسم: لا يوجد',
         activeNotes ? `ملاحظات إضافية: ${activeNotes}` : '',
         `🔒 رمز التحقق من السعر: ${computeOrderVerifyCode(items, finalTotal, originalSubtotal)}`
       ].filter(Boolean);
@@ -2528,6 +2562,14 @@
     document.getElementById('featuredLargeGrid').addEventListener('click', handleCatalogCardClick);
 
     function setBuilderTab(tab) {
+      const prevTab = state.builderTab;
+      if (prevTab && prevTab !== tab) {
+        const prevIds = new Set((state.flowers[prevTab] || []).map((f) => String(f.id)));
+        const hasPrevItems = Object.entries(state.builderCounts || {}).some(([id, cnt]) => Number(cnt) > 0 && prevIds.has(String(id)));
+        if (hasPrevItems) {
+          showToast('ملاحظة: لديك ورود مضافة من القسم السابق في ملخص الباقة.');
+        }
+      }
       state.builderTab = tab;
       const activeCls = 'px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-zinc-950 transition-all cursor-pointer';
       const inactiveCls = 'px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-zinc-300 hover:text-white transition-all cursor-pointer';
@@ -2540,6 +2582,10 @@
         if (el) el.className = (k === tab) ? activeCls : inactiveCls;
       });
       renderBuilderFlowers();
+      if (typeof updateBuilderPresetHint === 'function') {
+        _presetHintIdx = 0;
+        updateBuilderPresetHint(true);
+      }
     }
 
     document.getElementById('tabNatural')?.addEventListener('click', () => setBuilderTab('natural'));
@@ -2566,7 +2612,9 @@
     });
 
     document.getElementById('tryPresetHintBtn')?.addEventListener('click', () => {
-      const presets = (Array.isArray(state.bouquetPresets) ? state.bouquetPresets : []).filter((p) => p && Array.isArray(p.rules) && p.rules.length);
+      const presets = typeof getPresetsForTab === 'function'
+        ? getPresetsForTab(state.builderTab)
+        : (Array.isArray(state.bouquetPresets) ? state.bouquetPresets : []).filter((p) => p && Array.isArray(p.rules) && p.rules.length);
       const preset = presets[_presetHintIdx] || presets[0];
       if (!preset) {
         showToast('لا توجد باقات معاينة مضافة حالياً.');
@@ -2793,17 +2841,27 @@
       });
     }
     bindCheckoutOptionalToggle('isGiftRecipientToggle', 'giftRecipientFields');
+    document.getElementById('isGiftRecipientToggle')?.addEventListener('change', (e) => {
+      const req = Boolean(e.target.checked);
+      const rName = document.getElementById('customerRecipientName');
+      const rPhone = document.getElementById('customerRecipientPhone');
+      if (rName) rName.required = req;
+      if (rPhone) rPhone.required = req;
+    });
     bindCheckoutOptionalToggle('checkoutGiftToggle', 'checkoutGiftBox');
     bindCheckoutOptionalToggle('checkoutNotesToggle', 'checkoutNotesBox');
 
     function updatePaymentMethodHint() {
       const hintEl = document.getElementById('paymentMethodHint');
       const payEl = document.getElementById('customerPaymentMethod');
+      const phoneEl = document.getElementById('customerPhone');
       if (!hintEl || !payEl) return;
       if (payEl.value.includes('حوالة')) {
         hintEl.textContent = '🌍 نرسل لك بيانات الحوالة عبر واتساب، ونصوّر لك الباقة قبل التوصيل لتطمئن على كل التفاصيل.';
+        if (phoneEl) phoneEl.placeholder = 'مثال: +9665xxxxxxxx (مع رمز الدولة)';
       } else {
         hintEl.textContent = '💳 يُعتمد الطلب ويبدأ التنسيق فور إرسال إشعار الدفع عبر شام كاش على واتساب.';
+        if (phoneEl) phoneEl.placeholder = '09xxxxxxxx';
       }
     }
 
@@ -2836,7 +2894,7 @@
             { enableHighAccuracy: true, maximumAge: 180000, timeout: 9000 }
           );
         },
-        { enableHighAccuracy: false, maximumAge: 60000, timeout: 5000 }
+        { enableHighAccuracy: false, maximumAge: 60000, timeout: 3500 }
       );
     }
 
@@ -2941,7 +2999,6 @@
           if (choice === '__other__') {
             if (otherBox) otherBox.classList.remove('hidden');
             areaInput.value = (customAreaInput?.value || '').trim();
-            triggerCheckoutLocationLookup();
             if (customAreaInput) customAreaInput.focus();
           } else {
             if (otherBox) otherBox.classList.add('hidden');
@@ -3117,10 +3174,19 @@
         phoneEl.focus();
         return;
       }
-      if (recPhone && recPhone.replace(/[^\d]/g, '').length < 8) {
-        showToast('يرجى التأكد من رقم هاتف المستلم.');
-        recPhoneEl.focus();
-        return;
+      if (isGiftRec) {
+        const recNameEl = document.getElementById('customerRecipientName');
+        const recName = (recNameEl?.value || '').trim();
+        if (recName.length < 2) {
+          showToast('يرجى إدخال اسم المستلم.');
+          recNameEl?.focus();
+          return;
+        }
+        if (recPhone.replace(/[^\d]/g, '').length < 8) {
+          showToast('يرجى إدخال رقم هاتف المستلم بشكل صحيح (8 أرقام على الأقل).');
+          recPhoneEl?.focus();
+          return;
+        }
       }
 
       if (triggerBtn) {
@@ -3532,10 +3598,23 @@
       return `💡 للمعاينة: ${titlePrefix}جرّب اختيار ${rulesStr}${wrapStr} لتشاهد معاينة حقيقية للباقة.`;
     }
 
+    function getPresetsForTab(tab) {
+      const all = (Array.isArray(state.bouquetPresets) ? state.bouquetPresets : []).filter((p) => p && Array.isArray(p.rules) && p.rules.length);
+      if (!tab || !all.length) return all;
+      const tabFlowers = (state.flowers && state.flowers[tab]) ? state.flowers[tab] : [];
+      const tabNames = tabFlowers.map((f) => normalizeArText(f.name));
+      const matched = all.filter((p) => {
+        const firstWant = normalizeArText(p.rules[0]?.flowerName || p.rules[0]?.name || '');
+        if (!firstWant) return false;
+        return tabNames.some((n) => n === firstWant || n.includes(firstWant) || firstWant.includes(n));
+      });
+      return matched.length ? matched : all;
+    }
+
     function updateBuilderPresetHint(animate = false) {
       const el = document.getElementById('builderPresetHintText');
       if (!el) return;
-      const presets = (Array.isArray(state.bouquetPresets) ? state.bouquetPresets : []).filter((p) => p && Array.isArray(p.rules) && p.rules.length);
+      const presets = getPresetsForTab(state.builderTab);
       if (!presets.length) return;
       if (_presetHintIdx >= presets.length) _presetHintIdx = 0;
       const html = formatPresetHintHtml(presets[_presetHintIdx]);
@@ -3555,12 +3634,32 @@
       if (_presetHintTimer) clearInterval(_presetHintTimer);
       updateBuilderPresetHint(false);
       _presetHintTimer = setInterval(() => {
-        const presets = (Array.isArray(state.bouquetPresets) ? state.bouquetPresets : []).filter((p) => p && Array.isArray(p.rules) && p.rules.length);
+        const presets = getPresetsForTab(state.builderTab);
         if (presets.length <= 1) return;
         _presetHintIdx = (_presetHintIdx + 1) % presets.length;
         updateBuilderPresetHint(true);
       }, 10000);
     }
+
+    // Smooth Scroll for Internal Anchor Links (#hero, #catalog, #builder, #info, etc.)
+    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+      anchor.addEventListener('click', (e) => {
+        const href = anchor.getAttribute('href');
+        if (!href || href === '#') return;
+        if (href === '#hero') {
+          e.preventDefault();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          history.replaceState(null, '', '#hero');
+          return;
+        }
+        const target = document.querySelector(href);
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          history.replaceState(null, '', href);
+        }
+      });
+    });
 
     // Policies Modal
     const policiesModal = document.getElementById('policiesModal');
