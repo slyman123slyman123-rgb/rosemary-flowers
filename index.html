@@ -1510,7 +1510,22 @@
     }
 
     function getAllFlowers() {
-      return [...(state.flowers.natural || []), ...(state.flowers.artificial || []), ...(state.flowers.wedding || [])];
+      return [
+        ...(state.flowers.natural || []).map((f) => ({ ...f, _tab: 'natural' })),
+        ...(state.flowers.artificial || []).map((f) => ({ ...f, _tab: 'artificial' })),
+        ...(state.flowers.wedding || []).map((f) => ({ ...f, _tab: 'wedding' }))
+      ];
+    }
+
+    function inferPresetTab(preset) {
+      if (!preset) return '';
+      if (preset.tab === 'natural' || preset.tab === 'artificial' || preset.tab === 'wedding') return preset.tab;
+      if (preset.group === 'natural' || preset.group === 'artificial' || preset.group === 'wedding') return preset.group;
+      const t = normalizeArText(preset.title || '');
+      if (t.includes('مسك') || t.includes('عرس') || t.includes('عروس')) return 'wedding';
+      if (t.includes('صناع')) return 'artificial';
+      if (t.includes('طبيع')) return 'natural';
+      return '';
     }
 
     function renderCategoryFilters() {
@@ -1959,9 +1974,11 @@
       if (!presets.length || !selected.length) return null;
 
       const selMap = new Map();
+      const selTabs = new Set();
       selected.forEach((item) => {
         const key = normalizeArText(item.name);
         selMap.set(key, (selMap.get(key) || 0) + Number(item.qty || 0));
+        if (item._tab) selTabs.add(item._tab);
       });
       const selWrap = normalizeArText(wrapText);
 
@@ -1979,6 +1996,10 @@
         });
         if (!ruleMap.size) return;
 
+        // 0. Strict section match: wedding -> wedding, artificial -> artificial, natural -> natural
+        const reqTab = inferPresetTab(preset);
+        if (reqTab && (selTabs.size !== 1 || !selTabs.has(reqTab))) return;
+
         // 1. Strict 100% flower-type match (no missing types, no extra types)
         if (selMap.size !== ruleMap.size) return;
 
@@ -1988,10 +2009,23 @@
 
         let isExact = true;
         let diffSum = 0;
+        const usedSelKeys = new Set();
 
         for (const [k, reqQty] of ruleMap.entries()) {
-          if (!selMap.has(k)) return;
-          const gotQty = selMap.get(k);
+          let matchedSelKey = null;
+          if (selMap.has(k) && !usedSelKeys.has(k)) {
+            matchedSelKey = k;
+          } else {
+            for (const sk of selMap.keys()) {
+              if (!usedSelKeys.has(sk) && (sk.includes(k) || k.includes(sk))) {
+                matchedSelKey = sk;
+                break;
+              }
+            }
+          }
+          if (!matchedSelKey) return;
+          usedSelKeys.add(matchedSelKey);
+          const gotQty = selMap.get(matchedSelKey);
           const minQty = Math.max(1, reqQty - 1);
           const maxQty = reqQty + 3;
           // 2. Quantity tolerance: at most -1 below and +3 above per flower type
@@ -2671,11 +2705,9 @@
         return;
       }
       state.builderCounts = {};
-      let targetTab = null;
-      const allGroups = ['natural', 'artificial', 'wedding'];
-      const groups = state.builderTab
-        ? [state.builderTab, ...allGroups.filter((g) => g !== state.builderTab)]
-        : allGroups;
+      const presetTab = inferPresetTab(preset) || state.builderTab || 'natural';
+      let targetTab = presetTab;
+      const groups = [presetTab];
       preset.rules.forEach((r) => {
         const want = normalizeArText(r.flowerName || r.name || '');
         const qty = Math.max(1, Number(r.qty ?? r.count) || 1);
@@ -2715,7 +2747,12 @@
       if (targetTab) setBuilderTab(targetTab);
       else renderBuilderFlowers();
       renderBuilderSummary();
-      document.getElementById('builderVisualPreview')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      const _vp = document.getElementById('builderVisualPreview');
+      if (_vp && !_vp.classList.contains('hidden')) {
+        _vp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        document.getElementById('builderSummary')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
     });
 
     document.getElementById('flowersGrid').addEventListener('click', (e) => {
@@ -3718,9 +3755,13 @@
     function getPresetsForTab(tab) {
       const all = (Array.isArray(state.bouquetPresets) ? state.bouquetPresets : []).filter((p) => p && Array.isArray(p.rules) && p.rules.length);
       if (!tab || !all.length) return all;
+      const byTab = all.filter((p) => inferPresetTab(p) === tab);
+      if (byTab.length) return byTab;
       const tabFlowers = (state.flowers && state.flowers[tab]) ? state.flowers[tab] : [];
       const tabNames = tabFlowers.map((f) => normalizeArText(f.name));
       const matched = all.filter((p) => {
+        const pTab = inferPresetTab(p);
+        if (pTab && pTab !== tab) return false;
         const firstWant = normalizeArText(p.rules[0]?.flowerName || p.rules[0]?.name || '');
         if (!firstWant) return false;
         return tabNames.some((n) => n === firstWant || n.includes(firstWant) || firstWant.includes(n));
