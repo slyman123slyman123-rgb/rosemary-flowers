@@ -2281,7 +2281,7 @@
 
     function safeOpenExternal(url) {
       if (!url) return;
-      const win = safeOpenExternal(url);
+      const win = window.open(url, '_blank', 'noopener,noreferrer');
       if (!win) {
         window.location.href = url;
       }
