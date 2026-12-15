@@ -2315,8 +2315,16 @@
 
     function safeOpenExternal(url) {
       if (!url) return;
-      const win = window.open(url, '_blank', 'noopener,noreferrer');
-      if (!win) {
+      try {
+        const a = document.createElement('a');
+        a.href = url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => a.remove(), 100);
+      } catch (_) {
         window.location.href = url;
       }
     }
@@ -3361,10 +3369,7 @@
       const cleanTargetWa = String(targetWaNumber || '').replace(/[^\d]/g, '');
       if (cleanTargetWa) {
         const url = `https://wa.me/${cleanTargetWa}?text=${encodeURIComponent(text)}`;
-        const waWin = safeOpenExternal(url);
-        if (!waWin) {
-          window.location.href = url;
-        }
+        safeOpenExternal(url);
         showToast('جارٍ تحويلك إلى واتساب لإرسال الطلب...');
       } else {
         copyTextFallback(text);
