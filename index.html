@@ -2315,17 +2315,17 @@
       const baseUrl = getStoreBaseUrl();
 
       const lines = [
-        `طلب جديد — ${STORE_CONFIG.storeName}`,
-        isGiftRecipient ? `اسم المرسل / الطالب: ${name || 'غير محدد'}` : `الاسم: ${name || 'غير محدد'}`,
-        isGiftRecipient ? `هاتف المرسل / الطالب: ${phone || 'غير محدد'}` : `رقم الهاتف: ${phone || 'غير محدد'}`,
-        recipientName ? `اسم المستلم: ${recipientName}` : '',
-        recipientPhone ? `رقم هاتف المستلم: ${recipientPhone}` : '',
-        area ? `المنطقة: ${area}` : '',
-        address ? `العنوان: ${address}` : '',
-        deliveryTime ? `موعد التوصيل: ${deliveryTime}` : '',
-        `طريقة الدفع: ${paymentMethod}`,
-        (state.customerLocationUrl || (document.getElementById('manualCustomerLocationInput')?.value || '').trim()) ? `الموقع على الخريطة: ${state.customerLocationUrl || document.getElementById('manualCustomerLocationInput').value.trim()}` : '',
-        '--- تفاصيل الطلب ---',
+        `*🌸 طلب جديد — ${STORE_CONFIG.storeName}*`,
+        isGiftRecipient ? `👤 *اسم المرسل:* ${name || 'غير محدد'}` : `👤 *الاسم:* ${name || 'غير محدد'}`,
+        isGiftRecipient ? `📞 *هاتف المرسل:* ${phone || 'غير محدد'}` : `📞 *رقم الهاتف:* ${phone || 'غير محدد'}`,
+        recipientName ? `🎁 *اسم المستلم:* ${recipientName}` : '',
+        recipientPhone ? `📱 *هاتف المستلم:* ${recipientPhone}` : '',
+        area ? `📍 *المنطقة:* ${area}` : '',
+        address ? `🏠 *العنوان:* ${address}` : '',
+        deliveryTime ? `⏰ *موعد التوصيل:* ${deliveryTime}` : '',
+        `💳 *طريقة الدفع:* ${paymentMethod}`,
+        (state.customerLocationUrl || (document.getElementById('manualCustomerLocationInput')?.value || '').trim()) ? `🗺️ *الموقع على الخريطة:* ${state.customerLocationUrl || document.getElementById('manualCustomerLocationInput').value.trim()}` : '',
+        '*─── تفاصيل الطلب ───*',
         ...items.map((i, idx) => {
           const isCustomItem = String(i.id || '').startsWith('custom-');
           const headerBadge = isCustomItem
@@ -2336,8 +2336,8 @@
             headerBadge
           ];
           if (isCustomItem) {
-            itemLines.push(`${i.name} — العدد: ${i.qty} باقة`);
-            itemLines.push(`السعر: ${formatPrice(i.price * i.qty)}`);
+            itemLines.push(`*${i.name}* — العدد: *${i.qty} باقة*`);
+            itemLines.push(`💵 *السعر:* *${formatPrice(i.price * i.qty)}*`);
             if (i.meta) {
               const segments = String(i.meta).split(' — ').map((s) => s.trim()).filter(Boolean);
               const flowerLines = [];
@@ -2345,16 +2345,16 @@
               const extraLines = [];
               segments.forEach((seg) => {
                 if (seg.startsWith('لون الغلاف:')) {
-                  wrapLine = seg.replace('لون الغلاف:', 'الغلاف:').trim();
+                  wrapLine = `*الغلاف:* ${seg.replace('لون الغلاف:', '').trim()}`;
                 } else if (seg.startsWith('الغلاف:')) {
-                  wrapLine = seg;
+                  wrapLine = `*الغلاف:* ${seg.replace('الغلاف:', '').trim()}`;
                 } else if (/\(\d+\)/.test(seg) && !seg.includes('بطاقة')) {
                   seg.split('،').map((x) => x.trim()).filter(Boolean).forEach((entry) => {
                     const m = entry.match(/^(.+?)\s*\((\d+)\)$/);
                     if (m) {
                       const n = Number(m[2]);
                       const unit = (n >= 2 && n <= 10) ? 'وردات' : 'وردة';
-                      flowerLines.push(`• ${m[1].trim()}: ${n} ${unit}`);
+                      flowerLines.push(`• ${m[1].trim()}: *${n} ${unit}*`);
                     } else {
                       flowerLines.push(`• ${entry}`);
                     }
@@ -2364,7 +2364,7 @@
                 }
               });
               if (flowerLines.length) {
-                itemLines.push('تفاصيل الورد:');
+                itemLines.push('*تفاصيل الورد:*');
                 flowerLines.forEach((fl) => itemLines.push(fl));
               }
               if (wrapLine) itemLines.push(wrapLine);
@@ -2372,22 +2372,22 @@
             }
           } else {
             const catText = i.meta ? ` (${i.meta})` : '';
-            itemLines.push(`${i.name}${catText} — العدد: ${i.qty}`);
-            itemLines.push(`السعر: ${formatPrice(i.price * i.qty)}`);
+            itemLines.push(`*${i.name}*${catText} — العدد: *${i.qty}*`);
+            itemLines.push(`💵 *السعر:* *${formatPrice(i.price * i.qty)}*`);
             if (i.id) {
-              itemLines.push(`صورة المنتج: ${baseUrl}?product=${encodeURIComponent(i.id)}`);
+              itemLines.push(`🖼️ *صورة المنتج:* ${baseUrl}?product=${encodeURIComponent(i.id)}`);
             }
           }
           return itemLines.join('\n');
         }),
         '──────────',
-        giftNote ? `نص بطاقة الإهداء: ${giftNote}` : '',
-        `المجموع: ${formatPrice(hasDiscount ? originalSubtotal : finalTotal)}`,
+        giftNote ? `💌 *نص بطاقة الإهداء:* ${giftNote}` : '',
+        `💰 *المجموع:* *${formatPrice(hasDiscount ? originalSubtotal : finalTotal)}*`,
         hasDiscount
-          ? `كود الحسم: ${items.filter(i => i.promoCode).map(i => `${i.promoCode} (${i.promoPercent}%)`).join('، ') || 'مطبق'}\nالمجموع النهائي بعد الحسم: ${formatPrice(finalTotal)}`
-          : 'كود الحسم: لا يوجد',
-        activeNotes ? `ملاحظات إضافية: ${activeNotes}` : '',
-        `🔒 رمز التحقق من السعر: ${computeOrderVerifyCode(items, finalTotal, originalSubtotal)}`
+          ? `🏷️ *كود الحسم:* ${items.filter(i => i.promoCode).map(i => `${i.promoCode} (${i.promoPercent}%)`).join('، ') || 'مطبق'}\n✅ *المجموع النهائي بعد الحسم:* *${formatPrice(finalTotal)}*`
+          : '🏷️ *كود الحسم:* لا يوجد',
+        activeNotes ? `📝 *ملاحظات إضافية:* ${activeNotes}` : '',
+        `🔒 *رمز التحقق:* ${computeOrderVerifyCode(items, finalTotal, originalSubtotal)}`
       ].filter(Boolean);
 
       return lines.join('\n');
