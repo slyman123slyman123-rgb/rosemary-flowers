@@ -2253,8 +2253,7 @@
             <button type="button" data-cart-remove="${item.id}" aria-label="حذف" class="text-zinc-500 hover:text-rose-400 p-1 cursor-pointer shrink-0">
               <i data-lucide="trash-2" class="w-4 h-4"></i>
             </button>
-          </div>`;
-      }).join('');
+          </div>
           <div class="flex items-center justify-between pt-1">
             <div class="inline-flex items-center gap-2 bg-zinc-950 rounded-xl p-1 border border-zinc-800">
               <button type="button" data-cart-dec="${item.id}" class="w-7 h-7 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold cursor-pointer">−</button>
@@ -2264,7 +2263,7 @@
             <span class="text-sm font-black text-amber-400">${formatPriceHtml(item.price * item.qty)}</span>
           </div>
         </div>
-      `;
+      `;}).join('');
 
       if (window.lucide) lucide.createIcons();
     }
