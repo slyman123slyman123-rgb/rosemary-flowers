@@ -914,15 +914,19 @@
   </div>
 
   <!-- New Arrival Spotlight Modal -->
-  <div id="newArrivalModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+  <div id="newArrivalModal" class="fixed inset-0 z-50 hidden items-center justify-center p-2.5 sm:p-4">
     <div id="newArrivalBackdrop" class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
-    <div class="relative w-full max-w-md rounded-3xl bg-[#141418] border gold-border overflow-hidden shadow-2xl">
-      <button id="newArrivalCloseIconBtn" type="button" aria-label="إغلاق الإعلان" class="absolute top-3 left-3 z-10 w-9 h-9 rounded-full bg-black/75 hover:bg-black text-white flex items-center justify-center cursor-pointer">
-        <i data-lucide="x" class="w-4 h-4"></i>
-      </button>
+    <div class="relative w-full max-w-md max-h-[92dvh] flex flex-col rounded-3xl bg-[#141418] border gold-border overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between gap-2 px-4 py-2.5 bg-[#141418]/95 border-b border-zinc-800/90 shrink-0 z-20">
+        <span class="px-2.5 py-0.5 rounded-full bg-gradient-to-l from-amber-400 to-amber-500 text-zinc-950 text-xs font-black">✨ جديدنا</span>
+        <button id="newArrivalCloseIconBtn" type="button" aria-label="إغلاق الإعلان" class="px-3 py-1.5 rounded-full bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0">
+          <span>إغلاق</span>
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="overflow-y-auto overscroll-contain flex-1 min-h-0">
       <div class="relative bg-zinc-950">
-        <span class="absolute top-3 right-3 z-10 px-3 py-1 rounded-full bg-gradient-to-l from-amber-400 to-amber-500 text-zinc-950 text-xs font-black shadow-lg">✨ جديدنا</span>
-        <img id="newArrivalImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="جديدنا" class="w-full max-h-72 object-cover bg-zinc-950" />
+        <img id="newArrivalImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="جديدنا" class="w-full max-h-[42vh] sm:max-h-72 object-cover bg-zinc-950" />
       </div>
       <div class="p-5 space-y-3">
         <div class="flex items-start justify-between gap-2">
@@ -939,39 +943,48 @@
           </button>
         </div>
       </div>
+      </div>
     </div>
   </div>
 
   <!-- Product Preview Modal (Lightbox) -->
-  <div id="productPreviewModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+  <div id="productPreviewModal" class="fixed inset-0 z-50 hidden items-center justify-center p-2.5 sm:p-4">
     <div id="productPreviewBackdrop" class="absolute inset-0 bg-black/85 backdrop-blur-sm"></div>
-    <div class="relative w-full max-w-lg rounded-3xl bg-[#141418] border gold-border overflow-hidden shadow-2xl">
-      <button id="productPreviewCloseBtn" type="button" aria-label="إغلاق" class="absolute top-3 left-3 z-10 w-9 h-9 rounded-full bg-black/70 hover:bg-black text-white flex items-center justify-center cursor-pointer">
-        <i data-lucide="x" class="w-4 h-4"></i>
-      </button>
-      <img id="previewProdImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="معاينة المنتج" class="w-full max-h-[70vh] object-contain bg-zinc-950" />
-      <div class="p-5 space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <h3 id="previewProdName" class="text-lg font-extrabold text-white"></h3>
-          <span id="previewProdPrice" class="text-base font-black text-amber-400 shrink-0"></span>
+    <div class="relative w-full max-w-lg max-h-[92dvh] flex flex-col rounded-3xl bg-[#141418] border gold-border overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between gap-2 px-4 py-2.5 bg-[#141418]/95 border-b border-zinc-800/90 shrink-0 z-20">
+        <span class="text-xs font-bold text-zinc-300 truncate">معاينة المنتج</span>
+        <button id="productPreviewCloseBtn" type="button" aria-label="إغلاق" class="px-3 py-1.5 rounded-full bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0">
+          <span>إغلاق</span>
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="overflow-y-auto overscroll-contain flex-1 min-h-0">
+        <div class="bg-zinc-950 flex items-center justify-center">
+          <img id="previewProdImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="معاينة المنتج" class="w-full max-h-[38vh] sm:max-h-[48vh] object-contain bg-zinc-950" />
         </div>
-                <p id="previewProdDesc" class="text-sm text-zinc-400 leading-relaxed"></p>
-        <div id="previewNaturalNote" class="hidden p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-[11px] sm:text-xs text-amber-200/95 font-semibold leading-relaxed">
-          🌿 الورد الطبيعي يُنسّق طازجاً عند تثبيت الطلب (التجهيز 30 – 90 دقيقة)، وقد يختلف حجمه حسب الموسم؛ وإذا لم يتوفر نفس لون الغلاف نرسل لك اللون الموجود عبر واتساب قبل تجهيز الباقة، ونصوّرها لك قبل التوصيل.
-        </div>
-        <div id="previewProdActions" class="hidden grid-cols-2 gap-2.5 pt-1">
-          <button id="previewOrderNowBtn" type="button" class="py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-sm cursor-pointer">اطلب الآن</button>
-          <button id="previewAddCartBtn" type="button" class="py-2.5 px-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white font-bold text-sm cursor-pointer">أضف للسلة</button>
-        </div>
-        <div id="previewShareRow" class="flex items-center gap-2 pt-1">
-          <button id="previewConsultWaBtn" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer">
-            <i data-lucide="heart-handshake" class="w-4 h-4 shrink-0"></i>
-            <span>استشر أهلك قبل الشراء</span>
-          </button>
-          <button id="previewCopyLinkBtn" type="button" class="py-2.5 px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0">
-            <i data-lucide="copy" class="w-4 h-4 shrink-0"></i>
-            <span>نسخ الرابط</span>
-          </button>
+        <div class="p-3.5 sm:p-5 space-y-2.5 sm:space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+            <h3 id="previewProdName" class="text-base sm:text-lg font-extrabold text-white leading-snug min-w-0 flex-1"></h3>
+            <span id="previewProdPrice" class="text-sm sm:text-base font-black text-amber-400 shrink-0"></span>
+          </div>
+          <p id="previewProdDesc" class="text-xs sm:text-sm text-zinc-400 leading-relaxed"></p>
+          <div id="previewNaturalNote" class="hidden p-2 rounded-xl bg-amber-500/10 border border-amber-500/25 text-[11px] text-amber-200/95 font-semibold leading-snug">
+            🌿 الورد الطبيعي يُنسّق طازجاً عند تثبيت الطلب (التجهيز 30 – 90 دقيقة)، وقد يختلف حجمه حسب الموسم؛ وإذا لم يتوفر نفس لون الغلاف نرسل لك اللون الموجود عبر واتساب قبل تجهيز الباقة، ونصوّرها لك قبل التوصيل.
+          </div>
+          <div id="previewProdActions" class="hidden grid-cols-2 gap-2 pt-0.5">
+            <button id="previewOrderNowBtn" type="button" class="py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-xs sm:text-sm cursor-pointer">اطلب الآن</button>
+            <button id="previewAddCartBtn" type="button" class="py-2.5 px-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white font-bold text-xs sm:text-sm cursor-pointer">أضف للسلة</button>
+          </div>
+          <div id="previewShareRow" class="flex items-center gap-2 pt-0.5 pb-1">
+            <button id="previewConsultWaBtn" type="button" class="flex-1 py-2.5 px-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
+              <i data-lucide="heart-handshake" class="w-4 h-4 shrink-0"></i>
+              <span>استشر أهلك قبل الشراء</span>
+            </button>
+            <button id="previewCopyLinkBtn" type="button" class="py-2.5 px-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0">
+              <i data-lucide="copy" class="w-4 h-4 shrink-0"></i>
+              <span>نسخ الرابط</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -980,7 +993,7 @@
   <!-- Delivery Company Inquiry Modal -->
   <div id="deliveryInquiryModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
     <div id="deliveryInquiryBackdrop" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
-    <div class="relative w-full max-w-md rounded-3xl bg-[#141418] border gold-border p-6 shadow-2xl space-y-5">
+    <div class="relative w-full max-w-md max-h-[92dvh] overflow-y-auto overscroll-contain rounded-3xl bg-[#141418] border gold-border p-5 sm:p-6 shadow-2xl space-y-5">
       <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
         <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-sky-400">
@@ -3198,6 +3211,7 @@
       const modal = document.getElementById('productPreviewModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      document.body.classList.add('overflow-hidden');
       if (window.lucide) lucide.createIcons();
     }
 
@@ -3263,7 +3277,7 @@
       if (!_previewedProduct) return;
       const p = _previewedProduct;
       closeProductPreview();
-      openCheckoutModal({ id: p.id, name: autoCorrectArabic(p.name), price: p.price, qty: 1, meta: CATEGORY_LABELS[p.category] || '' });
+      openCheckoutModal({ id: p.id, name: autoCorrectArabic(p.name), price: p.price, qty: 1, image: p.image || '', meta: CATEGORY_LABELS[p.category] || '' });
     });
 
     document.getElementById('previewAddCartBtn').addEventListener('click', () => {
@@ -3276,7 +3290,7 @@
         return;
       }
       if (existing) existing.qty += 1;
-      else state.cart.push({ id: p.id, name: autoCorrectArabic(p.name), price: p.price, qty: 1, meta: CATEGORY_LABELS[p.category] || '' });
+      else state.cart.push({ id: p.id, name: autoCorrectArabic(p.name), price: p.price, qty: 1, image: p.image || '', meta: CATEGORY_LABELS[p.category] || '' });
       saveCart();
       renderCart();
       closeProductPreview();
@@ -3287,6 +3301,7 @@
       const modal = document.getElementById('productPreviewModal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
+      document.body.classList.remove('overflow-hidden');
     }
 
     document.getElementById('productPreviewCloseBtn').addEventListener('click', closeProductPreview);
