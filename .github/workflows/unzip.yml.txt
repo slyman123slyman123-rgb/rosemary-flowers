@@ -1,0 +1,26 @@
+name: Unzip Images
+
+on:
+  push:
+    paths:
+      - 'rosemary-images.zip'
+
+permissions:
+  contents: write
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract images and remove zip
+        run: |
+          unzip -o rosemary-images.zip -d .
+          rm rosemary-images.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A images/ rosemary-images.zip
+          git commit -m "Extract rosemary images folder" || exit 0
+          git push
