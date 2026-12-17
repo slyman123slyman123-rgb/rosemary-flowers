@@ -421,27 +421,27 @@
         <form id="storeConfigForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label for="merchantWhatsapp" class="block text-xs font-bold text-zinc-300 mb-1">رقم الواتساب (بدون +)</label>
-            <input id="merchantWhatsapp" type="text" placeholder="9639xxxxxxxx" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
+            <input id="merchantWhatsapp" dir="ltr" type="text" placeholder="9639xxxxxxxx" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
           </div>
           <div>
             <label for="merchantWhatsapp2" class="block text-xs font-bold text-zinc-300 mb-1">رقم الواتساب الثاني — مستلم المحل (اختياري)</label>
-            <input id="merchantWhatsapp2" type="text" placeholder="9639xxxxxxxx" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
+            <input id="merchantWhatsapp2" dir="ltr" type="text" placeholder="9639xxxxxxxx" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
           </div>
           <div>
             <label for="merchantDeliveryWhatsapp" class="block text-xs font-bold text-zinc-300 mb-1">رقم واتساب شركة التوصيل (بدون +)</label>
-            <input id="merchantDeliveryWhatsapp" type="text" placeholder="963986754138" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
+            <input id="merchantDeliveryWhatsapp" dir="ltr" type="text" placeholder="963986754138" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
           </div>
           <div>
             <label for="merchantChannelUrl" class="block text-xs font-bold text-zinc-300 mb-1">رابط قناة رواد الورد</label>
-            <input id="merchantChannelUrl" type="url" placeholder="https://whatsapp.com/channel/..." class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
+            <input id="merchantChannelUrl" dir="ltr" type="url" placeholder="https://whatsapp.com/channel/..." class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
           </div>
           <div>
             <label for="merchantInstagramUrl" class="block text-xs font-bold text-zinc-300 mb-1">رابط صفحة إنستغرام</label>
-            <input id="merchantInstagramUrl" type="url" placeholder="https://instagram.com/..." class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
+            <input id="merchantInstagramUrl" dir="ltr" type="url" placeholder="https://instagram.com/..." class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
           </div>
           <div>
             <label for="merchantFacebookUrl" class="block text-xs font-bold text-zinc-300 mb-1">رابط صفحة فيسبوك</label>
-            <input id="merchantFacebookUrl" type="url" placeholder="https://facebook.com/..." class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
+            <input id="merchantFacebookUrl" dir="ltr" type="url" placeholder="https://facebook.com/..." class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
           </div>
           <div class="sm:col-span-2">
             <label for="merchantAnnouncementTexts" class="block text-xs font-bold text-zinc-300 mb-1">عبارات الشريط العلوي المتحرك (كل جملة في سطر جديد — عدد غير محدود)</label>
@@ -473,7 +473,7 @@
           </div>
           <div class="sm:col-span-2">
             <label for="merchantNewPin" class="block text-xs font-bold text-zinc-300 mb-1">تغيير رمز قفل التاجر</label>
-            <input id="merchantNewPin" type="text" inputmode="numeric" placeholder="أدخل رمزاً جديداً إذا أردت تغييره" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
+            <input id="merchantNewPin" type="password" autocomplete="new-password" placeholder="أدخل كلمة مرور قوية إذا أردت تغييره" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
           </div>
           <div class="sm:col-span-2 space-y-1.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -485,7 +485,7 @@
               <button type="button" id="testGithubTokenBtn" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-amber-300 text-xs font-bold shrink-0 cursor-pointer">اختبار الاتصال</button>
             </div>
             <p id="githubTokenTestResult" class="hidden text-[11px] font-semibold"></p>
-            <p class="text-[11px] text-zinc-400">يُحفظ في جهازك فقط لنشر المنتجات للزبائن تلقائياً دون رفع ملفات يدوياً.</p>
+            <p class="text-[11px] text-zinc-400">يُحفظ في جهازك فقط لنشر المنتجات للزبائن تلقائياً دون رفع ملفات يدوياً. <span class="text-amber-300 font-semibold">للأمان:</span> استخدم Fine-grained Token بصلاحية <span dir="ltr" class="inline-block">Contents: Read and write</span> على مستودع <span dir="ltr" class="inline-block">rosemary-flowers</span> فقط ومع تاريخ انتهاء محدد.</p>
           </div>
           <div class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-sm cursor-pointer">
@@ -1147,6 +1147,48 @@
           updateGithubSyncBadge('⚠️ تم إيقاف النشر لحماية الكتالوج', 'warn');
           showToast('⚠️ تم منع استبدال data.json بقائمة منتجات فارغة لحماية متجرك!');
           return false;
+        }
+        // Upload any newly added Base64 images to images/<id>.<ext> FIRST so data.json never points to a missing image
+        const mimeToExt = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/jpg': 'jpg', 'image/png': 'png', 'image/gif': 'gif' };
+        const uploadImageIfBase64 = async (item, prefix, idx) => {
+          if (!item || typeof item.image !== 'string' || !item.image.startsWith('data:image/')) return false;
+          const m = item.image.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,([\s\S]+)$/);
+          if (!m) return false;
+          const mime = m[1].toLowerCase();
+          const b64 = m[2].replace(/\s+/g, '');
+          const ext = mimeToExt[mime] || 'webp';
+          const cleanId = String(item.id || `${prefix}-${idx}`).replace(/[^a-zA-Z0-9_-]/g, '').toLowerCase() || `${prefix}-${Date.now()}`;
+          const relPath = `images/${cleanId}.${ext}`;
+          const imgApiUrl = `https://api.github.com/repos/${GITHUB_REPO}/contents/${relPath}`;
+          let imgSha = undefined;
+          const checkRes = await fetch(imgApiUrl + '?t=' + Date.now(), { headers, cache: 'no-store' });
+          if (checkRes.ok) {
+            const checkJson = await checkRes.json();
+            imgSha = checkJson.sha;
+          }
+          const imgBody = { message: `رفع صورة ${cleanId}.${ext}`, content: b64 };
+          if (imgSha) imgBody.sha = imgSha;
+          const upRes = await fetch(imgApiUrl, { method: 'PUT', headers, body: JSON.stringify(imgBody) });
+          if (!upRes.ok) throw new Error(`IMAGE_PUT ${relPath} HTTP ${upRes.status}`);
+          item.image = relPath;
+          return true;
+        };
+        let uploadedImgCount = 0;
+        for (let i = 0; i < (state.products || []).length; i++) {
+          if (await uploadImageIfBase64(state.products[i], 'prod', i + 1)) uploadedImgCount++;
+        }
+        for (const tabKey of ['natural', 'artificial', 'wedding']) {
+          const arr = (state.flowers && state.flowers[tabKey]) || [];
+          for (let i = 0; i < arr.length; i++) {
+            if (await uploadImageIfBase64(arr[i], `flw-${tabKey}`, i + 1)) uploadedImgCount++;
+          }
+        }
+        for (let i = 0; i < (state.bouquetPresets || []).length; i++) {
+          if (await uploadImageIfBase64(state.bouquetPresets[i], 'preset', i + 1)) uploadedImgCount++;
+        }
+        if (uploadedImgCount > 0) {
+          saveLocalState();
+          renderMerchantLists();
         }
         const body = {
           message: 'تحديث بيانات متجر أزهار رووز ميري',
@@ -1812,18 +1854,23 @@
       const ns = 'rosemary-flowers-daraa';
       dayEl.textContent = '...';
       monthEl.textContent = '...';
+      const fetchWithTimeout = (url, ms = 4500) => {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), ms);
+        return fetch(url, { cache: 'no-store', signal: ctrl.signal }).finally(() => clearTimeout(timer));
+      };
       try {
         const [dRes, mRes] = await Promise.all([
-          fetch(`https://api.counterapi.dev/v1/${ns}/${dayKey}`, { cache: 'no-store' }),
-          fetch(`https://api.counterapi.dev/v1/${ns}/${monthKey}`, { cache: 'no-store' })
+          fetchWithTimeout(`https://api.counterapi.dev/v1/${ns}/${dayKey}`),
+          fetchWithTimeout(`https://api.counterapi.dev/v1/${ns}/${monthKey}`)
         ]);
         const dJson = dRes.ok ? await dRes.json() : null;
         const mJson = mRes.ok ? await mRes.json() : null;
-        dayEl.textContent = dJson && typeof dJson.count === 'number' ? dJson.count.toLocaleString('en-US') : '0';
-        monthEl.textContent = mJson && typeof mJson.count === 'number' ? mJson.count.toLocaleString('en-US') : '0';
+        dayEl.textContent = dJson && typeof dJson.count === 'number' ? dJson.count.toLocaleString('en-US') : 'غير متاح';
+        monthEl.textContent = mJson && typeof mJson.count === 'number' ? mJson.count.toLocaleString('en-US') : 'غير متاح';
       } catch (_) {
-        dayEl.textContent = '0';
-        monthEl.textContent = '0';
+        dayEl.textContent = 'غير متاح';
+        monthEl.textContent = 'غير متاح';
       }
     }
 
@@ -1833,7 +1880,7 @@
       const qrImg = document.getElementById('merchantQrImg');
       if (!urlInput || !qrImg) return;
       if (!urlInput.value.trim()) {
-        urlInput.value = `${window.location.origin}${window.location.pathname}`;
+        urlInput.value = new URL('./', window.location.href).href;
       }
       const targetUrl = urlInput.value.trim();
       qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=12&data=${encodeURIComponent(targetUrl)}`;
@@ -2096,7 +2143,7 @@
             <div class="flex items-center gap-2 min-w-0">
               <img src="${safeImageUrl(p.image)}" alt="${escapeHtml(p.name)}" loading="lazy" decoding="async" class="w-9 h-9 rounded-lg object-cover shrink-0" />
               <div class="min-w-0">
-                <p class="font-bold text-white truncate">${autoCorrectArabic(p.name)}</p>
+                <p class="font-bold text-white leading-snug break-words">${autoCorrectArabic(p.name)}</p>
                 <p class="text-[10px] text-zinc-400">${CATEGORY_LABELS[p.category] || 'منتج'} • ${hasLimitedStock(p) ? `الكمية: <strong class="text-amber-300">${p.stock}</strong>` : 'متوفر دائماً'}</p>
                 <p class="text-amber-400">${formatPriceHtml(p.price)}</p>
               </div>
@@ -2110,7 +2157,7 @@
         const toggleBtn = (!prodQuery && prodCat === 'all' && filteredProds.length > 3)
           ? `<button type="button" id="toggleMerchantProdsBtn" class="w-full py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-amber-300 font-bold text-xs cursor-pointer">${merchantShowAllProducts ? 'عرض أقل' : `عرض أكثر (${filteredProds.length})`}</button>`
           : '';
-        prodList.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-3 gap-2">${cardsHtml}</div>${toggleBtn}`;
+        prodList.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${cardsHtml}</div>${toggleBtn}`;
       }
 
       const allFlowers = [
@@ -2137,7 +2184,7 @@
             <div class="flex items-center gap-2 min-w-0">
               <img src="${safeImageUrl(f.image)}" alt="${escapeHtml(f.name)}" loading="lazy" decoding="async" class="w-9 h-9 rounded-lg object-cover shrink-0" />
               <div class="min-w-0">
-                <p class="font-bold text-white truncate">${autoCorrectArabic(f.name)} <span class="text-zinc-400">(${f.typeLabel})</span></p>
+                <p class="font-bold text-white leading-snug break-words">${autoCorrectArabic(f.name)} <span class="text-zinc-400 font-normal">(${f.typeLabel})</span></p>
                 <p class="text-amber-400">${formatPriceHtml(f.price)}</p>
                 <p class="text-[10px] text-zinc-400 mt-0.5">${hasLimitedStock(f) ? `الكمية: <strong class="text-amber-300">${f.stock}</strong>` : 'متوفر دائماً'}</p>
               </div>
@@ -2152,7 +2199,7 @@
         const fToggleBtn = (!flQuery && flType === 'all' && filteredFlowers.length > 3)
           ? `<button type="button" id="toggleMerchantFlowersBtn" class="w-full py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-amber-300 font-bold text-xs cursor-pointer">${merchantShowAllFlowers ? 'عرض أقل' : `عرض أكثر (${filteredFlowers.length})`}</button>`
           : '';
-        flowerList.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-3 gap-2">${fCardsHtml}</div>${fToggleBtn}`;
+        flowerList.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${fCardsHtml}</div>${fToggleBtn}`;
       }
     }
 
@@ -3107,5 +3154,35 @@
       openMerchantLockModal();
     })();
   </script>
+<script>
+    // Arabic wrapper for file inputs (#13)
+    (function localizeFileInputs() {
+      const ids = ['newProdImage', 'newFlowerImage', 'newPresetImage', 'editProdImage', 'editFlowerImage', 'editPresetImage'];
+      ids.forEach((id) => {
+        const input = document.getElementById(id);
+        if (!input || input.dataset.arLocalized === '1') return;
+        input.dataset.arLocalized = '1';
+        input.classList.add('sr-only');
+        const wrap = document.createElement('div');
+        wrap.className = 'flex items-center gap-2.5 flex-wrap';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs cursor-pointer shrink-0 transition-colors';
+        btn.textContent = 'اختر صورة';
+        const status = document.createElement('span');
+        status.className = 'text-xs text-zinc-400 truncate max-w-[220px]';
+        status.textContent = 'لم يتم اختيار صورة';
+        btn.addEventListener('click', () => input.click());
+        input.addEventListener('change', () => {
+          status.textContent = (input.files && input.files.length > 0) ? input.files[0].name : 'لم يتم اختيار صورة';
+          status.className = (input.files && input.files.length > 0) ? 'text-xs text-emerald-400 font-semibold truncate max-w-[220px]' : 'text-xs text-zinc-400 truncate max-w-[220px]';
+        });
+        input.parentNode.insertBefore(wrap, input);
+        wrap.appendChild(btn);
+        wrap.appendChild(status);
+        wrap.appendChild(input);
+      });
+    })();
+</script>
 </body>
 </html>
