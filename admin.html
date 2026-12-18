@@ -2220,26 +2220,33 @@
       } else {
         const showAllFl = merchantShowAllFlowers || Boolean(flQuery) || flType !== 'all';
         const visibleFlowers = showAllFl ? filteredFlowers : filteredFlowers.slice(0, 3);
-        const fCardsHtml = visibleFlowers.map((f) => `
-          <div class="flex flex-col gap-2.5 p-3 rounded-xl bg-zinc-950 border border-zinc-800 text-xs min-w-0">
+        const fCardsHtml = visibleFlowers.map((f) => {
+          const isOut = hasLimitedStock(f) && Number(f.stock) <= 0;
+          return `
+          <div class="flex flex-col gap-2.5 p-3 rounded-xl bg-zinc-950 border ${isOut ? 'border-rose-500/40' : 'border-zinc-800'} text-xs min-w-0">
             <div class="flex items-center gap-3 min-w-0">
-              <img src="${safeImageUrl(f.image)}" alt="${escapeHtml(f.name)}" loading="lazy" decoding="async" class="w-12 h-12 rounded-xl object-cover shrink-0 border border-zinc-800" />
+              <div class="relative shrink-0">
+                <img src="${safeImageUrl(f.image)}" alt="${escapeHtml(f.name)}" loading="lazy" decoding="async" class="w-12 h-12 rounded-xl object-cover border border-zinc-800 ${isOut ? 'brightness-50 grayscale-[40%]' : ''}" />
+                ${isOut ? '<span class="absolute inset-0 flex items-center justify-center rounded-xl bg-black/40 text-[9px] font-extrabold text-rose-300">نفد</span>' : ''}
+              </div>
               <div class="min-w-0 flex-1">
                 <p class="font-bold text-white text-sm leading-snug">${autoCorrectArabic(f.name)} <span class="text-zinc-400 font-normal text-xs">(${f.typeLabel})</span></p>
                 <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1 text-[11px]">
                   <span class="text-amber-400 font-bold">${formatPriceHtml(f.price)}</span>
                   <span class="text-zinc-500">•</span>
-                  <span class="text-zinc-400">${hasLimitedStock(f) ? `الكمية: <strong class="text-amber-300">${f.stock}</strong>` : 'متوفر دائماً'}</span>
+                  <span class="${isOut ? 'text-rose-400 font-bold' : 'text-zinc-400'}">${isOut ? 'نفد — سيتوفر قريباً بإذن الله' : (hasLimitedStock(f) ? `الكمية: <strong class="text-amber-300">${f.stock}</strong>` : 'متوفر دائماً')}</span>
                 </div>
               </div>
             </div>
-            <div class="grid grid-cols-3 gap-2 w-full">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 w-full">
+              <button type="button" data-toggle-flower-stock="${f.id}" data-flower-type="${f.type}" class="w-full py-2 px-2 rounded-lg ${isOut ? 'bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300' : 'bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300'} font-bold cursor-pointer" title="${isOut ? 'إرجاع الوردة كمتوفرة' : 'تحديد الوردة كنافدة (سيتوفر قريباً)'}">${isOut ? 'إرجاع للتوفر' : 'نفد'}</button>
               <button type="button" data-edit-flower="${f.id}" data-flower-type="${f.type}" class="w-full py-2 px-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/25 text-amber-300 font-bold cursor-pointer" title="تعديل الاسم والنوع والسعر والكمية والصورة">تعديل</button>
               <button type="button" data-edit-flower-stock="${f.id}" data-flower-type="${f.type}" class="w-full py-2 px-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-amber-300 font-bold cursor-pointer" title="تعديل الكمية المتوفرة">الكمية</button>
               <button type="button" data-del-flower="${f.id}" data-flower-type="${f.type}" class="w-full py-2 px-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/25 text-rose-400 font-bold cursor-pointer">حذف</button>
             </div>
           </div>
-        `).join('');
+        `;
+        }).join('');
         const fToggleBtn = (!flQuery && flType === 'all' && filteredFlowers.length > 3)
           ? `<button type="button" id="toggleMerchantFlowersBtn" class="w-full py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-amber-300 font-bold text-xs cursor-pointer">${merchantShowAllFlowers ? 'عرض أقل' : `عرض أكثر (${filteredFlowers.length})`}</button>`
           : '';
@@ -2732,6 +2739,29 @@
         const type = editFlwBtn.getAttribute('data-flower-type');
         const flw = (state.flowers[type] || []).find((f) => String(f.id) === String(id));
         if (flw) openEditFlowerModal(flw, type);
+        return;
+      }
+      const toggleOutBtn = e.target.closest('[data-toggle-flower-stock]');
+      if (toggleOutBtn) {
+        const id = toggleOutBtn.getAttribute('data-toggle-flower-stock');
+        const type = toggleOutBtn.getAttribute('data-flower-type');
+        const flw = (state.flowers[type] || []).find((f) => String(f.id) === String(id));
+        if (!flw) return;
+        const isOut = hasLimitedStock(flw) && Number(flw.stock) <= 0;
+        if (isOut) {
+          delete flw.stock;
+        } else {
+          flw.stock = 0;
+          if ((state.builderCounts[flw.id] || 0) > 0) state.builderCounts[flw.id] = 0;
+        }
+        saveFlowers();
+        renderBuilderFlowers();
+        renderBuilderSummary();
+        renderMerchantLists();
+        showToast(isOut
+          ? (githubToken ? `تم إرجاع "${flw.name}" للتوفر وجارٍ النشر...` : `تم إرجاع "${flw.name}" للتوفر.`)
+          : (githubToken ? `تم تحديد "${flw.name}" كـ «نفد — سيتوفر قريباً» وجارٍ النشر...` : `تم تحديد "${flw.name}" كـ «نفد — سيتوفر قريباً».`));
+        syncDataToGitHub();
         return;
       }
       const stockBtn = e.target.closest('[data-edit-flower-stock]');

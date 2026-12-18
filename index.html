@@ -1835,13 +1835,16 @@
         const outOfStock = limited && stockNum <= 0;
         const stockBadge = limited
           ? (outOfStock
-            ? `<span class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-rose-600/90 text-white text-[10px] font-extrabold">نفدت الكمية</span>`
+            ? `<div class="absolute inset-0 bg-black/50 backdrop-blur-[1px] flex flex-col items-center justify-center p-2 text-center pointer-events-none">
+                <span class="px-2.5 py-0.5 rounded-full bg-rose-600/95 text-white text-[11px] sm:text-xs font-extrabold shadow">نفد</span>
+                <span class="mt-1 text-[10px] sm:text-[11px] font-bold text-amber-200 leading-tight drop-shadow">سيتوفر قريباً بإذن الله</span>
+              </div>`
             : `<span class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-amber-500/90 text-zinc-950 text-[10px] font-extrabold">متبقي ${stockNum}</span>`)
           : '';
         return `
           <div class="rounded-2xl bg-[#141418] border ${qty > 0 ? 'border-amber-500/70 bg-amber-500/5 shadow-lg shadow-amber-500/10' : 'border-zinc-800 hover:border-zinc-700'} overflow-hidden transition-all flex flex-col justify-between group">
             <div data-flower-preview="${f.id}" title="اضغط لمعاينة الصورة كاملة" class="relative overflow-hidden bg-zinc-900 cursor-pointer">
-              <img src="${safeImageUrl(f.image)}" alt="${escapeHtml(fname)}" loading="lazy" decoding="async" class="w-full h-28 sm:h-40 object-cover group-hover:scale-105 transition-transform duration-500 ${outOfStock ? 'opacity-50 grayscale' : ''}" />
+              <img src="${safeImageUrl(f.image)}" alt="${escapeHtml(fname)}" loading="lazy" decoding="async" class="w-full h-28 sm:h-40 object-cover group-hover:scale-105 transition-transform duration-500 ${outOfStock ? 'brightness-50 grayscale-[35%]' : ''}" />
               ${stockBadge}
               <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-lg bg-zinc-950/85 border border-amber-500/35 text-amber-300 text-[11px] font-bold">
                 ${formatPriceHtml(f.price)}
