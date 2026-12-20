@@ -1651,6 +1651,7 @@ function escapeHtml(str) {
         if (el) el.className = (k === tab) ? activeCls : inactiveCls;
       });
       renderBuilderFlowers();
+      renderBuilderSummary();
       if (typeof updateBuilderPresetHint === 'function') {
         _presetHintIdx = 0;
         updateBuilderPresetHint(false);
