@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body class="min-h-screen bg-[#0b0b0d] text-[#f5f5f7] selection:bg-amber-400/30 selection:text-amber-200">
     <!-- Merchant Lock Modal -->
@@ -432,7 +432,7 @@
             </label>
             <div>
               <label for="merchantFeaturedNewProductId" class="block text-xs font-bold text-zinc-300 mb-1">اختر المنتج المعروض في إعلان «جديدنا»</label>
-              <select id="merchantFeaturedNewProductId" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white cursor-pointer">
+              <select id="merchantFeaturedNewProductId" class="w-full min-w-0 max-w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white cursor-pointer">
                 <option value="">-- اختر منتجاً --</option>
               </select>
             </div>
@@ -446,8 +446,8 @@
               <label for="merchantGithubToken" class="block text-xs font-bold text-zinc-300">رمز النشر التلقائي على GitHub (Token)</label>
               <span id="dataJsonSizeBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-400">حجم البيانات: —</span>
             </div>
-            <div class="flex items-center gap-2">
-              <input id="merchantGithubToken" type="password" dir="ltr" placeholder="github_pat_... أو ghp_..." class="flex-1 px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 min-w-0">
+              <input id="merchantGithubToken" type="password" dir="ltr" placeholder="github_pat_... أو ghp_..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
               <button type="button" id="testGithubTokenBtn" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-amber-300 text-xs font-bold shrink-0 cursor-pointer">اختبار الاتصال</button>
             </div>
             <p id="githubTokenTestResult" class="hidden text-[11px] font-semibold"></p>

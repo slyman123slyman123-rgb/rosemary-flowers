@@ -51,3 +51,24 @@
 .rm-noop {
   display: none;
 }
+/* Fix mobile horizontal overflow/zoom inside admin merchant modal */
+#merchantModal,
+#merchantModal > div,
+#merchantModal form,
+#merchantModal section,
+#merchantModal .grid > *,
+#merchantModal .flex > * {
+  min-width: 0;
+  max-width: 100%;
+}
+#merchantModal input:not([type="checkbox"]):not([type="radio"]),
+#merchantModal select,
+#merchantModal textarea {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+#merchantModal select {
+  text-overflow: ellipsis;
+}
