@@ -346,26 +346,48 @@ function escapeHtml(str) {
           const upRes = await fetch(imgApiUrl, { method: 'PUT', headers, body: JSON.stringify(imgBody) });
           if (!upRes.ok) throw new Error(`IMAGE_PUT ${relPath} HTTP ${upRes.status}`);
           item.image = relPath;
+          // Save immediately so a later network drop never re-uploads this image
+          try {
+            if (prefix === 'prod') saveProducts();
+            else if (prefix.startsWith('flw-')) saveFlowers();
+            else savePromoCodes();
+          } catch (_) {}
           return true;
         };
         let uploadedImgCount = 0;
+        let failedImages = [];
         for (let i = 0; i < (state.products || []).length; i++) {
-          if (await uploadImageIfBase64(state.products[i], 'prod', i + 1)) uploadedImgCount++;
+          try {
+            if (await uploadImageIfBase64(state.products[i], 'prod', i + 1)) uploadedImgCount++;
+          } catch (imgErr) {
+            failedImages.push(state.products[i]?.id || `prod-${i+1}`);
+            console.error('Image upload failed:', imgErr);
+          }
         }
         for (const tabKey of ['natural', 'artificial', 'wedding']) {
           const arr = (state.flowers && state.flowers[tabKey]) || [];
           for (let i = 0; i < arr.length; i++) {
-            if (await uploadImageIfBase64(arr[i], `flw-${tabKey}`, i + 1)) uploadedImgCount++;
+            try {
+              if (await uploadImageIfBase64(arr[i], `flw-${tabKey}`, i + 1)) uploadedImgCount++;
+            } catch (imgErr) {
+              failedImages.push(arr[i]?.id || `flw-${tabKey}-${i+1}`);
+              console.error('Image upload failed:', imgErr);
+            }
           }
         }
         for (let i = 0; i < (state.bouquetPresets || []).length; i++) {
-          if (await uploadImageIfBase64(state.bouquetPresets[i], 'preset', i + 1)) uploadedImgCount++;
+          try {
+            if (await uploadImageIfBase64(state.bouquetPresets[i], 'preset', i + 1)) uploadedImgCount++;
+          } catch (imgErr) {
+            failedImages.push(state.bouquetPresets[i]?.id || `preset-${i+1}`);
+            console.error('Image upload failed:', imgErr);
+          }
         }
         if (uploadedImgCount > 0) {
-          saveProducts();
-          saveFlowers();
-          savePromoCodes();
           renderMerchantLists();
+        }
+        if (failedImages.length > 0) {
+          throw new Error(`فشل رفع صورة (${failedImages[0]}) — أعد الضغط على نشر الآن`);
         }
         const body = {
           message: 'تحديث بيانات متجر أزهار رووز ميري',

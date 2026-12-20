@@ -746,7 +746,32 @@ function escapeHtml(str) {
     if (window.lucide) lucide.createIcons();
     }
 
+
+    function updateNaturalPromoBadge() {
+      const tab = document.getElementById('tabNatural');
+      if (!tab) return;
+      const hasActivePromo = Array.isArray(state.promoCodes) && state.promoCodes.some((p) => {
+        if (!p || p.active === false) return false;
+        if (p.expiresAt && Date.now() > Number(p.expiresAt)) return false;
+        if (p.duration === 'once' && typeof isPromoUsed === 'function' && isPromoUsed(p)) return false;
+        return Number(p.percent) > 0;
+      });
+      let badge = document.getElementById('naturalPromoTabBadge');
+      if (hasActivePromo) {
+        if (!badge) {
+          badge = document.createElement('span');
+          badge.id = 'naturalPromoTabBadge';
+          badge.className = 'inline-block mr-1.5 px-1.5 py-0.5 rounded-full bg-emerald-500 text-zinc-950 text-[10px] font-extrabold leading-none align-middle';
+          badge.textContent = 'كود خصم';
+          tab.appendChild(badge);
+        }
+      } else if (badge) {
+        badge.remove();
+      }
+    }
+
     function renderBuilderFlowers() {
+      updateNaturalPromoBadge();
       document.getElementById('builderNaturalNote')?.classList.toggle('hidden', state.builderTab !== 'natural');
       const grid = document.getElementById('flowersGrid');
       const tabArt = document.getElementById('tabArtificial');
@@ -1694,6 +1719,8 @@ function escapeHtml(str) {
       const presetTab = inferPresetTab(preset) || state.builderTab || 'natural';
       let targetTab = presetTab;
       const groups = [presetTab];
+      const skippedOutOfStock = [];
+      let addedAny = false;
       preset.rules.forEach((r) => {
         const want = normalizeArText(r.flowerName || r.name || '');
         const qty = Math.max(1, Number(r.qty ?? r.count) || 1);
@@ -1721,10 +1748,25 @@ function escapeHtml(str) {
           }
         }
         if (matched) {
-          state.builderCounts[matched.id] = qty;
-          if (!targetTab) targetTab = matchedGrp;
+          if (hasLimitedStock(matched) && Number(matched.stock) <= 0) {
+            skippedOutOfStock.push(autoCorrectArabic(matched.name));
+          } else {
+            const safeQty = hasLimitedStock(matched) ? Math.min(qty, Math.max(0, Number(matched.stock))) : qty;
+            if (safeQty > 0) {
+              state.builderCounts[matched.id] = safeQty;
+              addedAny = true;
+              if (!targetTab) targetTab = matchedGrp;
+            }
+          }
         }
       });
+      if (skippedOutOfStock.length > 0) {
+        if (!addedAny) {
+          showToast(`عذراً، هذه الباقة تتضمن وروداً نافدة حالياً: ${skippedOutOfStock.join('، ')}.`);
+        } else {
+          showToast(`تم تخطي الأصناف النافدة حالياً من المعاينة: ${skippedOutOfStock.join('، ')}.`);
+        }
+      }
       if (preset.wrapColor) {
         state.selectedWrap = preset.wrapColor;
         const wrapInp = document.getElementById('customWrapInput');

@@ -719,10 +719,10 @@
                   <span>تحديد موقعي الآن</span>
                 </button>
                 <a href="https://www.google.com/maps/@32.633,36.183,14z" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-[11px] font-bold text-zinc-200">
-                  <span>تحديد من خرائط جوجل ↗</span>
+                  <span>تحديد من خرائط Google ↗</span>
                 </a>
               </div>
-              <input id="manualCustomerLocationInput" aria-label="رابط الموقع على خرائط جوجل" type="url" dir="ltr" placeholder="أو الصق رابط موقعك من خرائط جوجل هنا (اختياري)" class="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-[11px] text-white" />
+              <input id="manualCustomerLocationInput" aria-label="رابط الموقع على خرائط Google" type="url" dir="ltr" placeholder="أو الصق رابط موقعك من خرائط Google هنا (اختياري)" class="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-[11px] text-white" />
             </div>
           </div>
           <div>
@@ -740,15 +740,15 @@
           💳 يُعتمد الطلب ويبدأ التنسيق فور إرسال إشعار الدفع عبر شام كاش على واتساب.
         </div>
         <div>
-          <label for="customerAddress" class="block text-xs font-bold text-zinc-300 mb-1.5">العنوان / أو اضغط خرائط قوقل وانسخ رابط الموقع</label>
-          <input id="customerAddress" type="text" placeholder="الحي، المعلم القريب، أو الصق رابط خرائط قوقل" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
+          <label for="customerAddress" class="block text-xs font-bold text-zinc-300 mb-1.5">العنوان / أو اضغط خرائط Google وانسخ رابط الموقع</label>
+          <input id="customerAddress" type="text" placeholder="الحي، المعلم القريب، أو الصق رابط خرائط Google" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
           <div class="mt-2 flex items-center gap-2 flex-wrap">
             <button id="getLocationBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-amber-500/35 text-xs font-bold text-amber-300 transition-colors cursor-pointer">
               <i data-lucide="locate-fixed" class="w-3.5 h-3.5"></i>
               <span>تحديد موقعي الفوري</span>
             </button>
             <a href="https://www.google.com/maps/@32.633,36.183,14z" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-[11px] font-bold text-zinc-300">
-              <span>خرائط جوجل ↗</span>
+              <span>خرائط Google ↗</span>
             </a>
             <button id="clearLocationBtn" type="button" class="hidden px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-xs font-bold text-rose-400 cursor-pointer">إزالة الموقع</button>
             <span id="locationStatus" class="text-[11px] text-emerald-400 font-semibold hidden"></span>
@@ -758,7 +758,7 @@
             <p class="text-[11px] leading-relaxed text-zinc-300">لتفعيلها فوراً دون الخروج: اضغط على أيقونة الإعدادات (أو القفل 🔒) بجانب رابط الموقع في أعلى المتصفح ← الأذونات ← الموقع الجغرافي ← <strong class="text-white">سماح</strong>، ثم اضغط إعادة المحاولة.</p>
             <div class="flex flex-wrap items-center gap-2 pt-0.5">
               <button id="retryGeoPermBtn" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-[11px] cursor-pointer">أعد المحاولة الآن</button>
-              <a href="https://www.google.com/maps/@32.633,36.183,14z" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 font-bold text-[11px]">فتح خرائط جوجل ↗</a>
+              <a href="https://www.google.com/maps/@32.633,36.183,14z" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 font-bold text-[11px]">فتح خرائط Google ↗</a>
             </div>
           </div>
         </div>
@@ -1014,7 +1014,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
 <script>
     // Clear saved customer data (#20)
     (function bindClearSavedData() {
