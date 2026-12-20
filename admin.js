@@ -2255,6 +2255,8 @@ function escapeHtml(str) {
 
     // Safe no-op stubs for customer-only renderers
     function renderCatalog() {}
+    function renderCategoryFilters() {}
+    function tryOpenProductFromUrl() {}
     function renderFlowers() {}
     function renderBuilderFlowers() {}
     function renderCart() {}
