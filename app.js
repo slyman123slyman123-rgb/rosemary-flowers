@@ -891,6 +891,11 @@ function escapeHtml(str) {
       if (promo.expiresAt && Date.now() > Number(promo.expiresAt)) {
         return { valid: false, reason: 'انتهت صلاحية هذا الكود.' };
       }
+      const { selected: selForPromo } = getBuilderSummaryData();
+      const naturalSubtotal = selForPromo.filter((s) => s._tab === 'natural').reduce((sum, s) => sum + s.lineTotal, 0);
+      if (state.builderTab !== 'natural' || naturalSubtotal <= 0) {
+        return { valid: false, reason: 'كود الخصم مخصص فقط لقسم «ورد طبيعي فاخر» في صمم باقتك.' };
+      }
       if (promo.duration === 'once' && isPromoUsed(promo)) {
         return { valid: false, reason: 'تم استخدام هذا الكود مسبقاً (صالح لمرة واحدة فقط).' };
       }
@@ -1089,17 +1094,21 @@ function escapeHtml(str) {
       countEl.textContent = formatRoseWord(totalCount);
       wrapEl.textContent = state.selectedWrap.trim() || '—';
 
+      const naturalTotal = selected.filter((s) => s._tab === 'natural').reduce((sum, s) => sum + s.lineTotal, 0);
+      const hasOtherTabs = selected.some((s) => s._tab !== 'natural');
       if (promoBox) {
-        promoBox.classList.toggle('hidden', totalCount === 0);
+        promoBox.classList.toggle('hidden', totalCount === 0 || state.builderTab !== 'natural');
       }
 
       const check = validateBuilderPromo(state.builderPromoCode);
-      if (totalCount > 0 && check.valid) {
+      if (totalCount > 0 && check.valid && naturalTotal > 0) {
         const pct = Number(check.promo.percent) || 0;
-        const discounted = Math.max(0, Math.round(totalPrice * (1 - pct / 100)));
+        const discountAmt = Math.round(naturalTotal * (pct / 100));
+        const discounted = Math.max(0, totalPrice - discountAmt);
         priceEl.innerHTML = `<span class="inline-flex flex-col items-end"><span class="text-xs text-zinc-400 line-through">${formatPrice(totalPrice)}</span><span>${formatPriceHtml(discounted)}</span></span>`;
         if (promoStatus) {
-          promoStatus.textContent = `تم تطبيق كود ${check.promo.code} (حسم ${pct}%): المجموع ${formatPrice(totalPrice)} — بعد الحسم ${formatPrice(discounted)}`;
+          const scopeLabel = hasOtherTabs ? ' (على الورد الطبيعي فقط)' : '';
+          promoStatus.textContent = `تم تطبيق كود ${check.promo.code} (حسم ${pct}%)${scopeLabel}: المجموع ${formatPrice(totalPrice)} — بعد الحسم ${formatPrice(discounted)}`;
           promoStatus.className = 'text-xs font-bold text-emerald-400';
           promoStatus.classList.remove('hidden');
         }
@@ -1163,12 +1172,14 @@ function escapeHtml(str) {
         state.giftCardEnabled && state.giftMessage.trim() ? `رسالة الإهداء: "${state.giftMessage.trim()}"` : ''
       ].filter(Boolean).join(' | ');
 
+      const naturalTotalForItem = selected.filter((s) => s._tab === 'natural').reduce((sum, s) => sum + s.lineTotal, 0);
       const check = validateBuilderPromo(state.builderPromoCode);
       let finalPrice = totalPrice;
       let promoInfo = null;
-      if (check.valid) {
+      if (check.valid && naturalTotalForItem > 0) {
         const pct = Number(check.promo.percent) || 0;
-        finalPrice = Math.max(0, Math.round(totalPrice * (1 - pct / 100)));
+        const discountAmt = Math.round(naturalTotalForItem * (pct / 100));
+        finalPrice = Math.max(0, totalPrice - discountAmt);
         promoInfo = {
           code: check.promo.code,
           percent: pct,
@@ -1617,10 +1628,15 @@ function escapeHtml(str) {
     function setBuilderTab(tab) {
       const prevTab = state.builderTab;
       if (prevTab && prevTab !== tab) {
-        const prevIds = new Set((state.flowers[prevTab] || []).map((f) => String(f.id)));
-        const hasPrevItems = Object.entries(state.builderCounts || {}).some(([id, cnt]) => Number(cnt) > 0 && prevIds.has(String(id)));
-        if (hasPrevItems) {
-          showToast('ملاحظة: لديك ورود مضافة من القسم السابق في ملخص الباقة.');
+        const hasAnyItems = Object.values(state.builderCounts || {}).some((cnt) => Number(cnt) > 0);
+        const hadPromo = Boolean(state.builderPromoCode);
+        state.builderCounts = {};
+        state.builderPromoCode = '';
+        const bPromoInput = document.getElementById('builderPromoInput');
+        if (bPromoInput) bPromoInput.value = '';
+        if (hasAnyItems || hadPromo) {
+          const tabNames = { natural: 'ورد طبيعي فاخر', artificial: 'ورد صناعي فخم', wedding: 'صممي مسكة العرس' };
+          showToast(`تم تصفير العداد للبدء من جديد في قسم «${tabNames[tab] || tab}».`);
         }
       }
       state.builderTab = tab;
@@ -1744,6 +1760,10 @@ function escapeHtml(str) {
       const dec = e.target.closest('[data-flower-dec]');
       if (inc) {
         const id = inc.getAttribute('data-flower-inc');
+        const currentTabIds = new Set((state.flowers[state.builderTab] || []).map((f) => String(f.id)));
+        Object.keys(state.builderCounts || {}).forEach((k) => {
+          if (!currentTabIds.has(String(k))) delete state.builderCounts[k];
+        });
         const flower = getAllFlowers().find((f) => String(f.id) === String(id));
         const nextQty = (state.builderCounts[id] || 0) + 1;
         if (flower && hasLimitedStock(flower) && nextQty > Number(flower.stock)) {
