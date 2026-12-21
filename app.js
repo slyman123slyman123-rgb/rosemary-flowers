@@ -39,11 +39,19 @@ function escapeHtml(str) {
     const CATEGORY_LABELS = {
       natural: 'ورد طبيعي',
       artificial: 'ورد صناعي',
+      chocolate: 'باقات شوكولاتة',
       occasions: 'مناسبات',
       bridal: 'مسكات عروس',
       gifts: 'هدايا وشوكولاتة',
       birthdays: 'أعياد ميلاد'
     };
+    const SHELF_ORDER = ['natural', 'artificial', 'chocolate', 'gifts', 'occasions', 'bridal', 'birthdays'];
+    let catalogVisibleLimit = 8;
+
+    function isChocolateProduct(p) {
+      const text = `${p?.name || ''} ${p?.description || ''}`.toLowerCase();
+      return /شوكلا|شكلا|شوكولات|كتكات|كاندي|نوتيلا/.test(text);
+    }
     let isCatalogLoading = true;
 
     const state = {
@@ -490,6 +498,7 @@ function escapeHtml(str) {
       const counts = {};
       state.products.forEach((p) => {
         counts[p.category] = (counts[p.category] || 0) + 1;
+        if (isChocolateProduct(p)) counts.chocolate = (counts.chocolate || 0) + 1;
       });
       container.querySelectorAll('[data-cat]').forEach((btn) => {
         const cat = btn.getAttribute('data-cat');
@@ -689,25 +698,101 @@ function escapeHtml(str) {
       return { lowMax, midMax };
     }
 
+    function setActiveCatalogCategory(cat, shouldScroll = false) {
+      state.activeCategory = cat || 'all';
+      catalogVisibleLimit = 8;
+      document.querySelectorAll('.cat-btn').forEach((b) => {
+        const wasHidden = b.classList.contains('hidden');
+        const isCurrent = b.getAttribute('data-cat') === state.activeCategory;
+        b.className = isCurrent
+          ? 'cat-btn whitespace-nowrap shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-zinc-950 transition-colors cursor-pointer'
+          : 'cat-btn whitespace-nowrap shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500/40 transition-colors cursor-pointer';
+        if (wasHidden) b.classList.add('hidden');
+      });
+      renderCategoryFilters();
+      renderCatalog();
+      if (shouldScroll) {
+        document.getElementById('categoryFilters')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
     function renderCatalog() {
       document.getElementById('catalogNaturalNote')?.classList.toggle('hidden', state.activeCategory !== 'natural');
       const grid = document.getElementById('catalogGrid');
       const empty = document.getElementById('catalogEmpty');
+      const moreWrap = document.getElementById('catalogShowMoreWrap');
+      const moreBtn = document.getElementById('catalogShowMoreBtn');
       const q = state.searchQuery.trim().toLowerCase();
 
       const featuredIds = renderFeaturedLarge();
 
       if (isCatalogLoading && state.products.length === 0) {
         grid.innerHTML = '';
+        if (moreWrap) moreWrap.classList.add('hidden');
         empty.classList.remove('hidden');
         empty.innerHTML = '<span class="inline-flex items-center gap-2"><span class="w-4 h-4 border-2 border-amber-400 border-t-transparent rounded-full animate-spin"></span><span>جاري تحميل الباقات...</span></span>';
         return;
       }
 
+      const isShelfMode = state.activeCategory === 'all' && !q && (!state.budgetFilter || state.budgetFilter === 'all') && state.sortBy === 'default';
+      updateFavoritesFilterCount();
+
+      if (isShelfMode) {
+        if (moreWrap) moreWrap.classList.add('hidden');
+        const shelves = [];
+        SHELF_ORDER.forEach((catKey) => {
+          const items = state.products.filter((p) => {
+            if (catKey === 'chocolate') return isChocolateProduct(p);
+            return p.category === catKey;
+          });
+          if (!items.length) return;
+          const preview = items.slice(0, 4);
+          const remaining = items.length - preview.length;
+          shelves.push(`
+            <div class="space-y-3.5">
+              <div class="flex items-center justify-between gap-3 border-b border-zinc-800/80 pb-2.5">
+                <div class="flex items-center gap-2">
+                  <h3 class="text-base sm:text-lg font-extrabold text-white">${CATEGORY_LABELS[catKey] || catKey}</h3>
+                  <span class="px-2 py-0.5 rounded-full bg-zinc-900 border border-zinc-800 text-[11px] font-bold text-zinc-400">${items.length}</span>
+                </div>
+                <button type="button" data-view-cat="${catKey}" class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-extrabold transition-colors cursor-pointer whitespace-nowrap">
+                  ${remaining > 0 ? `عرض الكل (${items.length})` : 'تصفح القسم'}
+                </button>
+              </div>
+              <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+                ${preview.map((p) => renderProductCard({ ...p, name: getDisplayProductName(p) }, false)).join('')}
+              </div>
+            </div>
+          `);
+        });
+        if (!shelves.length) {
+          grid.className = 'grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6';
+          grid.innerHTML = '';
+          empty.classList.remove('hidden');
+          empty.textContent = 'لا توجد منتجات مضافة حالياً.';
+          return;
+        }
+        empty.classList.add('hidden');
+        grid.className = 'space-y-10';
+        grid.innerHTML = shelves.join('');
+        if (typeof syncSocialLinks === 'function') syncSocialLinks();
+        setTimeout(trackHiddenVisitorCounts, 1200);
+        setTimeout(() => hydrateVisibleLikeCounts(state.products), 650);
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      grid.className = 'grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6';
       const { lowMax, midMax } = getBudgetBounds();
       let filtered = state.products.filter((p) => {
         if (featuredIds.includes(p.id) && state.products.length > featuredIds.length) return false;
-        const matchCat = state.activeCategory === 'all' ? true : state.activeCategory === 'favorites' ? likedProductsSet.has(String(p.id)) : p.category === state.activeCategory;
+        const matchCat = state.activeCategory === 'all'
+          ? true
+          : state.activeCategory === 'favorites'
+            ? likedProductsSet.has(String(p.id))
+            : state.activeCategory === 'chocolate'
+              ? isChocolateProduct(p)
+              : p.category === state.activeCategory;
         const dispName = getDisplayProductName(p).toLowerCase();
         const d = autoCorrectArabic(p.description).toLowerCase();
         const matchQ = !q || dispName.includes(q) || d.includes(q) || (p.name || '').toLowerCase().includes(q);
@@ -727,9 +812,9 @@ function escapeHtml(str) {
         filtered = [...filtered].sort((a, b) => Number(likeCountsCache[String(b.id)] || 0) - Number(likeCountsCache[String(a.id)] || 0));
       }
 
-      updateFavoritesFilterCount();
       if (!filtered.length) {
         grid.innerHTML = '';
+        if (moreWrap) moreWrap.classList.add('hidden');
         empty.classList.remove('hidden');
         empty.textContent = state.activeCategory === 'favorites'
           ? 'لم تقم بإضافة أي باقة إلى المفضلة بعد. اضغط على أيقونة القلب لحفظ باقاتك المفضلة.'
@@ -739,11 +824,21 @@ function escapeHtml(str) {
         return;
       }
       empty.classList.add('hidden');
-      grid.innerHTML = filtered.map((p) => renderProductCard({ ...p, name: getDisplayProductName(p) }, false)).join('');
+      const visible = filtered.slice(0, catalogVisibleLimit);
+      const remaining = filtered.length - visible.length;
+      grid.innerHTML = visible.map((p) => renderProductCard({ ...p, name: getDisplayProductName(p) }, false)).join('');
+      if (moreWrap && moreBtn) {
+        if (remaining > 0) {
+          moreBtn.textContent = `عرض المزيد (متبقي ${remaining})`;
+          moreWrap.classList.remove('hidden');
+        } else {
+          moreWrap.classList.add('hidden');
+        }
+      }
       if (typeof syncSocialLinks === 'function') syncSocialLinks();
-    setTimeout(trackHiddenVisitorCounts, 1200);
+      setTimeout(trackHiddenVisitorCounts, 1200);
       setTimeout(() => hydrateVisibleLikeCounts(state.products), 650);
-    if (window.lucide) lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
     }
 
 
@@ -1573,16 +1668,11 @@ function escapeHtml(str) {
     document.getElementById('categoryFilters').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-cat]');
       if (!btn) return;
-      state.activeCategory = btn.getAttribute('data-cat');
-      document.querySelectorAll('.cat-btn').forEach((b) => {
-        const wasHidden = b.classList.contains('hidden');
-        const isCurrent = b.getAttribute('data-cat') === state.activeCategory;
-        b.className = isCurrent
-          ? 'cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-zinc-950 transition-colors cursor-pointer'
-          : 'cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500/40 transition-colors cursor-pointer';
-        if (wasHidden) b.classList.add('hidden');
-      });
-      renderCategoryFilters();
+      setActiveCatalogCategory(btn.getAttribute('data-cat'), false);
+    });
+
+    document.getElementById('catalogShowMoreBtn')?.addEventListener('click', () => {
+      catalogVisibleLimit += 8;
       renderCatalog();
     });
 
@@ -1606,6 +1696,11 @@ function escapeHtml(str) {
     });
 
     function handleCatalogCardClick(e) {
+      const viewCatBtn = e.target.closest('[data-view-cat]');
+      if (viewCatBtn) {
+        setActiveCatalogCategory(viewCatBtn.getAttribute('data-view-cat'), true);
+        return;
+      }
       const btn = e.target.closest('[data-action]');
       if (!btn) return;
       const action = btn.getAttribute('data-action');
@@ -1708,11 +1803,17 @@ function escapeHtml(str) {
         : (Array.isArray(state.bouquetPresets) ? state.bouquetPresets : []).filter((p) => p && Array.isArray(p.rules) && p.rules.length);
       const preset = presets[_presetHintIdx] || presets[0];
       if (!preset) {
-        showToast('لا توجد باقات معاينة مضافة حالياً.');
+        showToast('لا توجد باقات معاينة متوفرة بالكامل حالياً.');
+        if (typeof updateBuilderPresetHint === 'function') updateBuilderPresetHint(false);
+        return;
+      }
+      const presetTab = inferPresetTab(preset) || state.builderTab || 'natural';
+      if (typeof isPresetFullyAvailable === 'function' && !isPresetFullyAvailable(preset, presetTab)) {
+        showToast('عذراً، هذه الباقة تتضمن صنفاً غير متوفر حالياً.');
+        if (typeof updateBuilderPresetHint === 'function') updateBuilderPresetHint(false);
         return;
       }
       state.builderCounts = {};
-      const presetTab = inferPresetTab(preset) || state.builderTab || 'natural';
       let targetTab = presetTab;
       const groups = [presetTab];
       const skippedOutOfStock = [];
@@ -2795,30 +2896,61 @@ function escapeHtml(str) {
       return `💡 للمعاينة: ${titlePrefix}جرّب اختيار ${rulesStr}${wrapStr} لتشاهد معاينة حقيقية للباقة.`;
     }
 
+    function matchFlowerForPresetRule(rule, tab) {
+      const want = normalizeArText(rule?.flowerName || rule?.name || '');
+      if (!want) return null;
+      const list = (state.flowers && state.flowers[tab]) ? state.flowers[tab] : [];
+      const exact = list.find((f) => normalizeArText(f.name) === want);
+      if (exact) return exact;
+      return list.find((f) => normalizeArText(f.name).includes(want) || want.includes(normalizeArText(f.name))) || null;
+    }
+
+    function isPresetFullyAvailable(preset, tab) {
+      if (!preset || !Array.isArray(preset.rules) || !preset.rules.length) return false;
+      const targetTab = inferPresetTab(preset) || tab || state.builderTab || 'natural';
+      return preset.rules.every((r) => {
+        const matched = matchFlowerForPresetRule(r, targetTab);
+        if (!matched) return false;
+        if (hasLimitedStock(matched) && Number(matched.stock) <= 0) return false;
+        return true;
+      });
+    }
+
     function getPresetsForTab(tab) {
       const all = (Array.isArray(state.bouquetPresets) ? state.bouquetPresets : []).filter((p) => p && Array.isArray(p.rules) && p.rules.length);
-      if (!tab || !all.length) return all;
-      const byTab = all.filter((p) => inferPresetTab(p) === tab);
-      if (byTab.length) return byTab;
-      const tabFlowers = (state.flowers && state.flowers[tab]) ? state.flowers[tab] : [];
-      const tabNames = tabFlowers.map((f) => normalizeArText(f.name));
-      const matched = all.filter((p) => {
-        const pTab = inferPresetTab(p);
-        if (pTab && pTab !== tab) return false;
-        const firstWant = normalizeArText(p.rules[0]?.flowerName || p.rules[0]?.name || '');
-        if (!firstWant) return false;
-        return tabNames.some((n) => n === firstWant || n.includes(firstWant) || firstWant.includes(n));
-      });
-      return matched.length ? matched : all;
+      if (!all.length) return [];
+      let candidates = all;
+      if (tab) {
+        const byTab = all.filter((p) => inferPresetTab(p) === tab);
+        if (byTab.length) {
+          candidates = byTab;
+        } else {
+          const tabFlowers = (state.flowers && state.flowers[tab]) ? state.flowers[tab] : [];
+          const tabNames = tabFlowers.map((f) => normalizeArText(f.name));
+          candidates = all.filter((p) => {
+            const pTab = inferPresetTab(p);
+            if (pTab && pTab !== tab) return false;
+            const firstWant = normalizeArText(p.rules[0]?.flowerName || p.rules[0]?.name || '');
+            if (!firstWant) return false;
+            return tabNames.some((n) => n === firstWant || n.includes(firstWant) || firstWant.includes(n));
+          });
+        }
+      }
+      return candidates.filter((p) => isPresetFullyAvailable(p, tab));
     }
 
     let _presetFadeTimer = null;
     function updateBuilderPresetHint(animate = false) {
       const el = document.getElementById('builderPresetHintText');
       if (!el) return;
+      const bannerEl = el.parentElement;
       if (_presetFadeTimer) { clearTimeout(_presetFadeTimer); _presetFadeTimer = null; }
       const presets = getPresetsForTab(state.builderTab);
-      if (!presets.length) return;
+      if (!presets.length) {
+        if (bannerEl) bannerEl.classList.add('hidden');
+        return;
+      }
+      if (bannerEl) bannerEl.classList.remove('hidden');
       if (_presetHintIdx >= presets.length) _presetHintIdx = 0;
       const html = formatPresetHintHtml(presets[_presetHintIdx]);
       if (!html) { el.style.opacity = '1'; return; }

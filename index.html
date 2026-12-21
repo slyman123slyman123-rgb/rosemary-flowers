@@ -244,16 +244,7 @@
                 <i data-lucide="chevron-down" class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
               </div>
             </div>
-            <div id="categoryFilters" class="flex flex-wrap items-center gap-2">
-              <button type="button" data-cat="all" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-zinc-950 transition-colors cursor-pointer">الكل</button>
-              <button type="button" data-cat="artificial" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500/40 transition-colors cursor-pointer">ورد صناعي</button>
-              <button type="button" data-cat="natural" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500/40 transition-colors cursor-pointer">ورد طبيعي</button>
-              <button type="button" data-cat="occasions" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500/40 transition-colors cursor-pointer">مناسبات</button>
-              <button type="button" data-cat="bridal" class="cat-btn hidden px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500/40 transition-colors cursor-pointer">مسكات عروس</button>
-              <button type="button" data-cat="gifts" class="cat-btn hidden px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500/40 transition-colors cursor-pointer">هدايا وشوكولاتة</button>
-              <button type="button" data-cat="birthdays" class="cat-btn hidden px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500/40 transition-colors cursor-pointer">أعياد ميلاد</button>
-              <button type="button" data-cat="favorites" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-900 text-zinc-200 border border-zinc-700 hover:border-rose-500/50 transition-colors cursor-pointer inline-flex items-center gap-1.5"><span>مفضلاتي</span><span class="text-rose-400">♥</span><span id="favoritesFilterCount" class="text-[11px] opacity-80"></span></button>
-            </div>
+
             <div id="budgetFilters" class="flex flex-wrap items-center gap-2">
               <span class="text-[11px] font-bold text-zinc-400 ml-1">حسب الميزانية:</span>
               <button type="button" data-budget="all" class="budget-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 transition-colors cursor-pointer">كل الأسعار</button>
@@ -261,6 +252,21 @@
               <button type="button" data-budget="mid" class="budget-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500/40 transition-colors cursor-pointer">باقات متوسطة</button>
               <button type="button" data-budget="high" class="budget-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500/40 transition-colors cursor-pointer">باقات فاخرة</button>
             </div>
+          </div>
+        </div>
+
+        <!-- Sticky Horizontal Category Bar -->
+        <div class="sticky top-[64px] z-30 -mx-4 px-4 sm:mx-0 sm:px-0 py-2.5 mb-6 bg-[#0b0b0d]/95 backdrop-blur-md border-b border-zinc-900/90">
+          <div id="categoryFilters" class="flex items-center gap-2 overflow-x-auto pb-0.5" style="scrollbar-width: none; -ms-overflow-style: none;">
+            <button type="button" data-cat="all" class="cat-btn whitespace-nowrap shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-zinc-950 transition-colors cursor-pointer">الكل</button>
+            <button type="button" data-cat="natural" class="cat-btn whitespace-nowrap shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500/40 transition-colors cursor-pointer">ورد طبيعي</button>
+            <button type="button" data-cat="artificial" class="cat-btn whitespace-nowrap shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500/40 transition-colors cursor-pointer">ورد صناعي</button>
+            <button type="button" data-cat="chocolate" class="cat-btn hidden whitespace-nowrap shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500/40 transition-colors cursor-pointer">باقات شوكولاتة</button>
+            <button type="button" data-cat="gifts" class="cat-btn hidden whitespace-nowrap shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500/40 transition-colors cursor-pointer">هدايا وشوكولاتة</button>
+            <button type="button" data-cat="occasions" class="cat-btn whitespace-nowrap shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500/40 transition-colors cursor-pointer">مناسبات</button>
+            <button type="button" data-cat="bridal" class="cat-btn hidden whitespace-nowrap shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500/40 transition-colors cursor-pointer">مسكات عروس</button>
+            <button type="button" data-cat="birthdays" class="cat-btn hidden whitespace-nowrap shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500/40 transition-colors cursor-pointer">أعياد ميلاد</button>
+            <button type="button" data-cat="favorites" class="cat-btn whitespace-nowrap shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-900 text-zinc-200 border border-zinc-700 hover:border-rose-500/50 transition-colors cursor-pointer inline-flex items-center gap-1.5"><span>مفضلاتي</span><span class="text-rose-400">♥</span><span id="favoritesFilterCount" class="text-[11px] opacity-80"></span></button>
           </div>
         </div>
 
@@ -287,6 +293,9 @@
 
         <!-- Product Grid -->
         <div id="catalogGrid" class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6"></div>
+        <div id="catalogShowMoreWrap" class="hidden mt-6 text-center">
+          <button id="catalogShowMoreBtn" type="button" class="px-6 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-amber-500/40 text-amber-300 font-extrabold text-sm transition-colors cursor-pointer">عرض المزيد</button>
+        </div>
         <div id="catalogEmpty" class="hidden text-center py-12 rounded-2xl bg-zinc-900/50 border border-zinc-800 text-zinc-400">
           جاري تحميل الباقات...
         </div>
@@ -1018,7 +1027,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=8"></script>
+  <script src="app.js?v=10"></script>
 <script>
     // Clear saved customer data (#20)
     (function bindClearSavedData() {
