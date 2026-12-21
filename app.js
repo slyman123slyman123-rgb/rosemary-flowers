@@ -1313,14 +1313,10 @@ function escapeHtml(str) {
     function safeOpenExternal(url) {
       if (!url) return;
       try {
-        const a = document.createElement('a');
-        a.href = url;
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-        a.style.display = 'none';
-        document.body.appendChild(a);
-        a.click();
-        setTimeout(() => a.remove(), 100);
+        const win = window.open(url, '_blank', 'noopener,noreferrer');
+        if (!win) {
+          window.location.href = url;
+        }
       } catch (_) {
         window.location.href = url;
       }
@@ -2394,9 +2390,25 @@ function escapeHtml(str) {
       const text = buildOrderSummaryText(name, phone, address, deliveryTime, notes);
       const cleanTargetWa = String(targetWaNumber || '').replace(/[^\d]/g, '');
       if (cleanTargetWa) {
-        const url = `https://wa.me/${cleanTargetWa}?text=${encodeURIComponent(text)}`;
-        safeOpenExternal(url);
-        showToast('جارٍ تحويلك إلى واتساب لإرسال الطلب...');
+        const url = `https://api.whatsapp.com/send?phone=${cleanTargetWa}&text=${encodeURIComponent(text)}`;
+        const fallbackBox = document.getElementById('waDirectFallbackBox');
+        const fallbackLink = document.getElementById('waDirectFallbackLink');
+        if (fallbackBox && fallbackLink) {
+          fallbackLink.href = url;
+          fallbackLink.textContent = `فتح واتساب مباشرة (+${cleanTargetWa})`;
+          fallbackBox.classList.remove('hidden');
+        }
+        try {
+          const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+          if (isMobile) {
+            window.location.href = url;
+          } else {
+            safeOpenExternal(url);
+          }
+        } catch (_) {
+          window.location.href = url;
+        }
+        showToast('جارٍ فتح واتساب لإرسال الطلب... إذا لم يفتح اضغط الرابط أسفل الزر.');
       } else {
         copyTextFallback(text);
         showToast('تم نسخ نص الطلب! أضف رقم الواتساب من إعدادات التاجر.');

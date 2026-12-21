@@ -810,6 +810,10 @@
               <span class="text-[11px] font-semibold text-amber-200/90">🕒 المنسق الثاني متواجد من 11 صباحاً حتى 5 مساءً</span>
             </button>
           </div>
+          <div id="waDirectFallbackBox" class="hidden p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-center space-y-1.5">
+            <p class="text-[11px] text-emerald-200 font-semibold">إذا لم يفتح تطبيق واتساب تلقائياً (بسبب ضعف الشبكة أو حظر المتصفح):</p>
+            <a id="waDirectFallbackLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-500 text-zinc-950 font-extrabold text-xs hover:bg-emerald-400">فتح واتساب مباشرة</a>
+          </div>
         </div>
       </form>
     </div>
@@ -1014,7 +1018,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=8"></script>
 <script>
     // Clear saved customer data (#20)
     (function bindClearSavedData() {
