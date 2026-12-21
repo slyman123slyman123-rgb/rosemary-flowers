@@ -96,16 +96,35 @@
         </div>
 
         <div class="lg:col-span-5">
-          <div class="rounded-3xl overflow-hidden border agri-border bg-zinc-900/60 shadow-2xl">
-            <div class="aspect-video w-full overflow-hidden bg-zinc-900">
-              <img src="images/agri-landscaping.webp" alt="حديقة منزلية منسقة باحترافية" class="w-full h-full object-cover zoomable" data-zoom-title="حديقة منزلية منسقة باحترافية" fetchpriority="high" />
-            </div>
-            <div class="p-4 sm:p-5 space-y-2">
-              <div class="flex items-center justify-between text-xs text-emerald-300 font-bold">
-                <span class="inline-flex items-center gap-1.5"><i data-lucide="calendar-check" class="w-4 h-4"></i><span>توصية الشهر الحالي</span></span>
-                <span id="currentMonthBadge" class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300"></span>
+          <div class="rounded-3xl overflow-hidden border agri-border bg-zinc-900/80 shadow-2xl">
+            <div class="relative aspect-video w-full overflow-hidden bg-zinc-950">
+              <img id="heroSlideImg" src="images/agri-prune-olive.webp" alt="تقليم أشجار الزيتون" class="w-full h-full object-cover transition-opacity duration-300 zoomable" data-zoom-title="الخدمات المتاحة هذا الشهر" fetchpriority="high" />
+              <div class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/80 via-black/30 to-transparent pointer-events-none"></div>
+              <button id="heroSlidePrev" type="button" aria-label="السابق" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/60 hover:bg-black/85 border border-white/15 text-white flex items-center justify-center cursor-pointer">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+              <button id="heroSlideNext" type="button" aria-label="التالي" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/60 hover:bg-black/85 border border-white/15 text-white flex items-center justify-center cursor-pointer">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+              <div class="absolute bottom-2.5 inset-x-3 flex items-center justify-between gap-2">
+                <span id="heroSlideTag" class="px-2.5 py-0.5 rounded-full bg-emerald-500 text-zinc-950 text-[11px] font-black">تقليم الزيتون</span>
+                <div id="heroSlideDots" class="flex items-center gap-1.5"></div>
               </div>
-              <p id="currentMonthTip" class="text-xs sm:text-sm text-zinc-200 leading-relaxed font-semibold"></p>
+            </div>
+            <div class="p-4 sm:p-5 space-y-3">
+              <div class="flex items-center justify-between gap-2 text-xs font-bold">
+                <span class="inline-flex items-center gap-1.5 text-emerald-300"><i data-lucide="calendar-check" class="w-4 h-4"></i><span>خدمات الشهر الحالي</span></span>
+                <span id="currentMonthBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px]"></span>
+              </div>
+              <div class="space-y-1">
+                <h3 id="heroSlideTitle" class="text-sm sm:text-base font-extrabold text-white">تقليم أشجار الزيتون</h3>
+                <p id="heroSlideDesc" class="text-xs text-zinc-300 leading-relaxed">تقليم تربية وإثمار لتهوية الأشجار وتحسين الإنتاج.</p>
+              </div>
+              <div id="currentMonthList" class="grid grid-cols-2 gap-1.5 pt-1 border-t border-zinc-800/80"></div>
+              <a id="heroSlideLink" href="#pruning" class="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 text-xs font-extrabold transition-colors">
+                <span>انتقل إلى تفاصيل القسم</span>
+                <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+              </a>
             </div>
           </div>
         </div>
@@ -499,15 +518,132 @@
         }
       });
 
-      if (tipEl) {
-        const extras = [];
-        if ([11, 12, 1, 2].includes(currentMonth)) extras.push('البذور الشتوية وسوبر فوسفات');
-        if (currentMonth >= 2 && currentMonth <= 5) extras.push('الآزوت وورد الزينة');
-        const list = activeNames.concat(extras);
-        tipEl.textContent = list.length
-          ? 'الخدمات والأنشطة المناسبة الآن: ' + list.join('، ') + '.'
-          : 'تواصل معنا للاستشارة الزراعية وتحديد التسميد والوقاية المناسبة لموسمك.';
+      // Synchronized Auto-Rotating Service Slideshow (image + title + description + quick list)
+      const ALL_SLIDES = [
+        {
+          tag: 'تقليم الزيتون',
+          title: 'تقليم أشجار الزيتون',
+          desc: 'تقليم تربية وإثمار لتهوية الأشجار وزيادة الإنتاج (شهر 11 و 12).',
+          img: 'images/agri-prune-olive.webp',
+          href: '#pruning',
+          months: [11, 12]
+        },
+        {
+          tag: 'تقليم الفواكه',
+          title: 'تقليم اللوزيات والفواكه المثمرة',
+          desc: 'مشمش، دراق، خوخ، توت، كرز، كاكا، جوز، لوز، جانرك، رمان (شهر 12 و 1).',
+          img: 'images/agri-prune-almond.webp',
+          href: '#pruning',
+          months: [12, 1]
+        },
+        {
+          tag: 'التسميد الشتوي',
+          title: 'سوبر فوسفات (يُرش حول الشجرة)',
+          desc: 'يوضع في حوض التربة حول الشجرة في الشتاء لتقوية الجذور والتثبيت.',
+          img: 'images/agri-slide-fertilizer.webp',
+          href: '#fertilizers',
+          months: [11, 12, 1, 2]
+        },
+        {
+          tag: 'البذور الشتوية',
+          title: 'البذور الشتوية ومحاصيلها الطازجة',
+          desc: 'كزبرة، بقدونس، رشاد، خس، سبانخ، جرجير، فجل، فول، بصل.',
+          img: 'images/agri-slide-seeds-harvest.webp',
+          href: '#seeds',
+          months: [10, 11, 12, 1, 2]
+        },
+        {
+          tag: 'تقليم العنب',
+          title: 'تقليم دوالي العنب والحمضيات',
+          desc: 'تهذيب شتوي لدعم التوريق والإزهار المبكر (شهر 2 و 3).',
+          img: 'images/agri-prune-grape.webp',
+          href: '#pruning',
+          months: [2, 3]
+        },
+        {
+          tag: 'تنسيق الحدائق',
+          title: 'زراعة وتنسيق الحدائق المنزلية',
+          desc: 'تخطيط وتنفيذ الحدائق المنزلية وورد الزينة والأشجار المثمرة حسب الطلب.',
+          img: 'images/agri-landscaping.webp',
+          href: '#landscaping',
+          months: [1,2,3,4,5,6,7,8,9,10,11,12]
+        }
+      ];
+      const slides = ALL_SLIDES.filter((s) => s.months.includes(currentMonth));
+      const activeSlides = slides.length ? slides : ALL_SLIDES;
+
+      let slideIdx = 0;
+      const slideImg = document.getElementById('heroSlideImg');
+      const slideTag = document.getElementById('heroSlideTag');
+      const slideTitle = document.getElementById('heroSlideTitle');
+      const slideDesc = document.getElementById('heroSlideDesc');
+      const slideLink = document.getElementById('heroSlideLink');
+      const slideDots = document.getElementById('heroSlideDots');
+      const monthList = document.getElementById('currentMonthList');
+
+      function renderSlide(idx) {
+        if (!activeSlides.length) return;
+        slideIdx = (idx + activeSlides.length) % activeSlides.length;
+        const s = activeSlides[slideIdx];
+        if (slideImg) {
+          slideImg.style.opacity = '0.25';
+          setTimeout(() => {
+            slideImg.src = s.img;
+            slideImg.alt = s.title;
+            slideImg.setAttribute('data-zoom-title', s.title);
+            slideImg.style.opacity = '1';
+          }, 140);
+        }
+        if (slideTag) slideTag.textContent = s.tag;
+        if (slideTitle) slideTitle.textContent = s.title;
+        if (slideDesc) slideDesc.textContent = s.desc;
+        if (slideLink) slideLink.href = s.href;
+        if (slideDots) {
+          slideDots.querySelectorAll('button').forEach((d, i) => {
+            d.className = i === slideIdx
+              ? 'w-5 h-1.5 rounded-full bg-amber-400 transition-all cursor-pointer'
+              : 'w-1.5 h-1.5 rounded-full bg-white/40 hover:bg-white/70 transition-all cursor-pointer';
+          });
+        }
+        if (monthList) {
+          monthList.querySelectorAll('[data-slide-go]').forEach((b, i) => {
+            b.className = i === slideIdx
+              ? 'px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/60 text-emerald-200 text-[11px] font-extrabold text-right truncate cursor-pointer transition-colors'
+              : 'px-2.5 py-1.5 rounded-lg bg-zinc-950/70 border border-zinc-800 text-zinc-400 hover:text-zinc-200 text-[11px] font-bold text-right truncate cursor-pointer transition-colors';
+          });
+        }
       }
+
+      if (slideDots) {
+        slideDots.innerHTML = activeSlides.map((_, i) =>
+          '<button type="button" aria-label="شريحة ' + (i + 1) + '" data-dot="' + i + '" class="w-1.5 h-1.5 rounded-full bg-white/40 cursor-pointer"></button>'
+        ).join('');
+        slideDots.addEventListener('click', (e) => {
+          const b = e.target.closest('[data-dot]');
+          if (b) { renderSlide(Number(b.getAttribute('data-dot'))); restartSlideTimer(); }
+        });
+      }
+      if (monthList) {
+        monthList.innerHTML = activeSlides.map((s, i) =>
+          '<button type="button" data-slide-go="' + i + '" class="px-2.5 py-1.5 rounded-lg bg-zinc-950/70 border border-zinc-800 text-zinc-400 text-[11px] font-bold text-right truncate cursor-pointer">• ' + s.tag + '</button>'
+        ).join('');
+        monthList.addEventListener('click', (e) => {
+          const b = e.target.closest('[data-slide-go]');
+          if (b) { renderSlide(Number(b.getAttribute('data-slide-go'))); restartSlideTimer(); }
+        });
+      }
+      document.getElementById('heroSlidePrev')?.addEventListener('click', () => { renderSlide(slideIdx - 1); restartSlideTimer(); });
+      document.getElementById('heroSlideNext')?.addEventListener('click', () => { renderSlide(slideIdx + 1); restartSlideTimer(); });
+
+      let _slideTimer = null;
+      function restartSlideTimer() {
+        if (_slideTimer) clearInterval(_slideTimer);
+        if (activeSlides.length > 1) {
+          _slideTimer = setInterval(() => renderSlide(slideIdx + 1), 4500);
+        }
+      }
+      renderSlide(0);
+      restartSlideTimer();
 
       // Image zoom modal
       const zoomModal = document.getElementById('imgZoomModal');
