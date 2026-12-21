@@ -1070,7 +1070,7 @@ function escapeHtml(str) {
       monthEl.textContent = '...';
       const sep = scriptUrl.includes('?') ? '&' : '?';
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 8000);
+      const timer = setTimeout(() => ctrl.abort(), 25000);
       try {
         const res = await fetch(`${scriptUrl}${sep}action=stats&t=${Date.now()}`, { cache: 'no-store', signal: ctrl.signal });
         if (!res.ok) throw new Error('HTTP ' + res.status);
