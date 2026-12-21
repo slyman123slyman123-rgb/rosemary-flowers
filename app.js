@@ -2432,6 +2432,31 @@ function escapeHtml(str) {
       copyTextFallback(text);
     });
 
+    function logOrderToSheet(data) {
+      try {
+        const scriptUrl = String(STORE_CONFIG.visitorScriptUrl || '').trim();
+        if (!scriptUrl) return;
+        const sep = scriptUrl.includes('?') ? '&' : '?';
+        const params = new URLSearchParams({
+          action: 'order',
+          name: String(data.name || '').slice(0, 80),
+          phone: String(data.phone || '').slice(0, 30),
+          area: String(data.area || '').slice(0, 60),
+          items: String(data.items || '').slice(0, 400),
+          promo: String(data.promo || '').slice(0, 60),
+          total: String(Math.round(Number(data.total) || 0)),
+          payment: String(data.payment || '').slice(0, 50),
+          code: String(data.code || '').slice(0, 20),
+          target: String(data.target || '').slice(0, 20)
+        });
+        fetch(`${scriptUrl}${sep}${params.toString()}`, {
+          method: 'GET',
+          mode: 'no-cors',
+          keepalive: true
+        }).catch(() => {});
+      } catch (_) {}
+    }
+
     function dispatchCheckoutOrderToWa(targetWaNumber, triggerBtn = null) {
       const nameEl = document.getElementById('customerName');
       const phoneEl = document.getElementById('customerPhone');
@@ -2482,6 +2507,26 @@ function escapeHtml(str) {
 
       saveCustomerProfile();
       const text = buildOrderSummaryText(name, phone, address, deliveryTime, notes);
+      try {
+        const ordItems = state.directOrderItem ? [state.directOrderItem] : state.cart;
+        const origSub = ordItems.reduce((s, i) => s + (i.originalPrice || i.price) * i.qty, 0);
+        const finTot = ordItems.reduce((s, i) => s + i.price * i.qty, 0);
+        const promoUsedStr = ordItems.filter(i => i.promoCode).map(i => `${i.promoCode} (${i.promoPercent}%)`).join(', ');
+        const itemsStr = ordItems.map(i => `${i.name} ×${i.qty}`).join(' | ');
+        const areaStr = (document.getElementById('customerArea')?.value || '').trim();
+        const payStr = (document.getElementById('customerPaymentMethod')?.value || '').trim();
+        logOrderToSheet({
+          name,
+          phone,
+          area: areaStr || address,
+          items: itemsStr,
+          promo: promoUsedStr,
+          total: finTot,
+          payment: payStr,
+          code: computeOrderVerifyCode(ordItems, finTot, origSub),
+          target: String(targetWaNumber || '').replace(/[^\d]/g, '')
+        });
+      } catch (_) {}
       try {
         const orderedItems = state.directOrderItem ? [state.directOrderItem] : state.cart;
         orderedItems.forEach((item) => {
