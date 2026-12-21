@@ -1,3 +1,5 @@
+const LIKE_COUNTER_NAMESPACE = 'rosemary-flowers-daraa';
+
 function escapeHtml(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;')
@@ -969,7 +971,9 @@ function escapeHtml(str) {
       }
       if (counterKey) {
         remoteUsedPromoKeys[counterKey] = true;
-        fetch(`https://api.counterapi.dev/v1/${LIKE_COUNTER_NAMESPACE}/${encodeURIComponent(counterKey)}/up`, { keepalive: true }).catch(() => {});
+        try {
+          fetch(`https://api.counterapi.dev/v1/${LIKE_COUNTER_NAMESPACE}/${encodeURIComponent(counterKey)}/up`, { keepalive: true }).catch(() => {});
+        } catch (_) {}
       }
     }
 
@@ -2476,19 +2480,20 @@ function escapeHtml(str) {
         setTimeout(() => { triggerBtn.disabled = false; }, 3000);
       }
 
-      const orderedItems = state.directOrderItem ? [state.directOrderItem] : state.cart;
-      orderedItems.forEach((item) => {
-        if (item.promoCode && item.promoDuration === 'once') {
-          markPromoUsed(item.promoCode, item.promoKey || '');
-        }
-      });
-      if (state.builderPromoCode) {
-        const usedCheck = validateBuilderPromo(state.builderPromoCode);
-        if (!usedCheck.valid) renderBuilderSummary();
-      }
-
       saveCustomerProfile();
       const text = buildOrderSummaryText(name, phone, address, deliveryTime, notes);
+      try {
+        const orderedItems = state.directOrderItem ? [state.directOrderItem] : state.cart;
+        orderedItems.forEach((item) => {
+          if (item.promoCode && item.promoDuration === 'once') {
+            markPromoUsed(item.promoCode, item.promoKey || '');
+          }
+        });
+        if (state.builderPromoCode) {
+          const usedCheck = validateBuilderPromo(state.builderPromoCode);
+          if (!usedCheck.valid) renderBuilderSummary();
+        }
+      } catch (_) {}
       const cleanTargetWa = String(targetWaNumber || '').replace(/[^\d]/g, '');
       if (cleanTargetWa) {
         const url = `https://api.whatsapp.com/send?phone=${cleanTargetWa}&text=${encodeURIComponent(text)}`;

@@ -1,3 +1,5 @@
+const LIKE_COUNTER_NAMESPACE = 'rosemary-flowers-daraa';
+
 function escapeHtml(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;')
@@ -839,7 +841,9 @@ function escapeHtml(str) {
       }
       if (counterKey) {
         remoteUsedPromoKeys[counterKey] = true;
-        fetch(`https://api.counterapi.dev/v1/${LIKE_COUNTER_NAMESPACE}/${encodeURIComponent(counterKey)}/up`, { keepalive: true }).catch(() => {});
+        try {
+          fetch(`https://api.counterapi.dev/v1/${LIKE_COUNTER_NAMESPACE}/${encodeURIComponent(counterKey)}/up`, { keepalive: true }).catch(() => {});
+        } catch (_) {}
       }
     }
 
