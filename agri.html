@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>المهندس الزراعي محمد سليمان الناصر | أزهار رووز ميري</title>
+  <meta name="description" content="استشارات وخدمات زراعية متكاملة بإشراف المهندس محمد سليمان الناصر — أسمدة، مبيدات زراعية، بذور ومحاصيل شتوية، تقليم أشجار، وزراعة وتنسيق حدائق في صيدا، درعا." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0"></script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background-color: #0b0b0d;
+      color: #f4f4f5;
+      overflow-x: clip;
+    }
+    .gold-border { border-color: rgba(245, 158, 11, 0.25); }
+    .agri-border { border-color: rgba(16, 185, 129, 0.28); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .section-card {
+      background: linear-gradient(180deg, rgba(20, 22, 24, 0.96) 0%, rgba(14, 15, 17, 0.98) 100%);
+    }
+    .zoomable { cursor: zoom-in; }
+    @media (max-width: 640px) {
+      input, select, textarea { font-size: 16px !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-40 bg-[#0b0b0d]/92 backdrop-blur-md border-b border-emerald-500/20">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
+      <a href="#top" class="flex items-center gap-2.5 shrink-0 min-w-0">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-emerald-400 via-emerald-600 to-emerald-800 text-zinc-950 flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0">
+          <i data-lucide="sprout" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+        </div>
+        <div class="min-w-0">
+          <span class="block text-sm sm:text-base font-extrabold text-white truncate">م. محمد سليمان الناصر</span>
+          <span class="block text-[11px] sm:text-xs text-emerald-400/90 truncate">استشارات وخدمات زراعية</span>
+        </div>
+      </a>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="index.html" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-amber-500/35 text-amber-300 text-xs sm:text-sm font-bold transition-colors whitespace-nowrap">
+          <i data-lucide="flower-2" class="w-4 h-4"></i>
+          <span>متجر الزهور</span>
+        </a>
+        <a href="#consult" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs sm:text-sm font-extrabold transition-colors whitespace-nowrap">
+          <i data-lucide="message-circle" class="w-4 h-4"></i>
+          <span>استشارة واتساب</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="flex-1">
+    <!-- Hero -->
+    <section class="relative overflow-hidden border-b border-zinc-900 bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.16),transparent_45%),radial-gradient(circle_at_bottom_left,rgba(245,158,11,0.12),transparent_45%)]">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-5">
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-bold">
+            <i data-lucide="badge-check" class="w-4 h-4"></i>
+            <span>بإشراف المهندس الزراعي • صيدا، درعا</span>
+          </div>
+
+          <h1 class="text-2xl sm:text-4xl font-black text-white leading-tight">
+            المهندس <span class="text-amber-400">محمد سليمان الناصر</span>
+            <span class="block text-emerald-400 text-xl sm:text-2xl font-extrabold mt-2">خبرة زراعية متكاملة لبستانك وحديقتك</span>
+          </h1>
+
+          <p class="text-zinc-300 text-sm sm:text-base leading-relaxed max-w-2xl">
+            نوفر التوجيه الزراعي العلمي واختيار الأسمدة والمبيدات المناسبة لكل إصابة ومرحلة نمو، بالإضافة إلى البذور الشتوية، تقليم الأشجار المثمرة والزيتون والعنب واللوزيات والحمضيات، وزراعة وتنسيق الحدائق المنزلية.
+          </p>
+
+          <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs sm:text-sm font-bold">
+            <i data-lucide="info" class="w-4 h-4 text-amber-400 shrink-0"></i>
+            <span>الأسعار وتفاصيل الكميات تُحدَّد بعد استشارة المهندس الزراعي</span>
+          </div>
+
+          <div class="flex flex-wrap gap-3 pt-1">
+            <a id="heroWaBtn" href="https://api.whatsapp.com/send?phone=963944983055" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition-colors">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              <span>استشارة مباشرة عبر واتساب</span>
+            </a>
+            <a href="#consult" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-bold text-sm transition-colors">
+              <i data-lucide="clipboard-list" class="w-4 h-4 text-amber-400"></i>
+              <span>أرسل طلبك أو حالتك</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <div class="rounded-3xl overflow-hidden border agri-border bg-zinc-900/60 shadow-2xl">
+            <div class="aspect-video w-full overflow-hidden bg-zinc-900">
+              <img src="images/agri-landscaping.webp" alt="حديقة منزلية منسقة باحترافية" class="w-full h-full object-cover zoomable" data-zoom-title="حديقة منزلية منسقة باحترافية" fetchpriority="high" />
+            </div>
+            <div class="p-4 sm:p-5 space-y-2">
+              <div class="flex items-center justify-between text-xs text-emerald-300 font-bold">
+                <span class="inline-flex items-center gap-1.5"><i data-lucide="calendar-check" class="w-4 h-4"></i><span>توصية الشهر الحالي</span></span>
+                <span id="currentMonthBadge" class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300"></span>
+              </div>
+              <p id="currentMonthTip" class="text-xs sm:text-sm text-zinc-200 leading-relaxed font-semibold"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sticky Section Navigation -->
+    <div class="sticky top-16 sm:top-20 z-30 bg-[#0b0b0d]/95 backdrop-blur-md border-b border-zinc-900">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <a href="#fertilizers" class="whitespace-nowrap shrink-0 px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-emerald-500/15 border border-zinc-800 hover:border-emerald-500/40 text-zinc-200 hover:text-emerald-300 text-xs sm:text-sm font-bold transition-colors">الأسمدة والمغذيات</a>
+        <a href="#pesticides" class="whitespace-nowrap shrink-0 px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-emerald-500/15 border border-zinc-800 hover:border-emerald-500/40 text-zinc-200 hover:text-emerald-300 text-xs sm:text-sm font-bold transition-colors">المبيدات الزراعية</a>
+        <a href="#seeds" class="whitespace-nowrap shrink-0 px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-emerald-500/15 border border-zinc-800 hover:border-emerald-500/40 text-zinc-200 hover:text-emerald-300 text-xs sm:text-sm font-bold transition-colors">البذور الشتوية</a>
+        <a href="#landscaping" class="whitespace-nowrap shrink-0 px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-emerald-500/15 border border-zinc-800 hover:border-emerald-500/40 text-zinc-200 hover:text-emerald-300 text-xs sm:text-sm font-bold transition-colors">الحدائق والأشجار</a>
+        <a href="#pruning" class="whitespace-nowrap shrink-0 px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-amber-500/15 border border-zinc-800 hover:border-amber-500/40 text-amber-300 text-xs sm:text-sm font-bold transition-colors">تقويم التقليم</a>
+        <a href="#consult" class="whitespace-nowrap shrink-0 px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs sm:text-sm font-extrabold transition-colors">طلب استشارة</a>
+      </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-12 sm:space-y-16">
+
+      <!-- 1. Fertilizers -->
+      <section id="fertilizers" class="scroll-mt-36 rounded-3xl border agri-border section-card overflow-hidden shadow-xl p-5 sm:p-7 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold text-emerald-400">تغذية متوازنة حسب موسم النبات</span>
+            <h2 class="text-xl sm:text-2xl font-black text-white mt-0.5">الأسمدة والمغذيات النباتية</h2>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-[11px] font-bold">السعر بعد الاستشارة</span>
+        </div>
+
+        <div class="rounded-2xl overflow-hidden border border-zinc-800 bg-zinc-950">
+          <img src="images/agri-fertilizers.webp" alt="دليل تغذية وتسميد أشجار الفاكهة ومكان استفادة الشجرة" class="w-full h-auto object-cover zoomable" data-zoom-title="دليل تغذية وتسميد أشجار الفاكهة" loading="lazy" decoding="async" />
+          <div class="px-3.5 py-2 text-[11px] text-zinc-400 flex items-center justify-between bg-zinc-900/70">
+            <span>اضغط على الصورة لتكبير الدليل</span>
+            <i data-lucide="zoom-in" class="w-3.5 h-3.5 text-amber-400"></i>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div class="p-3.5 rounded-2xl bg-zinc-900/80 border border-zinc-800 space-y-1">
+            <h3 class="text-sm font-extrabold text-white">سوبر فوسفات (تراباً)</h3>
+            <p class="text-xs text-zinc-400 leading-relaxed">يُستخدم للمحاصيل وقت الزراعة وللأشجار المثمرة في فصل الشتاء لتقوية الجذور.</p>
+            <button type="button" data-wa-topic="الأسمدة: سوبر فوسفات (تراباً)" class="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-emerald-400 hover:text-emerald-300 cursor-pointer">
+              <span>استشر عن هذا الصنف</span><i data-lucide="arrow-left" class="w-3 h-3"></i>
+            </button>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-zinc-900/80 border border-zinc-800 space-y-1">
+            <h3 class="text-sm font-extrabold text-white">آزوت (يوريا، نترات، سلفات أمونيوم)</h3>
+            <p class="text-xs text-zinc-400 leading-relaxed">يُستخدم لكافة مراحل نمو النبات في فصل الربيع ومستمر حتى نهاية النمو.</p>
+            <button type="button" data-wa-topic="الأسمدة: آزوت (يوريا / نترات / سلفات أمونيوم)" class="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-emerald-400 hover:text-emerald-300 cursor-pointer">
+              <span>استشر عن هذا الصنف</span><i data-lucide="arrow-left" class="w-3 h-3"></i>
+            </button>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-zinc-900/80 border border-zinc-800 space-y-1">
+            <h3 class="text-sm font-extrabold text-white">سماد متوازن (NPK)</h3>
+            <p class="text-xs text-zinc-400 leading-relaxed">لفترة نمو النبات وحسب حاجة الأشجار والنباتات للعناصر الأساسية.</p>
+            <button type="button" data-wa-topic="الأسمدة: سماد متوازن NPK" class="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-emerald-400 hover:text-emerald-300 cursor-pointer">
+              <span>استشر عن هذا الصنف</span><i data-lucide="arrow-left" class="w-3 h-3"></i>
+            </button>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-zinc-900/80 border border-zinc-800 space-y-1">
+            <h3 class="text-sm font-extrabold text-white">فوسفور عالي (P)</h3>
+            <p class="text-xs text-zinc-400 leading-relaxed">للمساعدة على التزهير وتقوية الجذور والعقد.</p>
+            <button type="button" data-wa-topic="الأسمدة: فوسفور عالي P" class="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-emerald-400 hover:text-emerald-300 cursor-pointer">
+              <span>استشر عن هذا الصنف</span><i data-lucide="arrow-left" class="w-3 h-3"></i>
+            </button>
+          </div>
+
+          <div class="sm:col-span-2 lg:col-span-2 p-3.5 rounded-2xl bg-zinc-900/80 border border-zinc-800 space-y-1">
+            <h3 class="text-sm font-extrabold text-white">بوتاس عالي (K)</h3>
+            <p class="text-xs text-zinc-400 leading-relaxed">للمساعدة على النضج وتحسين حجم وجودة الثمار ورفع تحمل النبات.</p>
+            <button type="button" data-wa-topic="الأسمدة: بوتاس عالي K" class="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-emerald-400 hover:text-emerald-300 cursor-pointer">
+              <span>استشر عن هذا الصنف</span><i data-lucide="arrow-left" class="w-3 h-3"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Pesticides -->
+      <section id="pesticides" class="scroll-mt-36 rounded-3xl border agri-border section-card overflow-hidden shadow-xl p-5 sm:p-7 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold text-emerald-400">مكافحة علمية حسب نوع الإصابة</span>
+            <h2 class="text-xl sm:text-2xl font-black text-white mt-0.5">المبيدات الزراعية</h2>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-[11px] font-bold">السعر بعد التشخيص</span>
+        </div>
+
+        <div class="rounded-2xl overflow-hidden border border-zinc-800 bg-zinc-950">
+          <img src="images/agri-pesticides.webp" alt="دليل تصنيف المبيدات الزراعية واستخداماتها" class="w-full h-auto object-cover zoomable" data-zoom-title="دليل تصنيف المبيدات الزراعية واستخداماتها" loading="lazy" decoding="async" />
+          <div class="px-3.5 py-2 text-[11px] text-zinc-400 flex items-center justify-between bg-zinc-900/70">
+            <span>اضغط على الصورة لتكبير الدليل</span>
+            <i data-lucide="zoom-in" class="w-3.5 h-3.5 text-amber-400"></i>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 leading-relaxed flex items-start gap-2.5">
+          <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+          <span><strong>تنويه مهني:</strong> يتم اختيار المبيد وتحديد الجرعة وموعد الرش حصراً بعد تشخيص الإصابة من قِبل المهندس الزراعي.</span>
+        </div>
+
+        <button type="button" data-wa-topic="استشارة مبيدات وتشخيص إصابة نباتية" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-sm transition-colors cursor-pointer">
+          <i data-lucide="send" class="w-4 h-4"></i>
+          <span>أرسل صورة أو وصف الإصابة للمهندس</span>
+        </button>
+      </section>
+
+      <!-- 3. Winter Seeds & Crops -->
+      <section id="seeds" class="scroll-mt-36 rounded-3xl border agri-border section-card overflow-hidden shadow-xl p-5 sm:p-7 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold text-emerald-400">تشكيلة مختارة للموسم الشتوي</span>
+            <h2 class="text-xl sm:text-2xl font-black text-white mt-0.5">البذور الشتوية</h2>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-[11px] font-bold">السعر بعد الاستشارة</span>
+        </div>
+
+        <div class="rounded-2xl overflow-hidden border border-zinc-800 bg-zinc-950">
+          <img src="images/agri-seeds.webp" alt="خضروات ورقية ومحاصيل شتوية متوفرة كبذور" class="w-full h-auto object-cover zoomable" data-zoom-title="البذور والمحاصيل الشتوية المتوفرة" loading="lazy" decoding="async" />
+          <div class="px-3.5 py-2 text-[11px] text-zinc-400 flex items-center justify-between bg-zinc-900/70">
+            <span>اضغط على الصورة لتكبير الأسماء والصور</span>
+            <i data-lucide="zoom-in" class="w-3.5 h-3.5 text-amber-400"></i>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <span class="px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-bold text-zinc-200">كزبرة</span>
+          <span class="px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-bold text-zinc-200">بقدونس</span>
+          <span class="px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-bold text-zinc-200">رشاد</span>
+          <span class="px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-bold text-zinc-200">خس</span>
+          <span class="px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-bold text-zinc-200">سبانخ</span>
+          <span class="px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-bold text-zinc-200">جرجير</span>
+          <span class="px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-bold text-zinc-200">فجل</span>
+          <span class="px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-bold text-zinc-200">فول</span>
+          <span class="px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-bold text-zinc-200">بصل</span>
+        </div>
+
+        <button type="button" data-wa-topic="طلب واستشارة بذور شتوية" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-sm transition-colors cursor-pointer">
+          <i data-lucide="send" class="w-4 h-4"></i>
+          <span>استفسر عن البذور الشتوية عبر واتساب</span>
+        </button>
+      </section>
+
+      <!-- 4. Landscaping & Fruit Trees -->
+      <section id="landscaping" class="scroll-mt-36 rounded-3xl border agri-border section-card overflow-hidden shadow-xl p-5 sm:p-7 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold text-emerald-400">تصميم وتنفيذ وإشراف</span>
+            <h2 class="text-xl sm:text-2xl font-black text-white mt-0.5">الحدائق المنزلية والأشجار المثمرة</h2>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-[11px] font-bold">حسب الطلب والمعاينة</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="rounded-2xl overflow-hidden border border-zinc-800 bg-zinc-900/70">
+            <div class="aspect-video overflow-hidden bg-zinc-900">
+              <img src="images/agri-landscaping.webp" alt="زراعة وتنسيق الحدائق المنزلية" class="w-full h-full object-cover zoomable" data-zoom-title="زراعة وتنسيق الحدائق المنزلية" loading="lazy" decoding="async" />
+            </div>
+            <div class="p-4 space-y-1">
+              <h3 class="text-sm font-extrabold text-white">زراعة وتنسيق الحدائق المنزلية</h3>
+              <p class="text-xs text-zinc-400 leading-relaxed">تخطيط وزراعة وتنسيق الحدائق المنزلية والمزارع، وقسم بيع وزراعة <strong class="text-amber-300">ورد الزينة</strong> يبدأ من <strong class="text-amber-300">شهر 2</strong>.</p>
+            </div>
+          </div>
+
+          <div class="rounded-2xl overflow-hidden border border-zinc-800 bg-zinc-900/70">
+            <div class="aspect-video overflow-hidden bg-zinc-900">
+              <img src="images/agri-fruit-orchard.webp" alt="الأشجار المثمرة الأساسية" class="w-full h-full object-cover zoomable" data-zoom-title="الأشجار المثمرة الأساسية (متوفرة حسب الطلب)" loading="lazy" decoding="async" />
+            </div>
+            <div class="p-4 space-y-1">
+              <h3 class="text-sm font-extrabold text-white">الأشجار المثمرة الأساسية</h3>
+              <p class="text-xs text-zinc-400 leading-relaxed">متوفرة <strong class="text-emerald-300">حسب الطلب</strong> (زيتون، رمان، حمضيات، مشمش، دراق، خوخ، توت، كرز، كاكا، جوز، لوز، جانرك).</p>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" data-wa-topic="زراعة وتنسيق حدائق / طلب أشجار مثمرة" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-sm transition-colors cursor-pointer">
+          <i data-lucide="send" class="w-4 h-4"></i>
+          <span>اطلب معاينة حديقة أو حجز شتول</span>
+        </button>
+      </section>
+
+      <!-- 5. Pruning Calendar with 4 Back-View Photos -->
+      <section id="pruning" class="scroll-mt-36 rounded-3xl border gold-border section-card overflow-hidden shadow-xl p-5 sm:p-7 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold text-amber-400">مواعيد التقليم الصحيحة طوال العام</span>
+            <h2 class="text-xl sm:text-2xl font-black text-white mt-0.5">تقويم وأعمال التقليم</h2>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[11px] font-bold">يتحدث تلقائياً حسب الشهر</span>
+        </div>
+
+        <div id="pruningCards" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div data-months="11,12" class="pruning-card rounded-2xl overflow-hidden bg-zinc-900/80 border border-zinc-800 transition-all">
+            <div class="aspect-video overflow-hidden bg-zinc-900">
+              <img src="images/agri-prune-olive.webp" alt="تقليم أشجار الزيتون" class="w-full h-full object-cover zoomable" data-zoom-title="تقليم أشجار الزيتون (شهر 11 و 12)" loading="lazy" decoding="async" />
+            </div>
+            <div class="p-4 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-sm font-extrabold text-white">تقليم الزيتون</h3>
+                <span class="pruning-status text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400">شهر 11 و 12</span>
+              </div>
+              <p class="text-xs text-zinc-400 leading-relaxed">تقليم تربية وإثمار لتهوية الأشجار وزيادة الإنتاج.</p>
+            </div>
+          </div>
+
+          <div data-months="12,1" class="pruning-card rounded-2xl overflow-hidden bg-zinc-900/80 border border-zinc-800 transition-all">
+            <div class="aspect-video overflow-hidden bg-zinc-900">
+              <img src="images/agri-prune-almond.webp" alt="تقليم اللوزيات والأشجار المثمرة" class="w-full h-full object-cover zoomable" data-zoom-title="تقليم اللوزيات والفواكه المثمرة (شهر 12 و 1)" loading="lazy" decoding="async" />
+            </div>
+            <div class="p-4 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-sm font-extrabold text-white">تقليم اللوزيات والفواكه المثمرة</h3>
+                <span class="pruning-status text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400">شهر 12 و 1</span>
+              </div>
+              <p class="text-xs text-zinc-400 leading-relaxed">مشمش، دراق، خوخ، توت، كرز، كاكا، جوز، لوز، جانرك، رمان.</p>
+            </div>
+          </div>
+
+          <div data-months="2,3" class="pruning-card rounded-2xl overflow-hidden bg-zinc-900/80 border border-zinc-800 transition-all">
+            <div class="aspect-video overflow-hidden bg-zinc-900">
+              <img src="images/agri-prune-grape.webp" alt="تقليم دوالي العنب" class="w-full h-full object-cover zoomable" data-zoom-title="تقليم العنب (شهر 2 و 3)" loading="lazy" decoding="async" />
+            </div>
+            <div class="p-4 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-sm font-extrabold text-white">تقليم العنب</h3>
+                <span class="pruning-status text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400">شهر 2 و 3</span>
+              </div>
+              <p class="text-xs text-zinc-400 leading-relaxed">تقليم شتوي لدعم التوريق وتنظيم العناقيد والإثمار.</p>
+            </div>
+          </div>
+
+          <div data-months="2,3" class="pruning-card rounded-2xl overflow-hidden bg-zinc-900/80 border border-zinc-800 transition-all">
+            <div class="aspect-video overflow-hidden bg-zinc-900">
+              <img src="images/agri-prune-citrus.webp" alt="تقليم أشجار الحمضيات" class="w-full h-full object-cover zoomable" data-zoom-title="تقليم الحمضيات (شهر 2 و 3)" loading="lazy" decoding="async" />
+            </div>
+            <div class="p-4 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-sm font-extrabold text-white">تقليم الحمضيات</h3>
+                <span class="pruning-status text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400">شهر 2 و 3</span>
+              </div>
+              <p class="text-xs text-zinc-400 leading-relaxed">ليمون وبرتقال — إزالة الأفرع الميتة والمتشابكة وتجديد النمو.</p>
+            </div>
+          </div>
+
+          <div data-months="2,3,4,5,6,7,8,9,10" class="pruning-card sm:col-span-2 p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800 space-y-1.5 transition-all">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-extrabold text-white">تقليم الورود والحدائق</h3>
+              <span class="pruning-status text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400">شهر 2 إلى 10</span>
+            </div>
+            <p class="text-xs text-zinc-400 leading-relaxed">تهذيب الورود والشجيرات طوال موسم النمو والتزهير.</p>
+          </div>
+        </div>
+
+        <button type="button" data-wa-topic="حجز خدمة تقليم أشجار / حديقة" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-sm transition-colors cursor-pointer">
+          <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+          <span>احجز موعد تقليم عبر واتساب</span>
+        </button>
+      </section>
+
+      <!-- Consultation / Contact Form -->
+      <section id="consult" class="scroll-mt-36 rounded-3xl border agri-border bg-[#121417] p-5 sm:p-8 shadow-2xl">
+        <div class="max-w-2xl mx-auto space-y-5">
+          <div class="text-center space-y-1.5">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-bold">
+              <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+              <span>تواصل مباشر مع المهندس</span>
+            </span>
+            <h2 class="text-xl sm:text-2xl font-black text-white">اطلب استشارة أو خدمة زراعية</h2>
+            <p class="text-xs sm:text-sm text-zinc-400">اكتب تفاصيل طلبك وسيتحول مباشرة إلى واتساب المهندس محمد سليمان الناصر (<span dir="ltr">+963 944 983 055</span>)</p>
+          </div>
+
+          <form id="consultForm" class="space-y-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="agriName" class="block text-xs font-bold text-zinc-300 mb-1.5">الاسم *</label>
+                <input id="agriName" type="text" required placeholder="أدخل اسمك" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-emerald-500/60 focus:outline-none text-sm text-white" />
+              </div>
+              <div>
+                <label for="agriArea" class="block text-xs font-bold text-zinc-300 mb-1.5">المنطقة / القرية</label>
+                <input id="agriArea" type="text" placeholder="مثال: صيدا، درعا" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-emerald-500/60 focus:outline-none text-sm text-white" />
+              </div>
+            </div>
+
+            <div>
+              <label for="agriTopic" class="block text-xs font-bold text-zinc-300 mb-1.5">نوع الخدمة أو الاستشارة</label>
+              <select id="agriTopic" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-emerald-500/60 focus:outline-none text-sm text-white">
+                <option value="استشارة زراعية عامة">استشارة زراعية عامة</option>
+                <option value="الأسمدة والمغذيات النباتية">الأسمدة والمغذيات النباتية</option>
+                <option value="استشارة مبيدات وتشخيص إصابة نباتية">استشارة مبيدات وتشخيص إصابة</option>
+                <option value="البذور الشتوية">البذور الشتوية</option>
+                <option value="زراعة وتنسيق حدائق / ورد الزينة">زراعة وتنسيق حدائق / ورد الزينة</option>
+                <option value="طلب أشجار مثمرة">طلب أشجار مثمرة</option>
+                <option value="حجز خدمة تقليم">حجز خدمة تقليم</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="agriNotes" class="block text-xs font-bold text-zinc-300 mb-1.5">تفاصيل الطلب أو وصف الإصابة</label>
+              <textarea id="agriNotes" rows="3" placeholder="اكتب نوع الشجرة أو المحصول، عدد الأشجار، أو الأعراض الظاهرة..." class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-emerald-500/60 focus:outline-none text-sm text-white resize-none"></textarea>
+            </div>
+
+            <div class="flex flex-wrap gap-2.5 pt-1">
+              <button type="submit" class="flex-1 min-w-[200px] py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer">
+                <i data-lucide="send" class="w-4 h-4"></i>
+                <span>إرسال عبر واتساب للمهندس</span>
+              </button>
+              <button id="copyConsultBtn" type="button" class="py-3 px-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold text-sm inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                <i data-lucide="copy" class="w-4 h-4"></i>
+                <span>نسخ النص</span>
+              </button>
+            </div>
+
+            <div id="agriFallbackBox" class="hidden p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-center space-y-1.5">
+              <p class="text-[11px] text-emerald-200 font-semibold">إذا لم يفتح تطبيق واتساب تلقائياً:</p>
+              <a id="agriFallbackLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-500 text-zinc-950 font-extrabold text-xs hover:bg-emerald-400">فتح واتساب مباشرة (+963944983055)</a>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="border-t border-zinc-900 bg-[#09090b] py-6">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-400">
+      <p class="font-bold text-zinc-300">المهندس الزراعي محمد سليمان الناصر • صيدا، درعا</p>
+      <div class="flex items-center gap-4">
+        <a href="index.html" class="text-amber-400 hover:text-amber-300 font-bold">العودة لمتجر أزهار رووز ميري</a>
+        <a href="https://api.whatsapp.com/send?phone=963944983055" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:text-emerald-300 font-bold" dir="ltr">+963 944 983 055</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Full-screen Image Zoom Modal -->
+  <div id="imgZoomModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/90 backdrop-blur-sm">
+    <div class="relative w-full max-w-5xl space-y-3">
+      <div class="flex items-center justify-between gap-3">
+        <p id="imgZoomTitle" class="text-sm font-extrabold text-white truncate"></p>
+        <button id="imgZoomCloseBtn" type="button" aria-label="إغلاق" class="w-9 h-9 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white flex items-center justify-center cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="rounded-2xl overflow-hidden border border-zinc-800 bg-zinc-950">
+        <img id="imgZoomTarget" src="" alt="" class="w-full max-h-[80vh] object-contain mx-auto" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="agriToast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-2xl bg-zinc-900 border border-emerald-500/40 text-white text-sm font-bold shadow-2xl"></div>
+
+  <script>
+    (function () {
+      const ENGINEER_WA = '963944983055';
+      const MONTH_NAMES = [
+        '', 'كانون الثاني (1)', 'شباط (2)', 'آذار (3)', 'نيسان (4)',
+        'أيار (5)', 'حزيران (6)', 'تموز (7)', 'آب (8)',
+        'أيلول (9)', 'تشرين الأول (10)', 'تشرين الثاني (11)', 'كانون الأول (12)'
+      ];
+      const currentMonth = new Date().getMonth() + 1;
+
+      function showToast(msg) {
+        const el = document.getElementById('agriToast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.add('hidden'), 3200);
+      }
+
+      // Highlight active pruning cards for current month
+      const badgeEl = document.getElementById('currentMonthBadge');
+      const tipEl = document.getElementById('currentMonthTip');
+      if (badgeEl) badgeEl.textContent = MONTH_NAMES[currentMonth] || ('شهر ' + currentMonth);
+
+      const activeNames = [];
+      document.querySelectorAll('.pruning-card').forEach((card) => {
+        const months = (card.getAttribute('data-months') || '').split(',').map((m) => Number(m.trim()));
+        if (months.includes(currentMonth)) {
+          card.classList.remove('border-zinc-800', 'bg-zinc-900/80');
+          card.classList.add('border-emerald-500/60', 'bg-emerald-500/10');
+          const statusEl = card.querySelector('.pruning-status');
+          if (statusEl) {
+            statusEl.textContent = 'متاح هذا الشهر ✅';
+            statusEl.className = 'pruning-status text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500 text-zinc-950';
+          }
+          const title = card.querySelector('h3')?.textContent?.trim();
+          if (title) activeNames.push(title);
+        }
+      });
+
+      if (tipEl) {
+        const extras = [];
+        if ([11, 12, 1, 2].includes(currentMonth)) extras.push('البذور الشتوية وسوبر فوسفات');
+        if (currentMonth >= 2 && currentMonth <= 5) extras.push('الآزوت وورد الزينة');
+        const list = activeNames.concat(extras);
+        tipEl.textContent = list.length
+          ? 'الخدمات والأنشطة المناسبة الآن: ' + list.join('، ') + '.'
+          : 'تواصل معنا للاستشارة الزراعية وتحديد التسميد والوقاية المناسبة لموسمك.';
+      }
+
+      // Image zoom modal
+      const zoomModal = document.getElementById('imgZoomModal');
+      const zoomImg = document.getElementById('imgZoomTarget');
+      const zoomTitle = document.getElementById('imgZoomTitle');
+      function closeZoom() {
+        zoomModal?.classList.add('hidden');
+        zoomModal?.classList.remove('flex');
+        document.body.classList.remove('overflow-hidden');
+      }
+      document.querySelectorAll('.zoomable').forEach((img) => {
+        img.addEventListener('click', () => {
+          if (!zoomModal || !zoomImg) return;
+          zoomImg.src = img.currentSrc || img.src;
+          zoomImg.alt = img.alt || '';
+          if (zoomTitle) zoomTitle.textContent = img.getAttribute('data-zoom-title') || img.alt || '';
+          zoomModal.classList.remove('hidden');
+          zoomModal.classList.add('flex');
+          document.body.classList.add('overflow-hidden');
+        });
+      });
+      document.getElementById('imgZoomCloseBtn')?.addEventListener('click', closeZoom);
+      zoomModal?.addEventListener('click', (e) => {
+        if (e.target === zoomModal) closeZoom();
+      });
+
+      function buildWaUrl(text) {
+        return 'https://api.whatsapp.com/send?phone=' + ENGINEER_WA + '&text=' + encodeURIComponent(text);
+      }
+
+      function openWa(text) {
+        const url = buildWaUrl(text);
+        const box = document.getElementById('agriFallbackBox');
+        const link = document.getElementById('agriFallbackLink');
+        if (box && link) {
+          link.href = url;
+          box.classList.remove('hidden');
+        }
+        try {
+          const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+          if (isMobile) {
+            window.location.href = url;
+          } else {
+            const win = window.open(url, '_blank', 'noopener,noreferrer');
+            if (!win) window.location.href = url;
+          }
+        } catch (_) {
+          window.location.href = url;
+        }
+        showToast('جارٍ تحويلك إلى واتساب المهندس محمد...');
+      }
+
+      document.querySelectorAll('[data-wa-topic]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const topic = btn.getAttribute('data-wa-topic') || 'استشارة زراعية';
+          const text = 'السلام عليكم م. محمد سليمان الناصر،\nأرغب في الاستفسار عن: ' + topic;
+          openWa(text);
+        });
+      });
+
+      function getFormMessage() {
+        const name = (document.getElementById('agriName')?.value || '').trim();
+        const area = (document.getElementById('agriArea')?.value || '').trim();
+        const topic = (document.getElementById('agriTopic')?.value || '').trim();
+        const notes = (document.getElementById('agriNotes')?.value || '').trim();
+        return [
+          '🌿 *طلب استشارة زراعية — م. محمد سليمان الناصر*',
+          '👤 *الاسم:* ' + (name || 'غير محدد'),
+          area ? ('📍 *المنطقة:* ' + area) : '',
+          '📌 *نوع الخدمة:* ' + topic,
+          notes ? ('📝 *التفاصيل:* ' + notes) : '',
+          '💰 *السعر:* بعد استشارة المهندس'
+        ].filter(Boolean).join('\n');
+      }
+
+      document.getElementById('consultForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = (document.getElementById('agriName')?.value || '').trim();
+        if (name.length < 2) {
+          showToast('يرجى إدخال الاسم بشكل صحيح.');
+          document.getElementById('agriName')?.focus();
+          return;
+        }
+        openWa(getFormMessage());
+      });
+
+      document.getElementById('copyConsultBtn')?.addEventListener('click', () => {
+        const msg = getFormMessage();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(msg).then(() => showToast('تم نسخ نص الاستشارة بنجاح.')).catch(() => showToast('تعذر النسخ التلقائي.'));
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = msg;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast('تم نسخ نص الاستشارة بنجاح.');
+        }
+      });
+
+      if (window.lucide) lucide.createIcons();
+    })();
+  </script>
+</body>
+</html>
