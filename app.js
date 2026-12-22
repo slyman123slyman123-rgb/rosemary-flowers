@@ -45,9 +45,10 @@ function escapeHtml(str) {
       occasions: 'مناسبات',
       bridal: 'مسكات عروس',
       gifts: 'هدايا وشوكولاتة',
-      birthdays: 'أعياد ميلاد'
+      birthdays: 'أعياد ميلاد',
+      showcase: 'معرض أعمالنا'
     };
-    const SHELF_ORDER = ['natural', 'artificial', 'chocolate', 'gifts', 'occasions', 'bridal', 'birthdays'];
+    const SHELF_ORDER = ['natural', 'artificial', 'chocolate', 'gifts', 'occasions', 'bridal', 'birthdays', 'showcase'];
     let catalogVisibleLimit = 8;
 
     function isChocolateProduct(p) {
@@ -504,7 +505,7 @@ function escapeHtml(str) {
       });
       container.querySelectorAll('[data-cat]').forEach((btn) => {
         const cat = btn.getAttribute('data-cat');
-        if (cat === 'all' || cat === 'favorites' || (counts[cat] && counts[cat] > 0) || isCatalogLoading) {
+        if (cat === 'all' || cat === 'favorites' || cat === 'showcase' || (counts[cat] && counts[cat] > 0) || isCatalogLoading) {
           btn.classList.remove('hidden');
         } else {
           btn.classList.add('hidden');
@@ -622,6 +623,44 @@ function escapeHtml(str) {
           ? `<span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 sm:py-1 rounded-full bg-gradient-to-l from-amber-400 to-amber-500 text-zinc-950 text-[10px] sm:text-xs font-extrabold shadow">🔥 الأكثر طلباً</span>`
           : '');
       const imgHeight = isLarge ? 'h-60 sm:h-72' : 'h-44 sm:h-60';
+      if (p.category === 'showcase') {
+        const waNum = String((STORE_CONFIG && STORE_CONFIG.whatsappNumber) || '963954903143').replace(/[^\d]/g, '');
+        const waText = encodeURIComponent(`مرحباً أزهار رووز ميري، أعجبني هذا العمل من معرض أعمالكم وأرغب بتصميم مشابه: ${dispName}`);
+        const waHref = waNum ? `https://api.whatsapp.com/send?phone=${waNum}&text=${waText}` : '#';
+        return `
+        <article class="rounded-2xl sm:rounded-3xl bg-[#141418] border border-emerald-500/25 hover:border-emerald-400/50 overflow-hidden flex flex-col justify-between transition-all group">
+          <div>
+            <div data-action="preview-img" data-id="${p.id}" class="relative overflow-hidden bg-zinc-900 cursor-pointer" title="اضغط لمعاينة الصورة كاملة">
+              <img src="${safeImageUrl(p.image)}" alt="${escapeHtml(dispName)}" loading="lazy" decoding="async" class="w-full ${imgHeight} object-cover group-hover:scale-105 transition-transform duration-500" />
+              <span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 sm:py-1 rounded-full bg-zinc-950/85 border border-emerald-500/45 text-emerald-300 text-[10px] sm:text-xs font-bold">
+                معرض أعمالنا
+              </span>
+            </div>
+            <div class="p-3 sm:p-5 space-y-1.5 sm:space-y-2">
+              <h3 class="text-sm sm:text-lg font-extrabold text-white leading-snug">${escapeHtml(dispName)}</h3>
+              ${dispDesc ? `<p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">${escapeHtml(dispDesc)}</p>` : ''}
+            </div>
+          </div>
+          <div class="px-3 pb-3 pt-1 sm:px-5 sm:pb-5 sm:pt-2 space-y-2 sm:space-y-3">
+            <div class="flex items-center justify-between gap-2 border-t border-zinc-800/80 pt-2 sm:pt-3">
+              <span class="text-[11px] sm:text-xs font-bold text-emerald-300">من أعمالنا السابقة</span>
+              <button type="button" data-action="like-prod" data-id="${p.id}" aria-label="أعجبني" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border ${likedProductsSet.has(String(p.id)) ? 'bg-rose-500/20 border-rose-500/60 text-rose-400' : 'bg-zinc-800/90 border-zinc-600/80 hover:border-rose-400 text-zinc-200 hover:text-rose-300'} text-[11px] font-bold transition-colors cursor-pointer shrink-0">
+                <span data-like-icon class="inline-flex items-center">${renderHeartSvg(likedProductsSet.has(String(p.id)))}</span>
+                <span data-like-count="${p.id}">${Number(likeCountsCache[String(p.id)] || 0) > 0 ? Number(likeCountsCache[String(p.id)]).toLocaleString('en-US') : ''}</span>
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-0.5">
+              <button type="button" data-action="preview-img" data-id="${p.id}" class="py-2 px-2.5 rounded-xl bg-zinc-800/90 hover:bg-zinc-700 border border-zinc-700 text-zinc-100 font-bold text-xs transition-colors cursor-pointer">
+                تكبير الصورة
+              </button>
+              <a href="${waHref}" target="_blank" rel="noopener noreferrer" class="py-2 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs text-center transition-colors">
+                اطلب مثل هذا
+              </a>
+            </div>
+          </div>
+        </article>
+      `;
+      }
       return `
         <article class="rounded-2xl sm:rounded-3xl bg-[#141418] border ${isLarge ? 'border-amber-500/35 gold-glow' : 'border-zinc-800 hover:border-amber-500/40'} overflow-hidden flex flex-col justify-between transition-all group">
           <div>
@@ -3064,3 +3103,12 @@ function escapeHtml(str) {
     document.getElementById('policiesCloseBtn')?.addEventListener('click', closePoliciesModal);
     document.getElementById('policiesBackdrop')?.addEventListener('click', closePoliciesModal);
     document.getElementById('policiesConfirmBtn')?.addEventListener('click', closePoliciesModal);
+
+
+    document.getElementById('heroShowcaseBtn')?.addEventListener('click', () => {
+      if (typeof setActiveCategory === 'function') {
+        setActiveCategory('showcase', true);
+      } else {
+        document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });

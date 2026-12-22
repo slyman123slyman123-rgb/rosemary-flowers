@@ -88,7 +88,8 @@ function escapeHtml(str) {
       occasions: 'مناسبات',
       bridal: 'مسكات عروس',
       gifts: 'هدايا وشوكولاتة',
-      birthdays: 'أعياد ميلاد'
+      birthdays: 'أعياد ميلاد',
+      showcase: 'معرض أعمالنا'
     };
     let isCatalogLoading = true;
 
@@ -1364,7 +1365,7 @@ function escapeHtml(str) {
               <div class="min-w-0 flex-1">
                 <p class="font-bold text-white text-sm leading-snug">${autoCorrectArabic(p.name)}</p>
                 <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1 text-[11px]">
-                  <span class="text-amber-400 font-bold">${formatPriceHtml(p.price)}</span>
+                  <span class="${p.category === 'showcase' ? 'text-emerald-400' : 'text-amber-400'} font-bold">${p.category === 'showcase' ? 'بدون سعر (معرض)' : formatPriceHtml(p.price)}</span>
                   <span class="text-zinc-500">•</span>
                   <span class="text-zinc-400">${CATEGORY_LABELS[p.category] || 'منتج'}</span>
                   <span class="text-zinc-500">•</span>
@@ -1610,17 +1611,18 @@ function escapeHtml(str) {
       const fileInput = document.getElementById('newProdImage');
       const file = fileInput.files && fileInput.files[0];
 
-      if (!rawName || !rawDesc || !file) {
-        showToast('يرجى تعبئة الاسم والوصف واختيار صورة المنتج.');
+      const isShowcase = category === 'showcase';
+      if (!rawName || (!isShowcase && !rawDesc) || !file) {
+        showToast(isShowcase ? 'يرجى إدخال عنوان العمل واختيار الصورة.' : 'يرجى تعبئة الاسم والوصف واختيار صورة المنتج.');
         return;
       }
-      if (!Number.isFinite(price) || price <= 0) {
+      if (!isShowcase && (!Number.isFinite(price) || price <= 0)) {
         showToast('يرجى إدخال سعر صحيح أكبر من صفر.');
         return;
       }
 
       const name = getUniqueProductName(rawName, state.products);
-      const description = autoCorrectArabic(rawDesc);
+      const description = autoCorrectArabic(rawDesc || (isShowcase ? 'من أعمال أزهار رووز ميري' : ''));
 
       const submitBtn = e.target.querySelector('button[type="submit"]');
       if (submitBtn) submitBtn.disabled = true;
@@ -1629,7 +1631,7 @@ function escapeHtml(str) {
         const prodObj = {
           id: 'prod-' + Date.now(),
           name,
-          price,
+          price: isShowcase ? 0 : price,
           category,
           description,
           image
@@ -1693,11 +1695,12 @@ function escapeHtml(str) {
       const stockRaw = document.getElementById('editProdStock').value.trim();
       const imgFile = document.getElementById('editProdImage')?.files?.[0];
 
-      if (!name || !description) {
-        showToast('يرجى تعبئة الاسم والوصف.');
+      const isShowcaseEdit = category === 'showcase';
+      if (!name || (!isShowcaseEdit && !description)) {
+        showToast(isShowcaseEdit ? 'يرجى إدخال عنوان العمل.' : 'يرجى تعبئة الاسم والوصف.');
         return;
       }
-      if (!Number.isFinite(price) || price <= 0) {
+      if (!isShowcaseEdit && (!Number.isFinite(price) || price <= 0)) {
         showToast('يرجى إدخال سعر صحيح أكبر من صفر.');
         return;
       }
@@ -1717,7 +1720,7 @@ function escapeHtml(str) {
 
       prod.name = name;
       prod.category = category;
-      prod.price = price;
+      prod.price = isShowcaseEdit ? 0 : price;
       prod.description = description;
       if (stockRaw === '') {
         delete prod.stock;
@@ -2440,3 +2443,19 @@ function escapeHtml(str) {
     document.getElementById('topDownloadBackupBtn')?.addEventListener('click', () => {
       document.getElementById('downloadDataJsonBtn')?.click();
     });
+
+
+    function syncShowcasePriceField(catId, priceId, descId) {
+      const catEl = document.getElementById(catId);
+      const priceEl = document.getElementById(priceId);
+      const descEl = document.getElementById(descId);
+      if (!catEl || !priceEl) return;
+      const isSc = catEl.value === 'showcase';
+      priceEl.required = !isSc;
+      priceEl.placeholder = isSc ? 'بدون سعر (معرض)' : '4000';
+      if (isSc && !priceEl.value) priceEl.value = '';
+      if (descEl) descEl.required = !isSc;
+    }
+    document.getElementById('newProdCat')?.addEventListener('change', () => syncShowcasePriceField('newProdCat', 'newProdPrice', 'newProdDesc'));
+    document.getElementById('editProdCat')?.addEventListener('change', () => syncShowcasePriceField('editProdCat', 'editProdPrice', 'editProdDesc'));
+    syncShowcasePriceField('newProdCat', 'newProdPrice', 'newProdDesc');

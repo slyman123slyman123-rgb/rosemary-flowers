@@ -180,6 +180,10 @@
                 <i data-lucide="wand-2" class="w-5 h-5"></i>
                 <span>صمم باقتك على ذوقك</span>
               </a>
+              <button type="button" id="heroShowcaseBtn" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-rose-500/40 text-rose-300 font-bold text-sm sm:text-base transition-all cursor-pointer">
+                <i data-lucide="images" class="w-5 h-5"></i>
+                <span>معرض أعمالنا</span>
+              </button>
               <a href="#expat-service" class="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-bold text-sm sm:text-base transition-all">
                 <i data-lucide="globe" class="w-5 h-5"></i>
                 <span>خدمة المغتربين — فاجئ أهلك</span>
@@ -272,6 +276,7 @@
             <button type="button" data-cat="occasions" class="cat-btn whitespace-nowrap shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500/40 transition-colors cursor-pointer">مناسبات</button>
             <button type="button" data-cat="bridal" class="cat-btn hidden whitespace-nowrap shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500/40 transition-colors cursor-pointer">مسكات عروس</button>
             <button type="button" data-cat="birthdays" class="cat-btn hidden whitespace-nowrap shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500/40 transition-colors cursor-pointer">أعياد ميلاد</button>
+            <button type="button" data-cat="showcase" class="cat-btn whitespace-nowrap shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-900 text-emerald-300 border border-emerald-500/35 hover:border-emerald-400 transition-colors cursor-pointer">معرض أعمالنا</button>
             <button type="button" data-cat="favorites" class="cat-btn whitespace-nowrap shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-900 text-zinc-200 border border-zinc-700 hover:border-rose-500/50 transition-colors cursor-pointer inline-flex items-center gap-1.5"><span>مفضلاتي</span><span class="text-rose-400">♥</span><span id="favoritesFilterCount" class="text-[11px] opacity-80"></span></button>
           </div>
         </div>
@@ -1065,7 +1070,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=12"></script>
+  <script src="app.js?v=14"></script>
 <script>
     // Clear saved customer data (#20)
     (function bindClearSavedData() {
