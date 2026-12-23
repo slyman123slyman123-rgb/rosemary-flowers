@@ -48,7 +48,7 @@ function escapeHtml(str) {
       birthdays: 'أعياد ميلاد',
       showcase: 'معرض أعمالنا'
     };
-    const SHELF_ORDER = ['natural', 'artificial', 'chocolate', 'gifts', 'occasions', 'bridal', 'birthdays'];
+    const SHELF_ORDER = ['natural', 'artificial', 'chocolate', 'gifts', 'occasions', 'bridal', 'birthdays', 'showcase'];
     let catalogVisibleLimit = 8;
 
     function isChocolateProduct(p) {
@@ -505,7 +505,7 @@ function escapeHtml(str) {
       });
       container.querySelectorAll('[data-cat]').forEach((btn) => {
         const cat = btn.getAttribute('data-cat');
-        if (cat === 'all' || cat === 'favorites' || (cat !== 'showcase' && counts[cat] && counts[cat] > 0) || (cat !== 'showcase' && isCatalogLoading)) {
+        if (cat === 'all' || cat === 'favorites' || cat === 'showcase' || (counts[cat] && counts[cat] > 0) || isCatalogLoading) {
           btn.classList.remove('hidden');
         } else {
           btn.classList.add('hidden');
@@ -725,7 +725,21 @@ function escapeHtml(str) {
         wrap.classList.add('hidden');
         return [];
       }
-      const picks = available.slice(0, 3);
+      // اختيار 3 منتجات عشوائية متجددة تلقائياً كل يوم (ثابتة طوال اليوم نفسه)
+      const nowDay = new Date();
+      let daySeed = (nowDay.getFullYear() * 10000 + (nowDay.getMonth() + 1) * 100 + nowDay.getDate()) >>> 0;
+      function dailyRand() {
+        daySeed = (Math.imul(daySeed, 1664525) + 1013904223) >>> 0;
+        return daySeed / 4294967296;
+      }
+      const dailyPool = available.slice();
+      for (let i = dailyPool.length - 1; i > 0; i--) {
+        const j = Math.floor(dailyRand() * (i + 1));
+        const tmp = dailyPool[i];
+        dailyPool[i] = dailyPool[j];
+        dailyPool[j] = tmp;
+      }
+      const picks = dailyPool.slice(0, 3);
       wrap.classList.remove('hidden');
       grid.innerHTML = picks.map((p) => renderProductCard({ ...p, name: getDisplayProductName(p) }, true)).join('');
       return picks.map((p) => p.id);
@@ -826,7 +840,6 @@ function escapeHtml(str) {
       grid.className = 'grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6';
       const { lowMax, midMax } = getBudgetBounds();
       let filtered = state.products.filter((p) => {
-        if (p.category === 'showcase' && state.activeCategory !== 'showcase' && state.activeCategory !== 'favorites') return false;
         if (featuredIds.includes(p.id) && state.products.length > featuredIds.length) return false;
         const matchCat = state.activeCategory === 'all'
           ? true
@@ -840,18 +853,14 @@ function escapeHtml(str) {
         const matchQ = !q || dispName.includes(q) || d.includes(q) || (p.name || '').toLowerCase().includes(q);
         const price = Number(p.price) || 0;
         let matchBudget = true;
-        if (state.budgetFilter === 'low') matchBudget = price > 0 && price <= lowMax && p.category !== 'showcase';
-        else if (state.budgetFilter === 'mid') matchBudget = price > lowMax && price <= midMax && p.category !== 'showcase';
-        else if (state.budgetFilter === 'high') matchBudget = price > midMax && p.category !== 'showcase';
+        if (state.budgetFilter === 'low') matchBudget = price <= lowMax;
+        else if (state.budgetFilter === 'mid') matchBudget = price > lowMax && price <= midMax;
+        else if (state.budgetFilter === 'high') matchBudget = price > midMax;
         return matchCat && matchQ && matchBudget;
       });
 
       if (state.sortBy === 'price-asc') {
-        filtered = [...filtered].sort((a, b) => {
-          const pa = (a.category === 'showcase' || !Number(a.price)) ? Infinity : Number(a.price);
-          const pb = (b.category === 'showcase' || !Number(b.price)) ? Infinity : Number(b.price);
-          return pa - pb;
-        });
+        filtered = [...filtered].sort((a, b) => Number(a.price) - Number(b.price));
       } else if (state.sortBy === 'price-desc') {
         filtered = [...filtered].sort((a, b) => Number(b.price) - Number(a.price));
       } else if (state.sortBy === 'likes-desc') {
@@ -1407,7 +1416,7 @@ function escapeHtml(str) {
         const thumbSrc = item.image || (prod && prod.image) || '';
         const isCustom = String(item.id).startsWith('custom-');
         const thumbHtml = thumbSrc
-          ? `<img src="${safeImageUrl(thumbSrc)}" alt="${escapeHtml(item.name)}" decoding="async" class="w-14 h-14 rounded-xl object-cover border border-zinc-700 shrink-0 bg-zinc-950" />`
+          ? `<img src="${safeImageUrl(thumbSrc)}" alt="${escapeHtml(item.name)}" loading="lazy" decoding="async" class="w-14 h-14 rounded-xl object-cover border border-zinc-700 shrink-0 bg-zinc-950" />`
           : `<div class="w-14 h-14 rounded-xl bg-zinc-800/90 border border-zinc-700 flex items-center justify-center text-amber-400 shrink-0"><i data-lucide="${isCustom ? 'sparkles' : 'flower-2'}" class="w-6 h-6"></i></div>`;
         return `
         <div class="p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800 space-y-2.5">
@@ -1651,21 +1660,6 @@ function escapeHtml(str) {
         document.getElementById('customerDeliveryTime').value,
         document.getElementById('customerNotes').value
       );
-      if (state.isExpatGiftFlow) {
-        const paySel = document.getElementById('customerPaymentMethod');
-        if (paySel) paySel.value = 'حوالة مالية (للمغتربين)';
-        const giftToggle = document.getElementById('isGiftRecipientToggle');
-        const giftFields = document.getElementById('giftRecipientFields');
-        if (giftToggle) giftToggle.checked = true;
-        if (giftFields) giftFields.classList.remove('hidden');
-        preview.textContent = buildOrderSummaryText(
-          document.getElementById('customerName').value,
-          document.getElementById('customerPhone').value,
-          document.getElementById('customerAddress').value,
-          document.getElementById('customerDeliveryTime').value,
-          document.getElementById('customerNotes').value
-        );
-      }
       syncSecondWaVisibility();
       updatePaymentMethodHint();
       modal.classList.remove('hidden');
@@ -1811,15 +1805,6 @@ function escapeHtml(str) {
         const hadPromo = Boolean(state.builderPromoCode);
         state.builderCounts = {};
         state.builderPromoCode = '';
-        if (tab === 'wedding') {
-          state.selectedWrap = '';
-          const wrapInp = document.getElementById('customWrapInput');
-          if (wrapInp) wrapInp.value = '';
-          document.querySelectorAll('.wrap-chip-btn').forEach((b) => {
-            b.classList.remove('bg-amber-500', 'text-zinc-950', 'border-amber-400');
-            b.classList.add('bg-zinc-900', 'text-zinc-200', 'border-zinc-700');
-          });
-        }
         const bPromoInput = document.getElementById('builderPromoInput');
         if (bPromoInput) bPromoInput.value = '';
         if (hasAnyItems || hadPromo) {
@@ -2652,8 +2637,7 @@ function escapeHtml(str) {
 
     document.getElementById('joinChannelBtn').addEventListener('click', () => {
       if (STORE_CONFIG.channelUrl) {
-        const normalizedChannelUrl = String(STORE_CONFIG.channelUrl).trim().replace(/^whatsapp:\/\/channel\//i, 'https://whatsapp.com/channel/');
-        safeOpenExternal(normalizedChannelUrl);
+        safeOpenExternal(STORE_CONFIG.channelUrl);
       } else {
         showToast('أضف رابط قناة رواد الورد من إعدادات التاجر.');
       }
@@ -3136,7 +3120,11 @@ function escapeHtml(str) {
 
 
     document.getElementById('heroShowcaseBtn')?.addEventListener('click', () => {
-      document.getElementById('showcaseSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (typeof setActiveCatalogCategory === 'function') {
+        setActiveCatalogCategory('showcase', true);
+      } else {
+        document.getElementById('categoryFilters')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     });
 
     // PWA Install Button & Service Worker (added safely)
@@ -3307,46 +3295,4 @@ function escapeHtml(str) {
       backdrop?.addEventListener('click', closeModal);
       confirmBtn?.addEventListener('click', closeModal);
       stopBtn?.addEventListener('click', stopVideo);
-    })();
-
-    // === Standalone Showcase Section Renderer (#15) ===
-    function renderStandaloneShowcase() {
-      const grid = document.getElementById('standaloneShowcaseGrid');
-      const empty = document.getElementById('standaloneShowcaseEmpty');
-      if (!grid || !empty) return;
-      const items = (state.products || []).filter((p) => p && p.category === 'showcase');
-      if (!items.length) {
-        grid.innerHTML = '';
-        empty.classList.remove('hidden');
-        return;
-      }
-      empty.classList.add('hidden');
-      grid.innerHTML = items.map((p) => renderProductCard({ ...p, name: getDisplayProductName(p) }, false)).join('');
-      if (window.lucide) lucide.createIcons();
-    }
-
-    (function initStandaloneShowcaseAndExpatFlow() {
-      const scGrid = document.getElementById('standaloneShowcaseGrid');
-      if (scGrid && typeof handleCatalogCardClick === 'function') {
-        scGrid.addEventListener('click', handleCatalogCardClick);
-      }
-      document.querySelectorAll('[data-expat-flow="true"]').forEach((el) => {
-        el.addEventListener('click', () => {
-          state.isExpatGiftFlow = true;
-          if (typeof showToast === 'function') {
-            showToast('تم تفعيل وضع المغتربين: سيُحدَّد «هدية لشخص آخر» و«حوالة مالية» تلقائياً عند إتمام الطلب.', true);
-          }
-        });
-      });
-      // Re-render standalone showcase whenever catalog renders
-      if (typeof renderCatalog === 'function') {
-        const _origRenderCatalog = renderCatalog;
-        renderCatalog = function(...args) {
-          const res = _origRenderCatalog.apply(this, args);
-          try { renderStandaloneShowcase(); } catch (_) {}
-          return res;
-        };
-      }
-      // Initial render if products already loaded
-      try { renderStandaloneShowcase(); } catch (_) {}
     })();
