@@ -1515,9 +1515,9 @@ function escapeHtml(str) {
       const lines = [
         `*🌸 طلب جديد — ${STORE_CONFIG.storeName}*`,
         isGiftRecipient ? `👤 *اسم المرسل:* ${name || 'غير محدد'}` : `👤 *الاسم:* ${name || 'غير محدد'}`,
-        isGiftRecipient ? `📞 *هاتف المرسل:* ${phone || 'غير محدد'}` : `📞 *رقم الهاتف:* ${phone || 'غير محدد'}`,
+        isGiftRecipient ? `📞 *هاتف المرسل:*\n${phone || 'غير محدد'}` : `📞 *رقم الهاتف:*\n${phone || 'غير محدد'}`,
         recipientName ? `🎁 *اسم المستلم:* ${recipientName}` : '',
-        recipientPhone ? `📱 *هاتف المستلم:* ${recipientPhone}` : '',
+        recipientPhone ? `📱 *هاتف المستلم:*\n${recipientPhone}` : '',
         area ? `📍 *المنطقة:* ${area}` : '',
         address ? `🏠 *العنوان:* ${address}` : '',
         deliveryTime ? `⏰ *موعد التوصيل:* ${deliveryTime}` : '',
@@ -1579,7 +1579,7 @@ function escapeHtml(str) {
           return itemLines.join('\n');
         }),
         '──────────',
-        giftNote ? `💌 *نص بطاقة الإهداء:* ${giftNote}` : '',
+        giftNote ? `💌 *نص بطاقة الإهداء:*\n\`\`\`${giftNote}\`\`\`` : '',
         `💰 *المجموع:* *${formatPrice(hasDiscount ? originalSubtotal : finalTotal)}*`,
         hasDiscount
           ? `🏷️ *كود الحسم:* ${items.filter(i => i.promoCode).map(i => `${i.promoCode} (${i.promoPercent}%)`).join('، ') || 'مطبق'}\n✅ *المجموع النهائي بعد الحسم:* *${formatPrice(finalTotal)}*`
