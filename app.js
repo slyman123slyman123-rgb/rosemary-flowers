@@ -1402,7 +1402,7 @@ function escapeHtml(str) {
         const thumbSrc = item.image || (prod && prod.image) || '';
         const isCustom = String(item.id).startsWith('custom-');
         const thumbHtml = thumbSrc
-          ? `<img src="${safeImageUrl(thumbSrc)}" alt="${escapeHtml(item.name)}" loading="lazy" decoding="async" class="w-14 h-14 rounded-xl object-cover border border-zinc-700 shrink-0 bg-zinc-950" />`
+          ? `<img src="${safeImageUrl(thumbSrc)}" alt="${escapeHtml(item.name)}" decoding="async" class="w-14 h-14 rounded-xl object-cover border border-zinc-700 shrink-0 bg-zinc-950" />`
           : `<div class="w-14 h-14 rounded-xl bg-zinc-800/90 border border-zinc-700 flex items-center justify-center text-amber-400 shrink-0"><i data-lucide="${isCustom ? 'sparkles' : 'flower-2'}" class="w-6 h-6"></i></div>`;
         return `
         <div class="p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800 space-y-2.5">
@@ -2623,7 +2623,8 @@ function escapeHtml(str) {
 
     document.getElementById('joinChannelBtn').addEventListener('click', () => {
       if (STORE_CONFIG.channelUrl) {
-        safeOpenExternal(STORE_CONFIG.channelUrl);
+        const normalizedChannelUrl = String(STORE_CONFIG.channelUrl).trim().replace(/^whatsapp:\/\/channel\//i, 'https://whatsapp.com/channel/');
+        safeOpenExternal(normalizedChannelUrl);
       } else {
         showToast('أضف رابط قناة رواد الورد من إعدادات التاجر.');
       }

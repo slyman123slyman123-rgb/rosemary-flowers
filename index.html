@@ -81,7 +81,44 @@
           appId: "a9e3c983-2963-4a30-95d8-2083578b4e61",
           serviceWorkerPath: "rosemary-flowers/sw.js",
           serviceWorkerParam: { scope: "/rosemary-flowers/" },
-          notifyButton: { enable: true, size: "medium", position: "bottom-right" }
+          notifyButton: {
+            enable: true,
+            size: "medium",
+            position: "bottom-right",
+            text: {
+              'tip.state.unsubscribed': 'اشترك في إشعارات أزهار رووز ميري',
+              'tip.state.subscribed': 'أنت مشترك في الإشعارات',
+              'tip.state.blocked': 'لقد قمت بحظر الإشعارات',
+              'message.prenotify': 'اضغط للاشتراك في الإشعارات',
+              'message.action.subscribed': 'شكراً لاشتراكك في إشعارات أزهار رووز ميري!',
+              'message.action.resubscribed': 'تم تفعيل الإشعارات بنجاح',
+              'message.action.unsubscribed': 'لن تصلك إشعارات بعد الآن',
+              'dialog.main.title': 'إدارة إشعارات الموقع',
+              'dialog.main.button.subscribe': 'اشتراك',
+              'dialog.main.button.unsubscribe': 'إلغاء الاشتراك',
+              'dialog.blocked.title': 'إلغاء حظر الإشعارات',
+              'dialog.blocked.message': 'يرجى السماح بالإشعارات من إعدادات المتصفح.'
+            }
+          },
+          promptOptions: {
+            slidedown: {
+              prompts: [
+                {
+                  type: "push",
+                  autoPrompt: false,
+                  text: {
+                    actionMessage: "اشترك في إشعارات أزهار رووز ميري لتصلك أحدث الباقات والعروض الموسمية فور توفرها. يمكنك إلغاء الاشتراك في أي وقت.",
+                    acceptButton: "اشترك الآن",
+                    cancelButton: "لاحقاً"
+                  },
+                  delay: {
+                    pageViews: 1,
+                    timeDelay: 3
+                  }
+                }
+              ]
+            }
+          }
         });
         window.__osState.ready = true;
 
@@ -154,6 +191,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=3" />
+  <style>
+    #onesignal-slidedown-container,
+    #onesignal-slidedown-container .slidedown-body,
+    #onesignal-slidedown-container .slidedown-footer,
+    #onesignal-popover-container {
+      direction: rtl !important;
+      text-align: right !important;
+    }
+  </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-amber-400/30 selection:text-amber-200">
 
