@@ -199,6 +199,22 @@
       direction: rtl !important;
       text-align: right !important;
     }
+    /* موازنة البطاقة الأخيرة المفردة في شبكة عمودين داخل المصمم */
+    #flowersGrid > *:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+    /* إبعاد أيقونة واتساب العائمة عن بطاقة مجموع سعر الباقة */
+    #builder {
+      padding-bottom: 5.5rem !important;
+    }
+    #builderTotalPrice {
+      scroll-margin-bottom: 6rem;
+    }
+    @media (max-width: 640px) {
+      #builder {
+        padding-bottom: 6.5rem !important;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-amber-400/30 selection:text-amber-200">
@@ -312,39 +328,37 @@
               نقدّم لك أرقى تنسيقات الورد الطبيعي والصناعي في صيدا، درعا. اختر من باقاتنا الجاهزة أو صمّم باقتك بنفسك وردةً بوردة مع إمكانية إضافة بطاقة إهداء خاصة وتوصيل سريع.
             </p>
 
-            <div class="flex flex-wrap items-center gap-3.5 pt-2">
-              <a href="#catalog" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-l from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-zinc-950 font-extrabold text-sm sm:text-base shadow-lg shadow-amber-500/20 transition-all">
-                <i data-lucide="flower-2" class="w-5 h-5"></i>
-                <span>تصفح المنتجات</span>
-              </a>
-              <a href="#builder" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-amber-500/35 text-amber-300 font-bold text-sm sm:text-base transition-all">
-                <i data-lucide="wand-2" class="w-5 h-5"></i>
-                <span>صمم باقتك على ذوقك</span>
-              </a>
-              <button type="button" id="heroShowcaseBtn" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-rose-500/40 text-rose-300 font-bold text-sm sm:text-base transition-all cursor-pointer">
-                <i data-lucide="images" class="w-5 h-5"></i>
-                <span>معرض أعمالنا</span>
-              </button>
-              <button type="button" id="installAppBtn" class="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/50 text-amber-200 font-bold text-sm sm:text-base transition-all cursor-pointer">
-                <i data-lucide="smartphone" class="w-5 h-5 text-amber-300"></i>
-                <span>حمّل تطبيق المتجر</span>
-              </button>
-              <button type="button" id="enablePushBtn" class="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 font-bold text-sm sm:text-base transition-all cursor-pointer">
-                <i data-lucide="bell-ring" class="w-5 h-5 text-emerald-300"></i>
-                <span>فعّل الإشعارات</span>
-              </button>
-              <button type="button" id="openGuideBtn" class="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-sky-500/40 text-sky-300 font-bold text-sm sm:text-base transition-all cursor-pointer">
-                <i data-lucide="circle-play" class="w-5 h-5"></i>
-                <span>تعليمات استخدام الموقع</span>
-              </button>
-              <a href="#expat-service" class="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-bold text-sm sm:text-base transition-all">
-                <i data-lucide="globe" class="w-5 h-5"></i>
-                <span>خدمة المغتربين — فاجئ أهلك</span>
-              </a>
-              <a href="agri.html" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-zinc-900 hover:bg-emerald-500/20 border border-emerald-500/45 text-emerald-300 font-extrabold text-sm sm:text-base transition-all">
-                <i data-lucide="sprout" class="w-5 h-5 text-emerald-400"></i>
-                <span>قسم المهندس الزراعي — استشارات وخدمات</span>
-              </a>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 items-start">
+              <!-- العمود الأيمن -->
+              <div class="flex flex-col gap-3">
+                <a href="#builder" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-gradient-to-l from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-zinc-950 font-extrabold text-sm sm:text-base shadow-lg shadow-amber-500/20 transition-all">
+                  <i data-lucide="wand-2" class="w-5 h-5"></i>
+                  <span>صمم باقتك على ذوقك</span>
+                </a>
+                <a href="#expat-service" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-bold text-sm sm:text-base transition-all">
+                  <i data-lucide="globe" class="w-5 h-5"></i>
+                  <span>خدمة المغتربين — فاجئ أهلك</span>
+                </a>
+                <button type="button" id="openGuideBtn" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-sky-500/40 text-sky-300 font-bold text-sm sm:text-base transition-all cursor-pointer">
+                  <i data-lucide="circle-play" class="w-5 h-5"></i>
+                  <span>تعليمات استخدام الموقع</span>
+                </button>
+                <button type="button" id="enablePushBtn" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 font-bold text-sm sm:text-base transition-all cursor-pointer">
+                  <i data-lucide="bell-ring" class="w-5 h-5 text-emerald-300"></i>
+                  <span>فعّل الإشعارات</span>
+                </button>
+              </div>
+              <!-- العمود الأيسر -->
+              <div class="flex flex-col gap-3">
+                <button type="button" id="heroShowcaseBtn" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-rose-500/40 text-rose-300 font-bold text-sm sm:text-base transition-all cursor-pointer">
+                  <i data-lucide="images" class="w-5 h-5"></i>
+                  <span>معرض أعمالنا</span>
+                </button>
+                <a href="agri.html" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-zinc-900 hover:bg-emerald-500/20 border border-emerald-500/45 text-emerald-300 font-extrabold text-sm sm:text-base transition-all">
+                  <i data-lucide="sprout" class="w-5 h-5 text-emerald-400"></i>
+                  <span>قسم المهندس الزراعي</span>
+                </a>
+              </div>
             </div>
           </div>
 
@@ -462,6 +476,26 @@
         </div>
         <div id="catalogEmpty" class="hidden text-center py-12 rounded-2xl bg-zinc-900/50 border border-zinc-800 text-zinc-400">
           جاري تحميل الباقات...
+        </div>
+      </div>
+    </section>
+
+    <!-- Standalone Showcase Gallery Section -->
+    <section id="showcaseSection" class="scroll-mt-24 py-14 sm:py-16 border-b border-zinc-900 bg-[#0b0b0e]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div class="space-y-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-xs font-extrabold">
+              <i data-lucide="images" class="w-3.5 h-3.5"></i>
+              <span>من أعمالنا السابقة</span>
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-black text-white">معرض أعمالنا</h2>
+            <p class="text-sm text-zinc-400">نماذج وتصاميم حقيقية نفّذناها لزبائننا — يمكنك معاينة أي صورة أو طلب تصميم مشابه مباشرة عبر واتساب.</p>
+          </div>
+        </div>
+        <div id="standaloneShowcaseGrid" class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6"></div>
+        <div id="standaloneShowcaseEmpty" class="hidden text-center py-10 rounded-2xl bg-zinc-900/50 border border-zinc-800 text-zinc-400 text-sm">
+          لا توجد أعمال مضافة في المعرض حالياً.
         </div>
       </div>
     </section>
@@ -624,10 +658,10 @@
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-3 shrink-0">
-            <a href="#catalog" class="px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-sm transition-colors">
+            <a href="#catalog" data-expat-flow="true" class="px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-sm transition-colors">
               اختر هدية الآن
             </a>
-            <a href="#builder" class="px-5 py-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-bold text-sm transition-colors">
+            <a href="#builder" data-expat-flow="true" class="px-5 py-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-bold text-sm transition-colors">
               صمم باقة خاصة
             </a>
           </div>
@@ -827,7 +861,7 @@
       <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-5 space-y-4"></div>
 
       <div class="p-5 border-t border-zinc-800 bg-[#0e0e11] space-y-3">
-        <p class="text-[11px] text-amber-300/90 font-semibold leading-relaxed">📸 نصوّر لك الباقة قبل التوصيل • الورد الطبيعي يُجهّز طازجاً (30–90 د) ونرسل لك اللون الموجود إذا نفد نفس الغلاف • التوصيل مأجور حسب المنطقة.</p>
+        <p class="text-[11px] text-amber-300/90 font-semibold leading-relaxed">📸 نصوّر لك الباقة قبل التوصيل • التجهيز 30–90 د • التوصيل 30–120 د حسب المنطقة • نرسل لك اللون الموجود إذا نفد نفس الغلاف • التوصيل مأجور.</p>
         <div class="flex items-center justify-between text-base font-black">
           <span class="text-zinc-300">المجموع الكلي</span>
           <span id="cartTotalPrice" class="text-amber-400 text-lg">0 ل.س</span>
