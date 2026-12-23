@@ -1,4 +1,6 @@
-const CACHE_NAME = 'rosemary-pwa-v1';
+importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js');
+
+const CACHE_NAME = 'rosemary-pwa-v2';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -26,8 +28,13 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
-  // Always fetch live data.json and API requests from network
-  if (req.url.includes('data.json') || req.url.includes('script.google.com') || req.url.includes('counterapi.dev') || req.url.includes('onesignal.com')) {
+  if (
+    req.url.includes('data.json') ||
+    req.url.includes('script.google.com') ||
+    req.url.includes('counterapi.dev') ||
+    req.url.includes('onesignal.com') ||
+    req.url.endsWith('.mp4')
+  ) {
     return;
   }
   event.respondWith(

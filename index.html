@@ -22,37 +22,47 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="أزهار رووز ميري" />
   <link rel="apple-touch-icon" href="icon-192.png" />
-  <!-- OneSignal Web Push (يبدأ العمل تلقائياً فور وضع App ID الخاص بك) -->
+  <!-- OneSignal Web Push (النسخة الرسمية المباشرة v16) -->
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <script>
-    window.ONESIGNAL_APP_ID = 'a9e3c983-2963-4a30-95d8-2083578b4e61';
-    if (window.ONESIGNAL_APP_ID && window.ONESIGNAL_APP_ID !== '') {
-      const osScript = document.createElement('script');
-      osScript.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';
-      osScript.defer = true;
-      document.head.appendChild(osScript);
-      window.OneSignalDeferred = window.OneSignalDeferred || [];
-      window.OneSignalDeferred.push(async function(OneSignal) {
-        await OneSignal.init({
-          appId: window.ONESIGNAL_APP_ID,
-          serviceWorkerPath: 'OneSignalSDKWorker.js',
-          notifyButton: { enable: false },
-          promptOptions: {
-            slidedown: {
-              prompts: [{
-                type: 'push',
-                autoPrompt: true,
-                text: {
-                  actionMessage: 'هل ترغب بتلقّي إشعارات أحدث الباقات والعروض من أزهار رووز ميري؟',
-                  acceptButton: 'نعم، فعّلها',
-                  cancelButton: 'لاحقاً'
-                },
-                delay: { pageViews: 1, timeDelay: 5 }
-              }]
-            }
-          }
-        });
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    window.OneSignalDeferred.push(async function(OneSignal) {
+      await OneSignal.init({
+        appId: "a9e3c983-2963-4a30-95d8-2083578b4e61",
+        serviceWorkerPath: "rosemary-flowers/sw.js",
+        serviceWorkerParam: { scope: "/rosemary-flowers/" },
+        notifyButton: { enable: true, size: "medium", position: "bottom-right" }
       });
-    }
+      const pushBtn = document.getElementById('enablePushBtn');
+      function updatePushBtn() {
+        if (!pushBtn) return;
+        const granted = Notification && Notification.permission === 'granted';
+        if (granted) {
+          pushBtn.classList.add('hidden');
+        } else {
+          pushBtn.classList.remove('hidden');
+        }
+      }
+      updatePushBtn();
+      if (pushBtn) {
+        pushBtn.addEventListener('click', async () => {
+          try {
+            await OneSignal.Notifications.requestPermission();
+          } catch (_) {
+            try { await OneSignal.Slidedown.promptPush({ force: true }); } catch (__) {}
+          }
+          setTimeout(updatePushBtn, 500);
+        });
+      }
+      OneSignal.Notifications.addEventListener('permissionChange', () => updatePushBtn());
+      setTimeout(() => {
+        try {
+          if (Notification && Notification.permission === 'default') {
+            OneSignal.Slidedown.promptPush();
+          }
+        } catch (_) {}
+      }, 3000);
+    });
   </script>
   <title>أزهار رووز ميري | Rosemary Flowers — صيدا، درعا</title>
   <meta name="description" content="متجر أزهار رووز ميري في صيدا، درعا — تنسيقات ورد طبيعي وصناعي، باقات هدايا، مستلزمات أعراس، صمّم باقتك بنفسك وخدمة توصيل هدايا المغتربين في درعا." />
@@ -226,6 +236,10 @@
               <button type="button" id="installAppBtn" class="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/50 text-amber-200 font-bold text-sm sm:text-base transition-all cursor-pointer">
                 <i data-lucide="smartphone" class="w-5 h-5 text-amber-300"></i>
                 <span>حمّل تطبيق المتجر</span>
+              </button>
+              <button type="button" id="enablePushBtn" class="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 font-bold text-sm sm:text-base transition-all cursor-pointer">
+                <i data-lucide="bell-ring" class="w-5 h-5 text-emerald-300"></i>
+                <span>فعّل الإشعارات</span>
               </button>
               <button type="button" id="openGuideBtn" class="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-sky-500/40 text-sky-300 font-bold text-sm sm:text-base transition-all cursor-pointer">
                 <i data-lucide="circle-play" class="w-5 h-5"></i>
