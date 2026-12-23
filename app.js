@@ -3106,9 +3106,182 @@ function escapeHtml(str) {
 
 
     document.getElementById('heroShowcaseBtn')?.addEventListener('click', () => {
-      if (typeof setActiveCategory === 'function') {
-        setActiveCategory('showcase', true);
+      if (typeof setActiveCatalogCategory === 'function') {
+        setActiveCatalogCategory('showcase', true);
       } else {
-        document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        document.getElementById('categoryFilters')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     });
+
+    // PWA Install Button & Service Worker (added safely)
+    (function initPwaInstall() {
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      let deferredPrompt = null;
+      const installBtn = document.getElementById('installAppBtn');
+      const iosModal = document.getElementById('iosInstallModal');
+      const iosCloseBtn = document.getElementById('iosInstallCloseBtn');
+      const iosBackdrop = document.getElementById('iosInstallBackdrop');
+      const iosConfirmBtn = document.getElementById('iosInstallConfirmBtn');
+
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const isIOS = /iphone|ipad|ipod/i.test(window.navigator.userAgent || '');
+
+      if (isStandalone && installBtn) {
+        installBtn.classList.add('hidden');
+        return;
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (installBtn) installBtn.classList.remove('hidden');
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredPrompt = null;
+        if (installBtn) installBtn.classList.add('hidden');
+      });
+
+      function openIosModal() {
+        if (!iosModal) return;
+        iosModal.classList.remove('hidden');
+        iosModal.classList.add('flex');
+        if (window.lucide) lucide.createIcons();
+      }
+      function closeIosModal() {
+        if (!iosModal) return;
+        iosModal.classList.add('hidden');
+        iosModal.classList.remove('flex');
+      }
+
+      iosCloseBtn?.addEventListener('click', closeIosModal);
+      iosBackdrop?.addEventListener('click', closeIosModal);
+      iosConfirmBtn?.addEventListener('click', closeIosModal);
+
+      installBtn?.addEventListener('click', async () => {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          try { await deferredPrompt.userChoice; } catch (_) {}
+          deferredPrompt = null;
+          return;
+        }
+        if (isIOS) {
+          openIosModal();
+          return;
+        }
+        alert('لتثبيت تطبيق المتجر على جهازك: افتح قائمة المتصفح (⋮) بالأعلى واضغط "تثبيت التطبيق" أو "الإضافة إلى الشاشة الرئيسية".');
+      });
+    })();
+
+    // Site Guide & Lazy-Loaded Tutorial Videos (Zero load-time overhead!)
+    // لإضافة أي فيديو شرح جديد: الصق رابط يوتيوب أو رابط ملف mp4 مباشر داخل حقل url فقط.
+    const SITE_GUIDE_VIDEOS = [
+      {
+        title: 'طريقة تصفّح المتجر وإرسال الطلب عبر واتساب',
+        duration: 'شرح قصير',
+        description: 'خطوات اختيار الباقة وإضافتها للطلب وتأكيده برسالة جاهزة.',
+        url: '' // مثال يوتيوب: 'https://www.youtube.com/watch?v=VIDEO_ID' أو ملف مباشر: 'videos/order.mp4'
+      },
+      {
+        title: 'طريقة استخدام قسم «صمّم باقتك على ذوقك»',
+        duration: 'شرح قصير',
+        description: 'كيف تختار نوع الورد واللون والعدد والغلاف وتحسب السعر تلقائياً.',
+        url: ''
+      },
+      {
+        title: 'طريقة تثبيت المتجر كتطبيق على هاتفك',
+        duration: 'شرح قصير',
+        description: 'إضافة أيقونة أزهار رووز ميري إلى الشاشة الرئيسية للأندرويد والآيفون.',
+        url: ''
+      }
+    ];
+
+    (function initSiteGuideModal() {
+      const openBtn = document.getElementById('openGuideBtn');
+      const modal = document.getElementById('siteGuideModal');
+      const closeBtn = document.getElementById('siteGuideCloseBtn');
+      const backdrop = document.getElementById('siteGuideBackdrop');
+      const confirmBtn = document.getElementById('siteGuideConfirmBtn');
+      const listEl = document.getElementById('siteGuideVideosList');
+      const playerWrap = document.getElementById('siteGuidePlayerWrap');
+      const playerSlot = document.getElementById('siteGuidePlayerSlot');
+      const playerTitle = document.getElementById('siteGuidePlayerTitle');
+      const stopBtn = document.getElementById('siteGuideStopVideoBtn');
+
+      if (!openBtn || !modal || !listEl) return;
+
+      function getYouTubeEmbedUrl(rawUrl) {
+        if (!rawUrl) return '';
+        const match = rawUrl.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+        return match ? `https://www.youtube-nocookie.com/embed/${match[1]}?autoplay=1&rel=0` : '';
+      }
+
+      function stopVideo() {
+        if (playerSlot) playerSlot.innerHTML = '';
+        if (playerWrap) playerWrap.classList.add('hidden');
+      }
+
+      function playVideo(item) {
+        if (!item.url || !playerSlot || !playerWrap) return;
+        const ytEmbed = getYouTubeEmbedUrl(item.url);
+        if (playerTitle) playerTitle.textContent = item.title || '';
+        playerWrap.classList.remove('hidden');
+
+        if (ytEmbed) {
+          playerSlot.innerHTML = `<iframe src="${ytEmbed}" class="w-full h-full border-0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
+        } else {
+          playerSlot.innerHTML = `<video src="${item.url}" class="w-full h-full bg-black" controls autoplay playsinline preload="none"></video>`;
+        }
+        playerWrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      function renderGuideVideos() {
+        listEl.innerHTML = SITE_GUIDE_VIDEOS.map((item, idx) => {
+          const hasUrl = Boolean(item.url && item.url.trim());
+          return `
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl bg-zinc-900/75 border border-zinc-800 p-3.5">
+              <div class="space-y-0.5 min-w-0">
+                <p class="text-xs sm:text-sm font-bold text-white">${item.title}</p>
+                <p class="text-[11px] sm:text-xs text-zinc-400 leading-relaxed">${item.description}</p>
+              </div>
+              ${hasUrl
+                ? `<button type="button" data-guide-play="${idx}" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-300 text-xs font-extrabold cursor-pointer">▶ تشغيل الفيديو</button>`
+                : `<span class="shrink-0 inline-flex items-center justify-center px-3 py-1.5 rounded-xl bg-zinc-800/80 border border-zinc-700 text-zinc-400 text-[11px] font-bold">قريباً</span>`
+              }
+            </div>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('[data-guide-play]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-guide-play'));
+            const item = SITE_GUIDE_VIDEOS[idx];
+            if (item) playVideo(item);
+          });
+        });
+      }
+
+      function openModal() {
+        renderGuideVideos();
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function closeModal() {
+        stopVideo();
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      openBtn.addEventListener('click', openModal);
+      closeBtn?.addEventListener('click', closeModal);
+      backdrop?.addEventListener('click', closeModal);
+      confirmBtn?.addEventListener('click', closeModal);
+      stopBtn?.addEventListener('click', stopVideo);
+    })();
