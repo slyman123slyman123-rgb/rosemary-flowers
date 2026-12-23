@@ -48,7 +48,7 @@ function escapeHtml(str) {
       birthdays: 'أعياد ميلاد',
       showcase: 'معرض أعمالنا'
     };
-    const SHELF_ORDER = ['natural', 'artificial', 'chocolate', 'gifts', 'occasions', 'bridal', 'birthdays', 'showcase'];
+    const SHELF_ORDER = ['natural', 'artificial', 'chocolate', 'gifts', 'occasions', 'bridal', 'birthdays'];
     let catalogVisibleLimit = 8;
 
     function isChocolateProduct(p) {
@@ -505,7 +505,7 @@ function escapeHtml(str) {
       });
       container.querySelectorAll('[data-cat]').forEach((btn) => {
         const cat = btn.getAttribute('data-cat');
-        if (cat === 'all' || cat === 'favorites' || cat === 'showcase' || (counts[cat] && counts[cat] > 0) || isCatalogLoading) {
+        if (cat === 'all' || cat === 'favorites' || (cat !== 'showcase' && counts[cat] && counts[cat] > 0) || (cat !== 'showcase' && isCatalogLoading)) {
           btn.classList.remove('hidden');
         } else {
           btn.classList.add('hidden');
@@ -840,6 +840,7 @@ function escapeHtml(str) {
       grid.className = 'grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6';
       const { lowMax, midMax } = getBudgetBounds();
       let filtered = state.products.filter((p) => {
+        if (p.category === 'showcase' && state.activeCategory !== 'showcase' && state.activeCategory !== 'favorites') return false;
         if (featuredIds.includes(p.id) && state.products.length > featuredIds.length) return false;
         const matchCat = state.activeCategory === 'all'
           ? true
@@ -853,14 +854,18 @@ function escapeHtml(str) {
         const matchQ = !q || dispName.includes(q) || d.includes(q) || (p.name || '').toLowerCase().includes(q);
         const price = Number(p.price) || 0;
         let matchBudget = true;
-        if (state.budgetFilter === 'low') matchBudget = price <= lowMax;
-        else if (state.budgetFilter === 'mid') matchBudget = price > lowMax && price <= midMax;
-        else if (state.budgetFilter === 'high') matchBudget = price > midMax;
+        if (state.budgetFilter === 'low') matchBudget = price > 0 && price <= lowMax && p.category !== 'showcase';
+        else if (state.budgetFilter === 'mid') matchBudget = price > lowMax && price <= midMax && p.category !== 'showcase';
+        else if (state.budgetFilter === 'high') matchBudget = price > midMax && p.category !== 'showcase';
         return matchCat && matchQ && matchBudget;
       });
 
       if (state.sortBy === 'price-asc') {
-        filtered = [...filtered].sort((a, b) => Number(a.price) - Number(b.price));
+        filtered = [...filtered].sort((a, b) => {
+          const pa = (a.category === 'showcase' || !Number(a.price)) ? Infinity : Number(a.price);
+          const pb = (b.category === 'showcase' || !Number(b.price)) ? Infinity : Number(b.price);
+          return pa - pb;
+        });
       } else if (state.sortBy === 'price-desc') {
         filtered = [...filtered].sort((a, b) => Number(b.price) - Number(a.price));
       } else if (state.sortBy === 'likes-desc') {
@@ -1805,6 +1810,15 @@ function escapeHtml(str) {
         const hadPromo = Boolean(state.builderPromoCode);
         state.builderCounts = {};
         state.builderPromoCode = '';
+        if (tab === 'wedding') {
+          state.selectedWrap = '';
+          const wrapInp = document.getElementById('customWrapInput');
+          if (wrapInp) wrapInp.value = '';
+          document.querySelectorAll('.wrap-chip-btn').forEach((b) => {
+            b.classList.remove('bg-amber-500', 'text-zinc-950', 'border-amber-400');
+            b.classList.add('bg-zinc-900', 'text-zinc-200', 'border-zinc-700');
+          });
+        }
         const bPromoInput = document.getElementById('builderPromoInput');
         if (bPromoInput) bPromoInput.value = '';
         if (hasAnyItems || hadPromo) {
@@ -3120,11 +3134,7 @@ function escapeHtml(str) {
 
 
     document.getElementById('heroShowcaseBtn')?.addEventListener('click', () => {
-      if (typeof setActiveCatalogCategory === 'function') {
-        setActiveCatalogCategory('showcase', true);
-      } else {
-        document.getElementById('categoryFilters')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
+      document.getElementById('showcaseSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
 
     // PWA Install Button & Service Worker (added safely)
@@ -3295,4 +3305,36 @@ function escapeHtml(str) {
       backdrop?.addEventListener('click', closeModal);
       confirmBtn?.addEventListener('click', closeModal);
       stopBtn?.addEventListener('click', stopVideo);
+    })();
+
+    // === Standalone Showcase Section Renderer ===
+    function renderStandaloneShowcase() {
+      const grid = document.getElementById('standaloneShowcaseGrid');
+      const empty = document.getElementById('standaloneShowcaseEmpty');
+      if (!grid || !empty) return;
+      const items = (state.products || []).filter((p) => p && p.category === 'showcase');
+      if (!items.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      grid.innerHTML = items.map((p) => renderProductCard({ ...p, name: getDisplayProductName(p) }, false)).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    (function initStandaloneShowcase() {
+      const scGrid = document.getElementById('standaloneShowcaseGrid');
+      if (scGrid && typeof handleCatalogCardClick === 'function') {
+        scGrid.addEventListener('click', handleCatalogCardClick);
+      }
+      if (typeof renderCatalog === 'function') {
+        const _origRenderCatalog = renderCatalog;
+        renderCatalog = function(...args) {
+          const res = _origRenderCatalog.apply(this, args);
+          try { renderStandaloneShowcase(); } catch (_) {}
+          return res;
+        };
+      }
+      try { renderStandaloneShowcase(); } catch (_) {}
     })();

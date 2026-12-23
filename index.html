@@ -202,6 +202,18 @@
     /* موازنة البطاقة الأخيرة المفردة في شبكة عمودين داخل المصمم */
     #flowersGrid > *:last-child:nth-child(odd) {
       grid-column: 1 / -1;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 1rem;
+    }
+    #flowersGrid > *:last-child:nth-child(odd) img {
+      width: 110px !important;
+      height: 110px !important;
+      max-width: 110px !important;
+      object-fit: cover !important;
+      flex-shrink: 0;
+      border-radius: 0.75rem;
     }
     /* إبعاد أيقونة واتساب العائمة عن بطاقة مجموع سعر الباقة */
     #builder {
@@ -328,39 +340,40 @@
               نقدّم لك أرقى تنسيقات الورد الطبيعي والصناعي في صيدا، درعا. اختر من باقاتنا الجاهزة أو صمّم باقتك بنفسك وردةً بوردة مع إمكانية إضافة بطاقة إهداء خاصة وتوصيل سريع.
             </p>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 items-start">
-              <!-- العمود الأيمن -->
-              <div class="flex flex-col gap-3">
-                <a href="#builder" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-gradient-to-l from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-zinc-950 font-extrabold text-sm sm:text-base shadow-lg shadow-amber-500/20 transition-all">
-                  <i data-lucide="wand-2" class="w-5 h-5"></i>
-                  <span>صمم باقتك على ذوقك</span>
-                </a>
-                <a href="#expat-service" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-bold text-sm sm:text-base transition-all">
-                  <i data-lucide="globe" class="w-5 h-5"></i>
-                  <span>خدمة المغتربين — فاجئ أهلك</span>
-                </a>
-                <button type="button" id="openGuideBtn" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-sky-500/40 text-sky-300 font-bold text-sm sm:text-base transition-all cursor-pointer">
-                  <i data-lucide="circle-play" class="w-5 h-5"></i>
-                  <span>تعليمات استخدام الموقع</span>
-                </button>
-                <button type="button" id="enablePushBtn" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 font-bold text-sm sm:text-base transition-all cursor-pointer">
-                  <i data-lucide="bell-ring" class="w-5 h-5 text-emerald-300"></i>
-                  <span>فعّل الإشعارات</span>
-                </button>
+            <div class="space-y-3 pt-2">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-stretch">
+                <!-- العمود الأيمن (3 أزرار) -->
+                <div class="flex flex-col gap-3">
+                  <a href="#builder" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-gradient-to-l from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-zinc-950 font-extrabold text-sm sm:text-base shadow-lg shadow-amber-500/20 transition-all">
+                    <i data-lucide="wand-2" class="w-5 h-5"></i>
+                    <span>صمم باقتك على ذوقك</span>
+                  </a>
+                  <a href="#expat-service" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-bold text-sm sm:text-base transition-all">
+                    <i data-lucide="globe" class="w-5 h-5"></i>
+                    <span>خدمة المغتربين — فاجئ أهلك</span>
+                  </a>
+                  <button type="button" id="enablePushBtn" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 font-bold text-sm sm:text-base transition-all cursor-pointer">
+                    <i data-lucide="bell-ring" class="w-5 h-5 text-emerald-300"></i>
+                    <span>فعّل الإشعارات</span>
+                  </button>
+                </div>
+                <!-- العمود الأيسر (3 أزرار) -->
+                <div class="flex flex-col gap-3">
+                  <button type="button" id="heroShowcaseBtn" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-rose-500/40 text-rose-300 font-bold text-sm sm:text-base transition-all cursor-pointer">
+                    <i data-lucide="images" class="w-5 h-5"></i>
+                    <span>معرض أعمالنا</span>
+                  </button>
+                  <a href="agri.html" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-zinc-900 hover:bg-emerald-500/20 border border-emerald-500/45 text-emerald-300 font-extrabold text-sm sm:text-base transition-all">
+                    <i data-lucide="sprout" class="w-5 h-5 text-emerald-400"></i>
+                    <span>قسم المهندس الزراعي</span>
+                  </a>
+                  <button type="button" id="openGuideBtn" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-sky-500/40 text-sky-300 font-bold text-sm sm:text-base transition-all cursor-pointer">
+                    <i data-lucide="circle-play" class="w-5 h-5"></i>
+                    <span>تعليمات استخدام الموقع</span>
+                  </button>
+                </div>
               </div>
-              <!-- العمود الأيسر -->
-              <div class="flex flex-col gap-3">
-                <button type="button" id="heroShowcaseBtn" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-rose-500/40 text-rose-300 font-bold text-sm sm:text-base transition-all cursor-pointer">
-                  <i data-lucide="images" class="w-5 h-5"></i>
-                  <span>معرض أعمالنا</span>
-                </button>
-                <a href="agri.html" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-zinc-900 hover:bg-emerald-500/20 border border-emerald-500/45 text-emerald-300 font-extrabold text-sm sm:text-base transition-all">
-                  <i data-lucide="sprout" class="w-5 h-5 text-emerald-400"></i>
-                  <span>قسم المهندس الزراعي</span>
-                </a>
-              </div>
-            </div>
-            <div id="downloadAppPromo" class="mt-3">
+              <div id="downloadAppPromo" class="mt-3">
               <a href="download.html" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/45 text-amber-300 font-extrabold text-sm sm:text-base transition-all">
                 <span>📲</span>
                 <span>تحميل تطبيق أندرويد الرسمي</span>
@@ -377,6 +390,7 @@
                 }
               })();
             </script>
+            </div>
           </div>
 
           <!-- Showcase Image -->
@@ -1378,7 +1392,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=20"></script>
+  <script src="app.js?v=21"></script>
 <script>
     // Clear saved customer data (#20)
     (function bindClearSavedData() {
