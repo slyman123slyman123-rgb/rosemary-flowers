@@ -22,7 +22,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="أزهار رووز ميري" />
   <link rel="apple-touch-icon" href="icon-192.png" />
-  <!-- OneSignal Web Push (النسخة الرسمية المباشرة v16) -->
+  <!-- OneSignal Web Push (النسخة النهائية المستقرة v16 مع ربط تلقائي) -->
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <script>
     window.OneSignalDeferred = window.OneSignalDeferred || [];
@@ -33,31 +33,59 @@
         serviceWorkerParam: { scope: "/rosemary-flowers/" },
         notifyButton: { enable: true, size: "medium", position: "bottom-right" }
       });
+
       const pushBtn = document.getElementById('enablePushBtn');
       function updatePushBtn() {
         if (!pushBtn) return;
-        const granted = Notification && Notification.permission === 'granted';
-        if (granted) {
+        const optedIn = Boolean(OneSignal.User?.PushSubscription?.optedIn);
+        if (optedIn) {
           pushBtn.classList.add('hidden');
         } else {
           pushBtn.classList.remove('hidden');
         }
       }
+
+      // If browser already granted permission (e.g. PWA installed), ensure OneSignal subscribes automatically!
+      try {
+        if (typeof Notification !== 'undefined' && Notification.permission === 'granted' && !OneSignal.User?.PushSubscription?.optedIn) {
+          await OneSignal.User.PushSubscription.optIn();
+        }
+      } catch (_) {}
+
       updatePushBtn();
+      try {
+        OneSignal.User.PushSubscription.addEventListener('change', () => updatePushBtn());
+        OneSignal.Notifications.addEventListener('permissionChange', () => updatePushBtn());
+      } catch (_) {}
+
       if (pushBtn) {
         pushBtn.addEventListener('click', async () => {
+          const origText = pushBtn.innerHTML;
+          pushBtn.innerHTML = '<span>جارٍ التفعيل...</span>';
           try {
-            await OneSignal.Notifications.requestPermission();
-          } catch (_) {
-            try { await OneSignal.Slidedown.promptPush({ force: true }); } catch (__) {}
+            if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+              await OneSignal.User.PushSubscription.optIn();
+            } else {
+              await OneSignal.Notifications.requestPermission();
+              await OneSignal.User.PushSubscription.optIn();
+            }
+            if (OneSignal.User?.PushSubscription?.optedIn) {
+              alert('تم تفعيل الإشعارات بنجاح! ستصلك أحدث الباقات والعروض من أزهار رووز ميري.');
+            } else {
+              await OneSignal.Slidedown.promptPush({ force: true });
+            }
+          } catch (err) {
+            alert('تعذّر التفعيل تلقائياً — جرّب فتح المتجر في متصفح Chrome العادي أو تأكد من اتصال الإنترنت.');
           }
-          setTimeout(updatePushBtn, 500);
+          pushBtn.innerHTML = origText;
+          if (window.lucide) lucide.createIcons();
+          updatePushBtn();
         });
       }
-      OneSignal.Notifications.addEventListener('permissionChange', () => updatePushBtn());
+
       setTimeout(() => {
         try {
-          if (Notification && Notification.permission === 'default') {
+          if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
             OneSignal.Slidedown.promptPush();
           }
         } catch (_) {}
@@ -1205,7 +1233,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=17"></script>
+  <script src="app.js?v=18"></script>
 <script>
     // Clear saved customer data (#20)
     (function bindClearSavedData() {

@@ -3115,11 +3115,7 @@ function escapeHtml(str) {
 
     // PWA Install Button & Service Worker (added safely)
     (function initPwaInstall() {
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw.js').catch(() => {});
-        });
-      }
+      // Service Worker is managed cleanly by OneSignal init in index.html
 
       let deferredPrompt = null;
       const installBtn = document.getElementById('installAppBtn');
@@ -3178,26 +3174,22 @@ function escapeHtml(str) {
       });
     })();
 
-    // Site Guide & Lazy-Loaded Tutorial Videos (Zero load-time overhead!)
-    // لإضافة أي فيديو شرح جديد: الصق رابط يوتيوب أو رابط ملف mp4 مباشر داخل حقل url فقط.
+    // Site Guide & Lazy-Loaded Tutorial Videos (Auto-linked to videos/ folder!)
     const SITE_GUIDE_VIDEOS = [
       {
         title: 'طريقة تصفّح المتجر وإرسال الطلب عبر واتساب',
-        duration: 'شرح قصير',
         description: 'خطوات اختيار الباقة وإضافتها للطلب وتأكيده برسالة جاهزة.',
-        url: '' // مثال يوتيوب: 'https://www.youtube.com/watch?v=VIDEO_ID' أو ملف مباشر: 'videos/order.mp4'
+        url: 'videos/1-order.mp4'
       },
       {
         title: 'طريقة استخدام قسم «صمّم باقتك على ذوقك»',
-        duration: 'شرح قصير',
         description: 'كيف تختار نوع الورد واللون والعدد والغلاف وتحسب السعر تلقائياً.',
-        url: ''
+        url: 'videos/2-builder.mp4'
       },
       {
         title: 'طريقة تثبيت المتجر كتطبيق على هاتفك',
-        duration: 'شرح قصير',
         description: 'إضافة أيقونة أزهار رووز ميري إلى الشاشة الرئيسية للأندرويد والآيفون.',
-        url: ''
+        url: 'videos/3-app.mp4'
       }
     ];
 
@@ -3215,10 +3207,19 @@ function escapeHtml(str) {
 
       if (!openBtn || !modal || !listEl) return;
 
-      function getYouTubeEmbedUrl(rawUrl) {
-        if (!rawUrl) return '';
-        const match = rawUrl.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
-        return match ? `https://www.youtube-nocookie.com/embed/${match[1]}?autoplay=1&rel=0` : '';
+      const availabilityCache = {};
+
+      async function checkVideoExists(url) {
+        if (!url) return false;
+        if (url in availabilityCache) return availabilityCache[url];
+        try {
+          const res = await fetch(url, { method: 'HEAD', cache: 'no-store' });
+          availabilityCache[url] = res.ok;
+          return res.ok;
+        } catch (_) {
+          availabilityCache[url] = false;
+          return false;
+        }
       }
 
       function stopVideo() {
@@ -3228,49 +3229,45 @@ function escapeHtml(str) {
 
       function playVideo(item) {
         if (!item.url || !playerSlot || !playerWrap) return;
-        const ytEmbed = getYouTubeEmbedUrl(item.url);
         if (playerTitle) playerTitle.textContent = item.title || '';
         playerWrap.classList.remove('hidden');
-
-        if (ytEmbed) {
-          playerSlot.innerHTML = `<iframe src="${ytEmbed}" class="w-full h-full border-0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
-        } else {
-          playerSlot.innerHTML = `<video src="${item.url}" class="w-full h-full bg-black" controls autoplay playsinline preload="none"></video>`;
-        }
+        playerSlot.innerHTML = `<video src="${item.url}" class="w-full h-full bg-black" controls autoplay playsinline preload="none"></video>`;
         playerWrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
 
-      function renderGuideVideos() {
-        listEl.innerHTML = SITE_GUIDE_VIDEOS.map((item, idx) => {
-          const hasUrl = Boolean(item.url && item.url.trim());
-          return `
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl bg-zinc-900/75 border border-zinc-800 p-3.5">
-              <div class="space-y-0.5 min-w-0">
-                <p class="text-xs sm:text-sm font-bold text-white">${item.title}</p>
-                <p class="text-[11px] sm:text-xs text-zinc-400 leading-relaxed">${item.description}</p>
-              </div>
-              ${hasUrl
-                ? `<button type="button" data-guide-play="${idx}" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-300 text-xs font-extrabold cursor-pointer">▶ تشغيل الفيديو</button>`
-                : `<span class="shrink-0 inline-flex items-center justify-center px-3 py-1.5 rounded-xl bg-zinc-800/80 border border-zinc-700 text-zinc-400 text-[11px] font-bold">قريباً</span>`
-              }
+      async function renderGuideVideos() {
+        listEl.innerHTML = SITE_GUIDE_VIDEOS.map((item, idx) => `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl bg-zinc-900/75 border border-zinc-800 p-3.5">
+            <div class="space-y-0.5 min-w-0">
+              <p class="text-xs sm:text-sm font-bold text-white">${item.title}</p>
+              <p class="text-[11px] sm:text-xs text-zinc-400 leading-relaxed">${item.description}</p>
             </div>
-          `;
-        }).join('');
+            <span id="guide-status-${idx}" class="shrink-0 inline-flex items-center justify-center px-3 py-1.5 rounded-xl bg-zinc-800/80 border border-zinc-700 text-zinc-400 text-[11px] font-bold">جارٍ التحقق...</span>
+          </div>
+        `).join('');
 
-        listEl.querySelectorAll('[data-guide-play]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const idx = Number(btn.getAttribute('data-guide-play'));
-            const item = SITE_GUIDE_VIDEOS[idx];
-            if (item) playVideo(item);
-          });
-        });
+        await Promise.all(SITE_GUIDE_VIDEOS.map(async (item, idx) => {
+          const statusEl = document.getElementById(`guide-status-${idx}`);
+          if (!statusEl) return;
+          const exists = await checkVideoExists(item.url);
+          if (exists) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-300 text-xs font-extrabold cursor-pointer';
+            btn.textContent = '▶ تشغيل الفيديو';
+            btn.addEventListener('click', () => playVideo(item));
+            statusEl.replaceWith(btn);
+          } else {
+            statusEl.textContent = 'قريباً';
+          }
+        }));
       }
 
       function openModal() {
-        renderGuideVideos();
         modal.classList.remove('hidden');
         modal.classList.add('flex');
         if (window.lucide) lucide.createIcons();
+        renderGuideVideos();
       }
 
       function closeModal() {
