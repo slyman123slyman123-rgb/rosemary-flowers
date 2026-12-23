@@ -22,74 +22,92 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="أزهار رووز ميري" />
   <link rel="apple-touch-icon" href="icon-192.png" />
-  <!-- OneSignal Web Push (النسخة النهائية المستقرة v16 مع ربط تلقائي) -->
+  <!-- OneSignal Web Push (النسخة المضمونة v16 مع فحص أخطاء فوري) -->
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <script>
+    window.__osState = { ready: false, error: null, os: null };
     window.OneSignalDeferred = window.OneSignalDeferred || [];
-    window.OneSignalDeferred.push(async function(OneSignal) {
-      await OneSignal.init({
-        appId: "a9e3c983-2963-4a30-95d8-2083578b4e61",
-        serviceWorkerPath: "rosemary-flowers/sw.js",
-        serviceWorkerParam: { scope: "/rosemary-flowers/" },
-        notifyButton: { enable: true, size: "medium", position: "bottom-right" }
-      });
 
+    document.addEventListener('DOMContentLoaded', () => {
       const pushBtn = document.getElementById('enablePushBtn');
-      function updatePushBtn() {
-        if (!pushBtn) return;
-        const optedIn = Boolean(OneSignal.User?.PushSubscription?.optedIn);
+      if (!pushBtn) return;
+
+      window.updateOsPushBtn = function() {
+        const optedIn = Boolean(window.__osState.os?.User?.PushSubscription?.optedIn);
         if (optedIn) {
           pushBtn.classList.add('hidden');
         } else {
           pushBtn.classList.remove('hidden');
         }
-      }
+      };
 
-      // If browser already granted permission (e.g. PWA installed), ensure OneSignal subscribes automatically!
-      try {
-        if (typeof Notification !== 'undefined' && Notification.permission === 'granted' && !OneSignal.User?.PushSubscription?.optedIn) {
-          await OneSignal.User.PushSubscription.optIn();
+      pushBtn.addEventListener('click', async () => {
+        if (window.__osState.error) {
+          alert('خطأ OneSignal: ' + window.__osState.error);
+          return;
         }
-      } catch (_) {}
-
-      updatePushBtn();
-      try {
-        OneSignal.User.PushSubscription.addEventListener('change', () => updatePushBtn());
-        OneSignal.Notifications.addEventListener('permissionChange', () => updatePushBtn());
-      } catch (_) {}
-
-      if (pushBtn) {
-        pushBtn.addEventListener('click', async () => {
-          const origText = pushBtn.innerHTML;
-          pushBtn.innerHTML = '<span>جارٍ التفعيل...</span>';
-          try {
-            if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-              await OneSignal.User.PushSubscription.optIn();
-            } else {
-              await OneSignal.Notifications.requestPermission();
-              await OneSignal.User.PushSubscription.optIn();
-            }
-            if (OneSignal.User?.PushSubscription?.optedIn) {
-              alert('تم تفعيل الإشعارات بنجاح! ستصلك أحدث الباقات والعروض من أزهار رووز ميري.');
-            } else {
-              await OneSignal.Slidedown.promptPush({ force: true });
-            }
-          } catch (err) {
-            alert('تعذّر التفعيل تلقائياً — جرّب فتح المتجر في متصفح Chrome العادي أو تأكد من اتصال الإنترنت.');
-          }
-          pushBtn.innerHTML = origText;
-          if (window.lucide) lucide.createIcons();
-          updatePushBtn();
-        });
-      }
-
-      setTimeout(() => {
+        if (!window.__osState.ready || !window.__osState.os) {
+          alert('جاري تحميل خدمة الإشعارات أو أن الشبكة حظرت cdn.onesignal.com. جرّب الانتظار 5 ثوانٍ ثم أعد الضغط.');
+          return;
+        }
+        const OneSignal = window.__osState.os;
+        const origHtml = pushBtn.innerHTML;
+        pushBtn.innerHTML = '<span>جارٍ التفعيل...</span>';
         try {
-          if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
-            OneSignal.Slidedown.promptPush();
+          if (typeof Notification !== 'undefined' && Notification.permission !== 'granted') {
+            await OneSignal.Notifications.requestPermission();
+          }
+          await OneSignal.User.PushSubscription.optIn();
+          if (OneSignal.User?.PushSubscription?.optedIn) {
+            alert('تم تفعيل الإشعارات بنجاح! ستصلك أحدث الباقات والعروض من أزهار رووز ميري.');
+          } else {
+            const subId = OneSignal.User?.PushSubscription?.id || 'غير مسجّل';
+            const perm = (typeof Notification !== 'undefined') ? Notification.permission : 'غير معروف';
+            alert('الحالة: الإذن=' + perm + ' | الاشتراك=' + subId + ' — جرّب فتح المتجر من تبويب Chrome عادي.');
+          }
+        } catch (err) {
+          alert('تعذّر التفعيل: ' + (err?.message || err));
+        }
+        pushBtn.innerHTML = origHtml;
+        if (window.lucide) lucide.createIcons();
+        window.updateOsPushBtn();
+      });
+    });
+
+    window.OneSignalDeferred.push(async function(OneSignal) {
+      window.__osState.os = OneSignal;
+      try {
+        await OneSignal.init({
+          appId: "a9e3c983-2963-4a30-95d8-2083578b4e61",
+          serviceWorkerPath: "rosemary-flowers/sw.js",
+          serviceWorkerParam: { scope: "/rosemary-flowers/" },
+          notifyButton: { enable: true, size: "medium", position: "bottom-right" }
+        });
+        window.__osState.ready = true;
+
+        try {
+          if (typeof Notification !== 'undefined' && Notification.permission === 'granted' && !OneSignal.User?.PushSubscription?.optedIn) {
+            await OneSignal.User.PushSubscription.optIn();
           }
         } catch (_) {}
-      }, 3000);
+
+        try {
+          OneSignal.User.PushSubscription.addEventListener('change', () => window.updateOsPushBtn?.());
+          OneSignal.Notifications.addEventListener('permissionChange', () => window.updateOsPushBtn?.());
+        } catch (_) {}
+
+        window.updateOsPushBtn?.();
+
+        setTimeout(() => {
+          try {
+            if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+              OneSignal.Slidedown.promptPush();
+            }
+          } catch (_) {}
+        }, 3000);
+      } catch (e) {
+        window.__osState.error = e?.message || String(e);
+      }
     });
   </script>
   <title>أزهار رووز ميري | Rosemary Flowers — صيدا، درعا</title>
