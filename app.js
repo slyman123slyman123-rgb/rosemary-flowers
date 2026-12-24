@@ -777,8 +777,24 @@ function escapeHtml(str) {
       }
     }
 
+    function renderStandaloneShowcase() {
+      const grid = document.getElementById('standaloneShowcaseGrid');
+      const empty = document.getElementById('standaloneShowcaseEmpty');
+      if (!grid) return;
+      const items = (state.products || []).filter((p) => p && p.category === 'showcase');
+      if (!items.length) {
+        grid.innerHTML = '';
+        if (empty) empty.classList.remove('hidden');
+        return;
+      }
+      if (empty) empty.classList.add('hidden');
+      grid.innerHTML = items.map((p) => renderProductCard(p, false)).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
     function renderCatalog() {
       document.getElementById('catalogNaturalNote')?.classList.toggle('hidden', state.activeCategory !== 'natural');
+      renderStandaloneShowcase();
       const grid = document.getElementById('catalogGrid');
       const empty = document.getElementById('catalogEmpty');
       const moreWrap = document.getElementById('catalogShowMoreWrap');

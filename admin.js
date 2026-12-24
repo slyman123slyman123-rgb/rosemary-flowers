@@ -1365,10 +1365,16 @@ function escapeHtml(str) {
       if (priceEl) {
         priceEl.required = !isShowcase;
         priceEl.min = isShowcase ? '0' : '1';
+        priceEl.placeholder = isShowcase ? 'بدون سعر (معرض)' : '4000';
       }
       if (descEl) {
         descEl.required = !isShowcase;
+        descEl.placeholder = isShowcase ? 'اختياري (مثال: من أعمال أزهار رووز ميري)' : 'اكتب وصفاً مختصراً للمنتج...';
       }
+      const pReq = document.getElementById(priceId + 'Req');
+      const dReq = document.getElementById(descId + 'Req');
+      if (pReq) pReq.classList.toggle('hidden', isShowcase);
+      if (dReq) dReq.classList.toggle('hidden', isShowcase);
     }
 
     function renderMerchantLists() {
