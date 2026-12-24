@@ -13,6 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%230b0b0d%27/%3E%3Crect x=%276%27 y=%276%27 width=%2752%27 height=%2752%27 rx=%2710%27 fill=%27none%27 stroke=%27%23d4af37%27 stroke-width=%271.8%27 stroke-opacity=%270.75%27/%3E%3Cpath d=%27M32 50 C32 39 32 28 32 16%27 fill=%27none%27 stroke=%27%23e5c158%27 stroke-width=%272%27 stroke-linecap=%27round%27/%3E%3Cpath d=%27M32 44 C26 42 22 37 20 32 C24 35 28 39 32 42 Z M32 44 C38 42 42 37 44 32 C40 35 36 39 32 42 Z%27 fill=%27%23e5c158%27/%3E%3Cpath d=%27M32 35 C26 33 22 28 21 23 C25 26 28 30 32 33 Z M32 35 C38 33 42 28 43 23 C39 26 36 30 32 33 Z%27 fill=%27%23f0d27a%27/%3E%3Cpath d=%27M32 26 C27 24 25 20 25 16 C27 19 30 22 32 24 Z M32 26 C37 24 39 20 39 16 C37 19 34 22 32 24 Z%27 fill=%27%23f0d27a%27/%3E%3Cpath d=%27M32 12 C29.8 15 29.8 18 32 21 C34.2 18 34.2 15 32 12 Z%27 fill=%27%23fcd34d%27/%3E%3C/svg%3E" />
 </head>
 <body class="min-h-screen bg-[#0b0b0d] text-[#f5f5f7] selection:bg-amber-400/30 selection:text-amber-200">
     <!-- Merchant Lock Modal -->
@@ -48,7 +49,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-4">
         <div class="flex flex-wrap items-center gap-2.5">
           <h3 class="text-xl font-black text-white flex items-center gap-2.5">
-            <span class="w-8 h-8 rounded-lg bg-amber-500 text-zinc-950 font-black flex items-center justify-center text-sm">ر</span>
+            <span class="w-8 h-8 rounded-lg overflow-hidden inline-flex items-center justify-center shrink-0"><svg viewBox="0 0 64 64" class="w-full h-full" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0b0b0d"/><rect x="5" y="5" width="54" height="54" rx="10" fill="none" stroke="#d4af37" stroke-width="2" stroke-opacity="0.78"/><path d="M32 50 C32 39 32 28 32 16" fill="none" stroke="#e5c158" stroke-width="2.2" stroke-linecap="round"/><path d="M32 44 C26 42 22 37 20 32 C24 35 28 39 32 42 Z M32 44 C38 42 42 37 44 32 C40 35 36 39 32 42 Z" fill="#e5c158"/><path d="M32 35 C26 33 22 28 21 23 C25 26 28 30 32 33 Z M32 35 C38 33 42 28 43 23 C39 26 36 30 32 33 Z" fill="#f0d27a"/><path d="M32 26 C27 24 25 20 25 16 C27 19 30 22 32 24 Z M32 26 C37 24 39 20 39 16 C37 19 34 22 32 24 Z" fill="#f0d27a"/><path d="M32 12 C29.8 15 29.8 18 32 21 C34.2 18 34.2 15 32 12 Z" fill="#fcd34d"/></svg></span>
             <span>إعدادات التاجر</span>
           </h3>
           <span id="githubSyncStatusBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-zinc-900 border border-zinc-700 text-zinc-300">جارٍ التحقق...</span>
@@ -167,7 +168,7 @@
           </div>
           <div>
             <label for="newProdPrice" class="block text-xs font-bold text-zinc-300 mb-1">السعر (ل.س) *</label>
-            <input id="newProdPrice" type="number" min="1" required placeholder="4000" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
+            <input id="newProdPrice" type="number" min="0" placeholder="4000" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
           </div>
           <div>
             <label for="newProdCat" class="block text-xs font-bold text-zinc-300 mb-1">التصنيف</label>
@@ -200,7 +201,7 @@
           </div>
           <div class="sm:col-span-2">
             <label for="newProdDesc" class="block text-xs font-bold text-zinc-300 mb-1">الوصف *</label>
-            <textarea id="newProdDesc" rows="2" required placeholder="اكتب وصفاً مختصراً للمنتج..." class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white resize-none"></textarea>
+            <textarea id="newProdDesc" rows="2" placeholder="اكتب وصفاً مختصراً للمنتج..." class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white resize-none"></textarea>
           </div>
           <div class="sm:col-span-2">
             <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-sm cursor-pointer">
@@ -507,7 +508,7 @@
           </div>
           <div>
             <label for="editProdPrice" class="block text-xs font-bold text-zinc-300 mb-1">السعر (ل.س) *</label>
-            <input id="editProdPrice" type="number" min="1" required class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
+            <input id="editProdPrice" type="number" min="0" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
           </div>
         </div>
         <div>
@@ -516,7 +517,7 @@
         </div>
         <div>
           <label for="editProdDesc" class="block text-xs font-bold text-zinc-300 mb-1">الوصف *</label>
-          <textarea id="editProdDesc" rows="2" required class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white resize-none"></textarea>
+          <textarea id="editProdDesc" rows="2" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white resize-none"></textarea>
         </div>
         <div>
           <label for="editProdImage" class="block text-xs font-bold text-zinc-300 mb-1">تغيير صورة المنتج (اختياري)</label>
@@ -795,7 +796,7 @@
   </div>
 
 
-  <script src="admin.js?v=8"></script>
+  <script src="admin.js?v=9"></script>
 <script>
     // Arabic wrapper for file inputs (#13)
     (function localizeFileInputs() {

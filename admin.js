@@ -1150,6 +1150,8 @@ function escapeHtml(str) {
     document.getElementById('merchantProdCatFilter')?.addEventListener('change', renderMerchantLists);
     document.getElementById('merchantFlowerSearch')?.addEventListener('input', renderMerchantLists);
     document.getElementById('merchantFlowerTypeFilter')?.addEventListener('change', renderMerchantLists);
+    document.getElementById('newProdCat')?.addEventListener('change', () => syncShowcaseFieldState('newProdCat', 'newProdPrice', 'newProdDesc'));
+    document.getElementById('editProdCat')?.addEventListener('change', () => syncShowcaseFieldState('editProdCat', 'editProdPrice', 'editProdDesc'));
     document.getElementById('newPresetTab')?.addEventListener('change', (e) => {
       populateFilteredPresetFlowers('presetFlowerSelect', e.target.value);
     });
@@ -1337,6 +1339,38 @@ function escapeHtml(str) {
       });
     }
 
+    function compareArabicByName(a, b) {
+      const catA = String(a?.category || a?.type || '');
+      const catB = String(b?.category || b?.type || '');
+      if (catA !== catB) return catA.localeCompare(catB, 'ar', { numeric: true });
+      return normalizeArText(a?.name || '').localeCompare(normalizeArText(b?.name || ''), 'ar', { numeric: true });
+    }
+
+    function isDuplicateInSection(items, candidateName, candidateImage, ignoreId = null) {
+      const normName = normalizeArText(candidateName || '');
+      const normImg = String(candidateImage || '').trim();
+      if (!normName || !normImg) return false;
+      return (items || []).some((it) => {
+        if (!it) return false;
+        if (ignoreId !== null && String(it.id) === String(ignoreId)) return false;
+        return normalizeArText(it.name || '') === normName && String(it.image || '').trim() === normImg;
+      });
+    }
+
+    function syncShowcaseFieldState(catSelectId, priceId, descId) {
+      const catEl = document.getElementById(catSelectId);
+      const priceEl = document.getElementById(priceId);
+      const descEl = document.getElementById(descId);
+      const isShowcase = catEl && catEl.value === 'showcase';
+      if (priceEl) {
+        priceEl.required = !isShowcase;
+        priceEl.min = isShowcase ? '0' : '1';
+      }
+      if (descEl) {
+        descEl.required = !isShowcase;
+      }
+    }
+
     function renderMerchantLists() {
       if (typeof populateFeaturedNewProductSelect === 'function') populateFeaturedNewProductSelect();
       renderMerchantPresetList();
@@ -1351,7 +1385,7 @@ function escapeHtml(str) {
         if (prodCat !== 'all' && p.category !== prodCat) return false;
         if (prodQuery && !normalizeArText(p.name || '').includes(prodQuery)) return false;
         return true;
-      });
+      }).sort(compareArabicByName);
 
       if (!filteredProds.length) {
         prodList.innerHTML = `<p class="text-xs text-zinc-500">${state.products.length ? 'لا توجد منتجات مطابقة للبحث.' : 'لا توجد منتجات مضافة بعد.'}</p>`;
@@ -1397,7 +1431,7 @@ function escapeHtml(str) {
         if (flType !== 'all' && f.type !== flType) return false;
         if (flQuery && !normalizeArText(f.name || '').includes(flQuery)) return false;
         return true;
-      });
+      }).sort(compareArabicByName);
 
       if (!filteredFlowers.length) {
         flowerList.innerHTML = `<p class="text-xs text-zinc-500">${allFlowers.length ? 'لا توجد ورود مطابقة للبحث.' : 'لا توجد أصناف ورد مضافة بعد.'}</p>`;
@@ -1637,6 +1671,11 @@ function escapeHtml(str) {
           image
         };
         if (stock !== null && !Number.isNaN(stock)) prodObj.stock = stock;
+        const sameCatProds = state.products.filter((p) => p.category === category);
+        if (isDuplicateInSection(sameCatProds, rawName, image)) {
+          showToast('⚠️ هذا المنتج مكرر (نفس الاسم ونفس الصورة داخل نفس القسم) — لم يتم الحفظ.');
+          return;
+        }
         state.products.push(prodObj);
         if (!saveProducts()) {
           state.products.pop();
@@ -1646,7 +1685,11 @@ function escapeHtml(str) {
         renderCategoryFilters();
         renderCatalog();
         renderMerchantLists();
+        const keepProdCat = category;
         e.target.reset();
+        const prodCatEl = document.getElementById('newProdCat');
+        if (prodCatEl) prodCatEl.value = keepProdCat;
+        syncShowcaseFieldState('newProdCat', 'newProdPrice', 'newProdDesc');
         showToast(githubToken ? 'تمت الإضافة وجارٍ النشر للزبائن...' : 'تمت إضافة وحفظ المنتج في جهازك.');
         syncDataToGitHub();
       } catch (_) {
@@ -1661,6 +1704,7 @@ function escapeHtml(str) {
       document.getElementById('editProdId').value = prod.id;
       document.getElementById('editProdName').value = autoCorrectArabic(prod.name || '');
       document.getElementById('editProdCat').value = prod.category || 'natural';
+      syncShowcaseFieldState('editProdCat', 'editProdPrice', 'editProdDesc');
       document.getElementById('editProdPrice').value = prod.price || '';
       document.getElementById('editProdStock').value = hasLimitedStock(prod) ? String(prod.stock) : '';
       document.getElementById('editProdDesc').value = autoCorrectArabic(prod.description || '');
@@ -1814,6 +1858,10 @@ function escapeHtml(str) {
         };
         if (stock !== null && !Number.isNaN(stock)) flowerObj.stock = stock;
         if (!Array.isArray(state.flowers[type])) state.flowers[type] = [];
+        if (isDuplicateInSection(state.flowers[type], name, image)) {
+          showToast('⚠️ هذه الوردة مكررة (نفس الاسم ونفس الصورة داخل نفس القسم) — لم يتم الحفظ.');
+          return;
+        }
         state.flowers[type].push(flowerObj);
         if (!saveFlowers()) {
           state.flowers[type].pop();
@@ -1822,7 +1870,10 @@ function escapeHtml(str) {
         }
         renderBuilderFlowers();
         renderMerchantLists();
+        const keepFlwType = type;
         e.target.reset();
+        const flwTypeEl = document.getElementById('newFlowerType');
+        if (flwTypeEl) flwTypeEl.value = keepFlwType;
         showToast(githubToken ? 'تمت الإضافة وجارٍ النشر للزبائن...' : 'تمت إضافة وحفظ الوردة في جهازك.');
         syncDataToGitHub();
       } catch (_) {
