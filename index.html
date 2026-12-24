@@ -1453,5 +1453,159 @@
     }
   })();
   </script>
+
+  <!-- rosemary-web-update-bar: شريط تحديث خفيف داخل المتجر بدون تحديث نسخة الـ APK -->
+  <script>
+  (function () {
+    if (document.getElementById('rosemaryWebUpdateBar')) return;
+    var STORAGE_KEY = 'rosemary_web_version';
+    var DISMISS_PREFIX = 'rosemary_wv_dismiss_';
+    var TRIED_PREFIX = 'rosemary_wv_tried_';
+
+    function safeGet(store, key) {
+      try { return store ? store.getItem(key) : null; } catch (_) { return null; }
+    }
+    function safeSet(store, key, val) {
+      try { if (store) store.setItem(key, val); } catch (_) {}
+    }
+
+    function applyWebUpdate(remoteVer, btnEl) {
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = 'جاري التحديث...';
+      }
+      // حفظ النسخة قبل إعادة التحميل لمنع أي حلقة تحديث متكررة
+      safeSet(window.localStorage, STORAGE_KEY, String(remoteVer));
+      safeSet(window.sessionStorage, TRIED_PREFIX + remoteVer, '1');
+
+      var tasks = [];
+      try {
+        if ('caches' in window && window.caches && window.caches.keys) {
+          tasks.push(
+            window.caches.keys().then(function (names) {
+              return Promise.all(names.map(function (n) { return window.caches.delete(n); }));
+            }).catch(function () {})
+          );
+        }
+      } catch (_) {}
+      try {
+        if ('serviceWorker' in navigator && navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+          tasks.push(
+            navigator.serviceWorker.getRegistrations().then(function (regs) {
+              return Promise.all(regs.map(function (r) { return r.update().catch(function () {}); }));
+            }).catch(function () {})
+          );
+        }
+      } catch (_) {}
+
+      var done = function () {
+        try {
+          var url = new URL(window.location.href);
+          url.searchParams.set('_wv', String(remoteVer));
+          window.location.replace(url.toString());
+        } catch (_) {
+          window.location.reload();
+        }
+      };
+
+      // حد أقصى 1.5 ثانية لتفريغ الكاش حتى لو النت بطيء
+      var finished = false;
+      var finishOnce = function () { if (!finished) { finished = true; done(); } };
+      setTimeout(finishOnce, 1500);
+      Promise.all(tasks).then(finishOnce, finishOnce);
+    }
+
+    function showUpdateBar(remoteVer, note) {
+      if (document.getElementById('rosemaryWebUpdateBar')) return;
+      var bar = document.createElement('div');
+      bar.id = 'rosemaryWebUpdateBar';
+      bar.dir = 'rtl';
+      bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:14px;z-index:9990;max-width:440px;margin:0 auto;background:#151519;border:1px solid rgba(245,158,11,0.55);border-radius:16px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 12px 32px rgba(0,0,0,0.55);font-family:system-ui,-apple-system,sans-serif;color:#f4f4f5;';
+
+      var textWrap = document.createElement('div');
+      textWrap.style.cssText = 'min-width:0;flex:1;';
+      var title = document.createElement('div');
+      title.style.cssText = 'font-size:13px;font-weight:800;color:#fcd34d;line-height:1.3;';
+      title.textContent = '✨ تتوفر تحسينات جديدة للمتجر';
+      var sub = document.createElement('div');
+      sub.style.cssText = 'font-size:11px;color:#d4d4d8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+      sub.textContent = (note && String(note).trim()) ? String(note).trim() : 'اضغط للتحديث السريع بدون تحديث التطبيق';
+      textWrap.appendChild(title);
+      textWrap.appendChild(sub);
+
+      var actions = document.createElement('div');
+      actions.style.cssText = 'display:flex;align-items:center;gap:6px;flex-shrink:0;';
+
+      var updateBtn = document.createElement('button');
+      updateBtn.type = 'button';
+      updateBtn.textContent = 'تحديث الآن';
+      updateBtn.style.cssText = 'background:#f59e0b;color:#09090b;border:none;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;';
+      updateBtn.addEventListener('click', function () { applyWebUpdate(remoteVer, updateBtn); });
+
+      var closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.setAttribute('aria-label', 'إغلاق');
+      closeBtn.textContent = '×';
+      closeBtn.style.cssText = 'background:transparent;color:#a1a1aa;border:1px solid #27272a;border-radius:10px;width:30px;height:30px;font-size:18px;line-height:1;cursor:pointer;';
+      closeBtn.addEventListener('click', function () {
+        safeSet(window.sessionStorage, DISMISS_PREFIX + remoteVer, '1');
+        if (bar.parentNode) bar.parentNode.removeChild(bar);
+      });
+
+      actions.appendChild(updateBtn);
+      actions.appendChild(closeBtn);
+      bar.appendChild(textWrap);
+      bar.appendChild(actions);
+      document.body.appendChild(bar);
+    }
+
+    function checkWebVersion() {
+      var controller = null;
+      var timer = null;
+      try {
+        if (typeof AbortController !== 'undefined') {
+          controller = new AbortController();
+          timer = setTimeout(function () { controller.abort(); }, 6000);
+        }
+        var opts = { cache: 'no-store' };
+        if (controller) opts.signal = controller.signal;
+        fetch('./data.json?wvcheck=' + Date.now(), opts)
+          .then(function (res) { return res && res.ok ? res.json() : null; })
+          .then(function (data) {
+            if (!data || typeof data !== 'object') return;
+            var remoteVer = parseInt(data.webVersion, 10);
+            if (!Number.isFinite(remoteVer) || remoteVer <= 0) return;
+
+            var savedRaw = safeGet(window.localStorage, STORAGE_KEY);
+            var savedVer = savedRaw ? parseInt(savedRaw, 10) : 0;
+            if (!Number.isFinite(savedVer) || savedVer <= 0) {
+              // أول زيارة: نحفظ الرقم بصمت بدون إزعاج الزبون
+              safeSet(window.localStorage, STORAGE_KEY, String(remoteVer));
+              return;
+            }
+            if (remoteVer <= savedVer) return;
+            if (safeGet(window.sessionStorage, TRIED_PREFIX + remoteVer) === '1') return;
+            if (safeGet(window.sessionStorage, DISMISS_PREFIX + remoteVer) === '1') return;
+
+            // لا نزعج الزبون إذا شاشة إيقاف التطبيق القديم ظاهرة
+            if (document.body && document.body.textContent && document.body.textContent.indexOf('تم إيقاف هذه النسخة القديمة') !== -1) return;
+
+            showUpdateBar(remoteVer, data.webVersionNote || '');
+          })
+          .catch(function () {})
+          .finally(function () { if (timer) clearTimeout(timer); });
+      } catch (_) {
+        if (timer) clearTimeout(timer);
+      }
+    }
+
+    // نؤجل الفحص 2.5 ثانية حتى يفتح المتجر بسرعة فائقة
+    if (document.readyState === 'complete') {
+      setTimeout(checkWebVersion, 2500);
+    } else {
+      window.addEventListener('load', function () { setTimeout(checkWebVersion, 2500); }, { once: true });
+    }
+  })();
+  </script>
 </body>
 </html>
