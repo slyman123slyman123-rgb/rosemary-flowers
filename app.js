@@ -495,6 +495,10 @@ function escapeHtml(str) {
       return '';
     }
 
+    function isReadyNowProduct(p) {
+      return Boolean(p && (p.readyNow === true || p.readyNow === 'true' || p.readyNow === 1 || p.readyNow === '1'));
+    }
+
     function renderCategoryFilters() {
       const container = document.getElementById('categoryFilters');
       if (!container) return;
@@ -502,6 +506,7 @@ function escapeHtml(str) {
       state.products.forEach((p) => {
         counts[p.category] = (counts[p.category] || 0) + 1;
         if (isChocolateProduct(p)) counts.chocolate = (counts.chocolate || 0) + 1;
+        if (isReadyNowProduct(p)) counts.ready = (counts.ready || 0) + 1;
       });
       container.querySelectorAll('[data-cat]').forEach((btn) => {
         const cat = btn.getAttribute('data-cat');
@@ -674,6 +679,7 @@ function escapeHtml(str) {
             <div class="p-3 sm:p-5 space-y-1.5 sm:space-y-2">
               <h3 class="text-sm sm:text-lg font-extrabold text-white leading-snug">${escapeHtml(dispName)}</h3>
               <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">${escapeHtml(dispDesc)}</p>
+              ${isReadyNowProduct(p) && !outOfStock ? '<p class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-[10px] sm:text-[11px] font-extrabold text-emerald-300">⚡ جاهز للاستلام الفوري</p>' : ''}
               ${p.category === 'natural' ? '<p class="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 rounded-lg px-2 py-1 mt-1">🌿 تجهيز طازج (30–90 د) • نرسل الغلاف المتوفر قبل التجهيز</p>' : ''}
             </div>
           </div>
@@ -847,7 +853,9 @@ function escapeHtml(str) {
             ? likedProductsSet.has(String(p.id))
             : state.activeCategory === 'chocolate'
               ? isChocolateProduct(p)
-              : p.category === state.activeCategory;
+              : state.activeCategory === 'ready'
+                ? isReadyNowProduct(p)
+                : p.category === state.activeCategory;
         const dispName = getDisplayProductName(p).toLowerCase();
         const d = autoCorrectArabic(p.description).toLowerCase();
         const matchQ = !q || dispName.includes(q) || d.includes(q) || (p.name || '').toLowerCase().includes(q);
@@ -1222,7 +1230,7 @@ function escapeHtml(str) {
           ${preset.title ? `<span class="text-[11px] text-zinc-300 font-bold leading-snug">${preset.title.replace(/</g, '&lt;')}</span>` : ''}
         </div>
         <div data-action="preview-preset-img" class="relative rounded-xl overflow-hidden bg-zinc-950 border border-zinc-800 cursor-pointer group">
-          <img src="${safeImageUrl(preset.image)}" alt="${escapeHtml(preset.title || badgeText)}" loading="lazy" decoding="async" class="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300" />
+          <img src="${safeImageUrl(preset.image)}" alt="${escapeHtml(preset.title || badgeText)}" decoding="async" class="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300" />
           <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-lg bg-black/70 text-[10px] text-zinc-200 font-semibold">اضغط للتكبير</span>
         </div>
         <p class="text-[11px] text-zinc-400 leading-relaxed">${rulesSummary.replace(/</g, '&lt;')}</p>
@@ -1416,7 +1424,7 @@ function escapeHtml(str) {
         const thumbSrc = item.image || (prod && prod.image) || '';
         const isCustom = String(item.id).startsWith('custom-');
         const thumbHtml = thumbSrc
-          ? `<img src="${safeImageUrl(thumbSrc)}" alt="${escapeHtml(item.name)}" loading="lazy" decoding="async" class="w-14 h-14 rounded-xl object-cover border border-zinc-700 shrink-0 bg-zinc-950" />`
+          ? `<img src="${safeImageUrl(thumbSrc)}" alt="${escapeHtml(item.name)}" decoding="async" class="w-14 h-14 rounded-xl object-cover border border-zinc-700 shrink-0 bg-zinc-950" />`
           : `<div class="w-14 h-14 rounded-xl bg-zinc-800/90 border border-zinc-700 flex items-center justify-center text-amber-400 shrink-0"><i data-lucide="${isCustom ? 'sparkles' : 'flower-2'}" class="w-6 h-6"></i></div>`;
         return `
         <div class="p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800 space-y-2.5">
