@@ -680,7 +680,7 @@ function escapeHtml(str) {
               <h3 class="text-sm sm:text-lg font-extrabold text-white leading-snug">${escapeHtml(dispName)}</h3>
               <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">${escapeHtml(dispDesc)}</p>
               ${isReadyNowProduct(p) && !outOfStock ? '<p class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-[10px] sm:text-[11px] font-extrabold text-emerald-300">⚡ جاهز للاستلام الفوري</p>' : ''}
-              ${p.category === 'natural' ? '<p class="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 rounded-lg px-2 py-1 mt-1">🌿 تجهيز طازج (30–90 د) • نرسل الغلاف المتوفر قبل التجهيز</p>' : ''}
+              ${p.category === 'natural' && !isReadyNowProduct(p) ? '<p class="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 rounded-lg px-2 py-1 mt-1">🌿 تجهيز طازج (30–90 د) • نرسل الغلاف المتوفر قبل التجهيز</p>' : ''}
             </div>
           </div>
 
@@ -1520,6 +1520,29 @@ function escapeHtml(str) {
       return 'RM-' + combined.slice(0, 6).padEnd(6, 'X');
     }
 
+    function getGiftPrintSelection() {
+      const enabled = Boolean(document.getElementById('checkoutGiftToggle')?.checked);
+      if (!enabled) {
+        return { enabled: false, type: 'card', label: '', fee: 0 };
+      }
+      const checkedRadio = document.querySelector('input[name="giftPrintType"]:checked');
+      const type = checkedRadio?.value === 'ribbon' ? 'ribbon' : 'card';
+      if (type === 'ribbon') {
+        return {
+          enabled: true,
+          type: 'ribbon',
+          label: 'شريط كرتون إهداء طباعة (A4 × 4.5 سم)',
+          fee: 100
+        };
+      }
+      return {
+        enabled: true,
+        type: 'card',
+        label: 'كرت إهداء طباعة (مربع)',
+        fee: 50
+      };
+    }
+
     function buildOrderSummaryText(name, phone, address, deliveryTime, notes) {
       const items = state.directOrderItem ? [state.directOrderItem] : state.cart;
       const originalSubtotal = items.reduce((s, i) => s + (i.originalPrice || i.price) * i.qty, 0);
@@ -1530,8 +1553,10 @@ function escapeHtml(str) {
       const recipientPhone = isGiftRecipient ? (document.getElementById('customerRecipientPhone')?.value || '').trim() : '';
       const area = (document.getElementById('customerArea')?.value || '').trim();
       const paymentMethod = (document.getElementById('customerPaymentMethod')?.value || 'الدفع شام كاش داخل سوريا').trim();
-      const giftToggleOn = Boolean(document.getElementById('checkoutGiftToggle')?.checked);
-      const giftNote = giftToggleOn ? (document.getElementById('customerGiftNote')?.value || '').trim() : '';
+      const giftPrint = getGiftPrintSelection();
+      const giftNote = giftPrint.enabled ? (document.getElementById('customerGiftNote')?.value || '').trim() : '';
+      const originalSubtotalWithPrint = originalSubtotal + giftPrint.fee;
+      const finalTotalWithPrint = finalTotal + giftPrint.fee;
       const notesToggleOn = Boolean(document.getElementById('checkoutNotesToggle')?.checked);
       const activeNotes = notesToggleOn ? (notes || '').trim() : '';
       const baseUrl = getStoreBaseUrl();
@@ -1603,13 +1628,18 @@ function escapeHtml(str) {
           return itemLines.join('\n');
         }),
         '──────────',
-        giftNote ? `💌 *نص بطاقة الإهداء:*\n\`\`\`${giftNote}\`\`\`` : '',
-        `💰 *المجموع:* *${formatPrice(hasDiscount ? originalSubtotal : finalTotal)}*`,
+        giftPrint.enabled
+          ? `🖨️ *الإهداء المطبوع:* ${giftPrint.label} (+${formatPrice(giftPrint.fee)})` +
+            (giftNote
+              ? `\n💌 *نص الإهداء:*\n\`\`\`${giftNote}\`\`\`\n🔗 *رابط التصميم والطباعة:*\n${baseUrl}card.html?type=${giftPrint.type}&text=${encodeURIComponent(Array.from(giftNote).slice(0, 180).join(''))}`
+              : '')
+          : '',
+        `💰 *المجموع:* *${formatPrice(hasDiscount ? originalSubtotalWithPrint : finalTotalWithPrint)}*`,
         hasDiscount
-          ? `🏷️ *كود الحسم:* ${items.filter(i => i.promoCode).map(i => `${i.promoCode} (${i.promoPercent}%)`).join('، ') || 'مطبق'}\n✅ *المجموع النهائي بعد الحسم:* *${formatPrice(finalTotal)}*`
+          ? `🏷️ *كود الحسم:* ${items.filter(i => i.promoCode).map(i => `${i.promoCode} (${i.promoPercent}%)`).join('، ') || 'مطبق'}\n✅ *المجموع النهائي بعد الحسم:* *${formatPrice(finalTotalWithPrint)}*`
           : '🏷️ *كود الحسم:* لا يوجد',
         activeNotes ? `📝 *ملاحظات إضافية:* ${activeNotes}` : '',
-        `🔒 *رمز التحقق:* ${computeOrderVerifyCode(items, finalTotal, originalSubtotal)}`
+        `🔒 *رمز التحقق:* ${computeOrderVerifyCode(items, finalTotalWithPrint, originalSubtotalWithPrint)}`
       ].filter(Boolean);
 
       return lines.join('\n');
@@ -2190,6 +2220,9 @@ function escapeHtml(str) {
       if (rPhone) rPhone.required = req;
     });
     bindCheckoutOptionalToggle('checkoutGiftToggle', 'checkoutGiftBox');
+    document.querySelectorAll('input[name="giftPrintType"]').forEach((radio) => {
+      radio.addEventListener('change', refreshCheckoutPreview);
+    });
     bindCheckoutOptionalToggle('checkoutNotesToggle', 'checkoutNotesBox');
 
     function updatePaymentMethodHint() {

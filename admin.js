@@ -1677,6 +1677,8 @@ function escapeHtml(str) {
           image
         };
         if (stock !== null && !Number.isNaN(stock)) prodObj.stock = stock;
+        const isReadyNow = Boolean(document.getElementById('newProdReadyNow')?.checked);
+        if (isReadyNow && !isShowcase) prodObj.readyNow = true;
         const sameCatProds = state.products.filter((p) => p.category === category);
         if (isDuplicateInSection(sameCatProds, rawName, image)) {
           showToast('⚠️ هذا المنتج مكرر (نفس الاسم ونفس الصورة داخل نفس القسم) — لم يتم الحفظ.');
@@ -1713,6 +1715,8 @@ function escapeHtml(str) {
       syncShowcaseFieldState('editProdCat', 'editProdPrice', 'editProdDesc');
       document.getElementById('editProdPrice').value = prod.price || '';
       document.getElementById('editProdStock').value = hasLimitedStock(prod) ? String(prod.stock) : '';
+      const editReadyEl = document.getElementById('editProdReadyNow');
+      if (editReadyEl) editReadyEl.checked = Boolean(prod.readyNow === true || prod.readyNow === 'true' || prod.readyNow === 1 || prod.readyNow === '1');
       document.getElementById('editProdDesc').value = autoCorrectArabic(prod.description || '');
       const prevImg = document.getElementById('editProdImgPreview');
       if (prevImg) prevImg.src = prod.image || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
@@ -1777,6 +1781,12 @@ function escapeHtml(str) {
       } else {
         const sNum = Math.max(0, Number(stockRaw));
         if (!Number.isNaN(sNum)) prod.stock = sNum;
+      }
+      const editReadyNow = Boolean(document.getElementById('editProdReadyNow')?.checked);
+      if (editReadyNow && !isShowcaseEdit) {
+        prod.readyNow = true;
+      } else {
+        delete prod.readyNow;
       }
 
       saveProducts();

@@ -203,9 +203,7 @@
       text-align: right !important;
     }
     /* موازنة البطاقة الأخيرة المفردة في شبكة عمودين داخل المصمم */
-    #flowersGrid > *:last-child:nth-child(odd) {
-      grid-column: 1 / -1;
-    }
+    /* kept equal card width */
     /* إبعاد أيقونة واتساب العائمة عن بطاقة مجموع سعر الباقة */
     #builder {
       padding-bottom: 5.5rem !important;
@@ -217,6 +215,25 @@
       #builder {
         padding-bottom: 6.5rem !important;
       }
+    }
+      #checkoutModal * {
+      scrollbar-width: thin;
+      scrollbar-color: #3f3f46 #141418;
+    }
+    #checkoutModal *::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    #checkoutModal *::-webkit-scrollbar-track {
+      background: #141418;
+      border-radius: 9999px;
+    }
+    #checkoutModal *::-webkit-scrollbar-thumb {
+      background: #3f3f46;
+      border-radius: 9999px;
+    }
+    #checkoutModal *::-webkit-scrollbar-thumb:hover {
+      background: #d4af37;
     }
   </style>
 </head>
@@ -471,7 +488,7 @@
         </div>
 
         <!-- Sticky Horizontal Category Bar -->
-        <div class="sticky top-[64px] z-30 -mx-4 px-4 sm:mx-0 sm:px-0 py-2.5 mb-6 bg-[#0b0b0d]/95 backdrop-blur-md border-b border-zinc-900/90">
+        <div class="sticky top-[74px] sm:top-[78px] z-30 -mx-4 px-4 sm:mx-0 sm:px-0 py-2.5 mb-6 bg-[#0b0b0d]/95 backdrop-blur-md border-b border-zinc-900/90">
           <div id="categoryFilters" class="flex items-center gap-2 overflow-x-auto pb-0.5" style="scrollbar-width: none; -ms-overflow-style: none;">
             <button type="button" data-cat="all" class="cat-btn whitespace-nowrap shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-zinc-950 transition-colors cursor-pointer">الكل</button>
             <button type="button" data-cat="ready" class="cat-btn hidden whitespace-nowrap shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-900 text-emerald-300 border border-emerald-500/35 hover:border-emerald-400 transition-colors cursor-pointer">⚡ جاهز الآن</button>
@@ -1077,10 +1094,21 @@
         <div class="p-3.5 rounded-2xl bg-zinc-900/60 border border-zinc-800 space-y-2.5">
           <label for="checkoutGiftToggle" class="flex items-center gap-2.5 text-xs font-bold text-zinc-200 cursor-pointer">
             <input id="checkoutGiftToggle" type="checkbox" class="w-4 h-4 accent-amber-500 rounded cursor-pointer shrink-0" />
-            <span>إضافة نص بطاقة الإهداء</span>
+            <span>إضافة بطاقة أو شريط إهداء مطبوع</span>
           </label>
-          <div id="checkoutGiftBox" class="hidden pt-1">
-            <input id="customerGiftNote" aria-label="نص بطاقة الإهداء" type="text" placeholder="اكتب عبارة الإهداء التي تُرفق مع الباقة..." class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
+          <div id="checkoutGiftBox" class="hidden pt-1 space-y-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <label class="flex items-center gap-2 p-2.5 rounded-xl bg-zinc-950/90 border border-zinc-800 hover:border-amber-500/50 cursor-pointer text-xs text-zinc-200">
+                <input type="radio" name="giftPrintType" value="card" checked class="accent-amber-500 shrink-0" />
+                <span class="font-bold">كرت إهداء طباعة <span class="text-amber-400">(+50 ل.س)</span></span>
+              </label>
+              <label class="flex items-center gap-2 p-2.5 rounded-xl bg-zinc-950/90 border border-zinc-800 hover:border-amber-500/50 cursor-pointer text-xs text-zinc-200">
+                <input type="radio" name="giftPrintType" value="ribbon" class="accent-amber-500 shrink-0" />
+                <span class="font-bold">شريط كرتون إهداء — A4 × 4.5 سم <span class="text-amber-400">(+100 ل.س)</span></span>
+              </label>
+            </div>
+            <input id="customerGiftNote" aria-label="نص بطاقة أو شريط الإهداء" type="text" maxlength="180" placeholder="اكتب عبارة الإهداء التي تُطبع مع الباقة..." class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
+            <p class="text-[11px] text-zinc-400 leading-relaxed">يُضاف سعر الطباعة تلقائياً إلى الفاتورة مع رابط جاهز للطباعة والتحكم بحجم وعرض الخط.</p>
           </div>
         </div>
         <div class="p-3.5 rounded-2xl bg-zinc-900/60 border border-zinc-800 space-y-2.5">
@@ -1400,7 +1428,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=20"></script>
+  <script src="app.js?v=21"></script>
 <script>
     // Clear saved customer data (#20)
     (function bindClearSavedData() {
