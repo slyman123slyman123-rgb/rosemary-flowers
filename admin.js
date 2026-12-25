@@ -1375,6 +1375,13 @@ function escapeHtml(str) {
       const dReq = document.getElementById(descId + 'Req');
       if (pReq) pReq.classList.toggle('hidden', isShowcase);
       if (dReq) dReq.classList.toggle('hidden', isShowcase);
+      const readyId = catSelectId === 'editProdCat' ? 'editProdReadyNow' : 'newProdReadyNow';
+      const readyEl = document.getElementById(readyId);
+      if (readyEl) {
+        const readyWrap = readyEl.closest('div');
+        if (readyWrap) readyWrap.classList.toggle('hidden', isShowcase);
+        if (isShowcase) readyEl.checked = false;
+      }
     }
 
     function renderMerchantLists() {
@@ -1397,7 +1404,7 @@ function escapeHtml(str) {
         prodList.innerHTML = `<p class="text-xs text-zinc-500">${state.products.length ? 'لا توجد منتجات مطابقة للبحث.' : 'لا توجد منتجات مضافة بعد.'}</p>`;
       } else {
         const showAllFiltered = merchantShowAllProducts || Boolean(prodQuery) || prodCat !== 'all';
-        const visibleProds = showAllFiltered ? filteredProds : filteredProds.slice(0, 3);
+        const visibleProds = showAllFiltered ? filteredProds : filteredProds.slice(0, 4);
         const cardsHtml = visibleProds.map((p) => `
           <div class="flex flex-col gap-2.5 p-3 rounded-xl bg-zinc-950 border border-zinc-800 text-xs min-w-0">
             <div class="flex items-center gap-3 min-w-0">
@@ -1410,6 +1417,7 @@ function escapeHtml(str) {
                   <span class="text-zinc-400">${CATEGORY_LABELS[p.category] || 'منتج'}</span>
                   <span class="text-zinc-500">•</span>
                   <span class="text-zinc-400">${hasLimitedStock(p) ? `الكمية: <strong class="text-amber-300">${p.stock}</strong>` : 'متوفر دائماً'}</span>
+                  ${(p.readyNow === true || p.readyNow === 'true' || p.readyNow === 1 || p.readyNow === '1') && p.category !== 'showcase' ? '<span class="px-1.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-bold">⚡ جاهز</span>' : ''}
                 </div>
               </div>
             </div>
@@ -1419,7 +1427,7 @@ function escapeHtml(str) {
             </div>
           </div>
         `).join('');
-        const toggleBtn = (!prodQuery && prodCat === 'all' && filteredProds.length > 3)
+        const toggleBtn = (!prodQuery && prodCat === 'all' && filteredProds.length > 4)
           ? `<button type="button" id="toggleMerchantProdsBtn" class="w-full py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-amber-300 font-bold text-xs cursor-pointer">${merchantShowAllProducts ? 'عرض أقل' : `عرض أكثر (${filteredProds.length})`}</button>`
           : '';
         prodList.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${cardsHtml}</div>${toggleBtn}`;
@@ -1443,7 +1451,7 @@ function escapeHtml(str) {
         flowerList.innerHTML = `<p class="text-xs text-zinc-500">${allFlowers.length ? 'لا توجد ورود مطابقة للبحث.' : 'لا توجد أصناف ورد مضافة بعد.'}</p>`;
       } else {
         const showAllFl = merchantShowAllFlowers || Boolean(flQuery) || flType !== 'all';
-        const visibleFlowers = showAllFl ? filteredFlowers : filteredFlowers.slice(0, 3);
+        const visibleFlowers = showAllFl ? filteredFlowers : filteredFlowers.slice(0, 4);
         const fCardsHtml = visibleFlowers.map((f) => {
           const isOut = hasLimitedStock(f) && Number(f.stock) <= 0;
           return `
@@ -1471,7 +1479,7 @@ function escapeHtml(str) {
           </div>
         `;
         }).join('');
-        const fToggleBtn = (!flQuery && flType === 'all' && filteredFlowers.length > 3)
+        const fToggleBtn = (!flQuery && flType === 'all' && filteredFlowers.length > 4)
           ? `<button type="button" id="toggleMerchantFlowersBtn" class="w-full py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-amber-300 font-bold text-xs cursor-pointer">${merchantShowAllFlowers ? 'عرض أقل' : `عرض أكثر (${filteredFlowers.length})`}</button>`
           : '';
         flowerList.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${fCardsHtml}</div>${fToggleBtn}`;
@@ -2466,7 +2474,9 @@ function escapeHtml(str) {
       }
 
       const expectedCode = computeOrderVerifyCode(itemLines, finalTotal, originalSubtotal);
-      const itemsSummary = itemLines.map((it) => `• ${escapeHtml(it.name)} × ${it.qty} = ${formatPrice(it.lineTotal)}`).join('<br>');
+      const printFeeMatch = raw.match(/الإهداء المطبوع\s*:?\*?\s*([^\n\r]+)/);
+      const printFeeLine = printFeeMatch ? `<br>• الإهداء المطبوع: ${escapeHtml(printFeeMatch[1].replace(/\*/g, '').trim())}` : '';
+      const itemsSummary = itemLines.map((it) => `• ${escapeHtml(it.name)} × ${it.qty} = ${formatPrice(it.lineTotal)}`).join('<br>') + printFeeLine;
       if (expectedCode === receivedCode) {
         resBox.classList.add('bg-emerald-500/15', 'border', 'border-emerald-500/40', 'text-emerald-200');
         resBox.innerHTML = `✅ <strong>الرسالة أصلية وسليمة تماماً!</strong><br>الرمز (${receivedCode}) يطابق الأصناف والمجموع (${formatPrice(finalTotal)}):<div class="mt-2 pt-2 border-t border-emerald-500/25 text-[11px] opacity-90">${itemsSummary}</div>`;
