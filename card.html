@@ -8,7 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0b0d'/%3E%3Crect x='6' y='6' width='52' height='52' rx='10' fill='none' stroke='%23d4af37' stroke-width='1.8' stroke-opacity='0.75'/%3E%3Cpath d='M32 50 C32 39 32 28 32 16' fill='none' stroke='%23e5c158' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M32 44 C26 42 22 37 20 32 C24 35 28 39 32 42 Z M32 44 C38 42 42 37 44 32 C40 35 36 39 32 42 Z' fill='%23e5c158'/%3E%3Cpath d='M32 35 C26 33 22 28 21 23 C25 26 28 30 32 33 Z M32 35 C38 33 42 28 43 23 C39 26 36 30 32 33 Z' fill='%23f0d27a'/%3E%3Cpath d='M32 26 C27 24 25 20 25 16 C27 19 30 22 32 24 Z M32 26 C37 24 39 20 39 16 C37 19 34 22 32 24 Z' fill='%23f0d27a'/%3E%3Cpath d='M32 12 C29.8 15 29.8 18 32 21 C34.2 18 34.2 15 32 12 Z' fill='%23fcd34d'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Cairo:wght@700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Aref+Ruqaa:wght@700&family=Cairo:wght@700;800;900&family=Gulzar&family=Katibeh&family=Lalezar&family=Lemonada:wght@600;700&family=Marhey:wght@600;700&family=Rakkas&family=Readex+Pro:wght@600;700&family=Reem+Kufi:wght@700&family=Tajawal:wght@700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root { color-scheme: dark; }
     * { box-sizing: border-box; }
@@ -18,58 +18,106 @@
       background: #0b0b0d;
       color: #f4f4f5;
       font-family: 'Cairo', system-ui, -apple-system, sans-serif;
-      padding: 16px 12px 36px;
+      padding: 12px 12px 44px;
       display: flex;
       justify-content: center;
     }
     .wrap {
       width: 100%;
-      max-width: 540px;
+      max-width: 1040px;
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
-    .header { text-align: center; }
-    .header h1 {
-      margin: 0;
-      font-size: 1.2rem;
-      font-weight: 900;
-      color: #fcd34d;
-    }
-    .header p {
-      margin: 4px 0 0;
-      font-size: 0.82rem;
-      color: #a1a1aa;
-    }
-    .card-panel {
+    .header { text-align: center; padding: 2px 0; }
+    .header h1 { margin: 0; font-size: 1.15rem; font-weight: 900; color: #fcd34d; }
+    .header p { margin: 2px 0 0; font-size: 0.78rem; color: #a1a1aa; }
+
+    .layout { display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
+    .preview-pane {
+      position: sticky;
+      top: 0;
+      z-index: 20;
       background: #141418;
-      border: 1px solid rgba(212, 175, 55, 0.28);
-      border-radius: 20px;
+      border: 1px solid rgba(212, 175, 55, 0.34);
+      border-radius: 18px;
+      padding: 10px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .preview-box {
+      background: #1c1c22;
+      border-radius: 12px;
+      padding: 8px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 180px;
+      max-height: 36vh;
+      overflow: hidden;
+    }
+    canvas {
+      max-width: 100%;
+      max-height: calc(36vh - 16px);
+      width: auto;
+      height: auto;
+      border-radius: 6px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      background: #ffffff;
+    }
+    .dim-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #d4d4d8;
+      flex-wrap: wrap;
+    }
+    .sticky-pill {
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fcd34d;
+      font-size: 0.68rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-weight: 800;
+    }
+    .safe-pill {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+      font-size: 0.68rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-weight: 800;
+    }
+
+    .controls-pane {
+      background: #141418;
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 18px;
       padding: 14px;
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
-    .preview-box {
-      background: #1c1c22;
-      border-radius: 14px;
-      padding: 12px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 220px;
-      max-height: 520px;
-      overflow: auto;
+
+    @media (min-width: 820px) {
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(340px, 1.05fr) minmax(320px, 0.95fr);
+        align-items: start;
+        gap: 16px;
+      }
+      .preview-pane { position: sticky; top: 16px; }
+      .preview-box { min-height: 360px; max-height: calc(100vh - 150px); padding: 14px; }
+      canvas { max-height: calc(100vh - 190px); }
     }
-    canvas {
-      max-width: 100%;
-      max-height: 490px;
-      width: auto;
-      height: auto;
-      border-radius: 8px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-      background: #ffffff;
-    }
+
     label {
       display: flex;
       align-items: center;
@@ -83,10 +131,13 @@
       color: #fcd34d;
       font-weight: 900;
       font-size: 0.78rem;
+      background: rgba(245, 158, 11, 0.12);
+      padding: 1px 8px;
+      border-radius: 999px;
     }
     textarea {
       width: 100%;
-      min-height: 76px;
+      min-height: 78px;
       resize: vertical;
       border-radius: 12px;
       border: 1px solid #27272a;
@@ -98,21 +149,21 @@
       outline: none;
     }
     textarea:focus { border-color: #f59e0b; }
-    .row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
+    .hint-small { margin: 4px 0 0; font-size: 0.71rem; color: #a1a1aa; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
     .opt-btn {
-      padding: 9px 10px;
+      padding: 9px 6px;
       border-radius: 12px;
       border: 1px solid #27272a;
       background: #0b0b0d;
       color: #d4d4d8;
       font-family: inherit;
-      font-size: 0.8rem;
+      font-size: 0.76rem;
       font-weight: 700;
       cursor: pointer;
+      transition: all 0.15s ease;
     }
     .opt-btn.active {
       background: rgba(245, 158, 11, 0.18);
@@ -123,73 +174,66 @@
       background: #0f0f13;
       border: 1px solid #27272a;
       border-radius: 14px;
-      padding: 10px 12px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
     }
-    input[type="range"] {
+    .slider-row input[type="range"] {
       width: 100%;
       accent-color: #f59e0b;
       cursor: pointer;
+      margin: 2px 0 0;
+    }
+    .slider-marks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      color: #71717a;
+      margin-top: 2px;
     }
     .reset-btn {
       background: transparent;
       border: 1px dashed #3f3f46;
-      color: #a1a1aa;
+      color: #d4d4d8;
       border-radius: 10px;
-      padding: 6px 10px;
+      padding: 7px 10px;
       font-family: inherit;
       font-size: 0.76rem;
       font-weight: 700;
       cursor: pointer;
     }
-    .reset-btn:hover { color: #fcd34d; border-color: #f59e0b; }
+    .reset-btn:hover { border-color: #f59e0b; color: #fcd34d; }
     .action-btn {
-      width: 100%;
-      padding: 13px 14px;
-      border-radius: 14px;
+      padding: 11px 12px;
+      border-radius: 12px;
       border: none;
       font-family: inherit;
-      font-size: 0.92rem;
+      font-size: 0.85rem;
       font-weight: 800;
       cursor: pointer;
     }
-    .btn-primary {
-      background: linear-gradient(135deg, #fcd34d, #d97706);
-      color: #09090b;
-    }
-    .btn-secondary {
-      background: #1c1c22;
-      border: 1px solid #3f3f46;
-      color: #f4f4f5;
-    }
-    .hint {
-      text-align: center;
-      font-size: 0.74rem;
-      color: #71717a;
-      margin: 0;
-    }
+    .btn-primary { background: #f59e0b; color: #09090b; }
+    .btn-secondary { background: #27272a; color: #f4f4f5; border: 1px solid #3f3f46; }
+    .footer-note { text-align: center; font-size: 0.72rem; color: #71717a; margin: 2px 0 0; }
+
     @media print {
-      body {
-        background: #ffffff;
-        padding: 0;
-        display: block;
-      }
+      body { background: #fff !important; padding: 0 !important; }
       .no-print { display: none !important; }
-      .card-panel, .preview-box {
-        background: none;
-        border: none;
-        padding: 0;
-        max-height: none;
+      .wrap, .layout { display: block !important; max-width: none !important; }
+      .preview-pane, .preview-box {
+        position: static !important;
+        background: #fff !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        max-height: none !important;
       }
       canvas {
-        box-shadow: none;
-        border-radius: 0;
-        max-width: 100vw;
-        max-height: 100vh;
-        display: block;
-        margin: 0 auto;
+        max-width: 100% !important;
+        max-height: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
       }
     }
   </style>
@@ -197,68 +241,125 @@
 <body>
   <div class="wrap">
     <div class="header no-print">
-      <h1>بطاقة وشريط الإهداء للطباعة</h1>
-      <p id="dimBadge">مقاس مربع 1:1 — 1080×1080px</p>
+      <h1>تصميم بطاقة وشريط الإهداء للطباعة</h1>
+      <p>مهما كبّرت الخط أو التمدد، النص يبقى مضبوطاً داخل حدود الورقة ويتوزع بترتيب تحت بعض</p>
     </div>
 
-    <div class="card-panel">
-      <div class="preview-box">
-        <canvas id="cardCanvas" width="1080" height="1080" aria-label="معاينة التصميم"></canvas>
-      </div>
-
-      <div class="no-print">
-        <label for="cardText"><span>نص الإهداء</span></label>
-        <textarea id="cardText" maxlength="200" placeholder="اكتب عبارة الإهداء هنا..."></textarea>
-      </div>
-
-      <div class="no-print">
-        <label><span>نوع التصميم والمقاس</span></label>
-        <div class="row">
-          <button type="button" class="opt-btn active" data-type="card">كرت إهداء مربع</button>
-          <button type="button" class="opt-btn" data-type="ribbon">شريط كرتون (A4 × 4.5سم)</button>
+    <div class="layout">
+      <!-- Sticky Preview Pane -->
+      <div class="preview-pane">
+        <div class="preview-box">
+          <canvas id="cardCanvas" width="1080" height="1080" aria-label="معاينة التصميم"></canvas>
+        </div>
+        <div class="dim-bar no-print">
+          <span class="sticky-pill">معاينة ثابتة</span>
+          <span class="safe-pill">محدود داخل الورقة ✓</span>
+          <span id="dimBadge">كرت مربع 1:1 — 1080×1080px</span>
         </div>
       </div>
 
-      <div class="no-print">
-        <label><span>نوع الخط</span></label>
-        <div class="row">
-          <button type="button" class="opt-btn active" data-font="cairo">خط عريض (Cairo)</button>
-          <button type="button" class="opt-btn" data-font="ruqaa">خط رقعة ناعم</button>
-        </div>
-      </div>
-
-      <div class="no-print">
-        <label><span>الشكل</span></label>
-        <div class="row">
-          <button type="button" class="opt-btn active" data-style="plain">أبيض سادة (للطباعة)</button>
-          <button type="button" class="opt-btn" data-style="gold">إطار ذهبي + غصن</button>
-        </div>
-      </div>
-
-      <div class="slider-box no-print">
+      <!-- Controls Pane -->
+      <div class="controls-pane no-print">
         <div>
-          <label for="fontScaleSlider">
-            <span>حجم الخط</span>
-            <span id="fontScaleVal" class="val-badge">100%</span>
-          </label>
-          <input id="fontScaleSlider" type="range" min="50" max="180" step="2" value="100" />
+          <label for="cardText"><span>نص الإهداء</span></label>
+          <textarea id="cardText" maxlength="200" placeholder="اكتب عبارة الإهداء هنا..."></textarea>
+          <p class="hint-small">في وضع «تلقائي» عند التكبير يتم توزيع الجمل تلقائياً تحت بعض بدون الخروج عن الورقة.</p>
         </div>
+
         <div>
-          <label for="stretchXSlider">
-            <span>عرض / تمدد الخط</span>
-            <span id="stretchXVal" class="val-badge">100%</span>
-          </label>
-          <input id="stretchXSlider" type="range" min="50" max="180" step="2" value="100" />
+          <label><span>نوع الطباعة</span></label>
+          <div class="row">
+            <button type="button" class="opt-btn active" data-type="card">كرت إهداء مربع</button>
+            <button type="button" class="opt-btn" data-type="ribbon">شريط كرتون (A4 × 4.5سم)</button>
+          </div>
         </div>
-        <button type="button" id="resetSlidersBtn" class="reset-btn">↺ إرجاع الحجم والعرض التلقائي</button>
-      </div>
 
-      <div class="row no-print">
-        <button type="button" id="downloadBtn" class="action-btn btn-primary">تحميل PNG للطباعة</button>
-        <button type="button" id="printBtn" class="action-btn btn-secondary">طباعة مباشرة</button>
-      </div>
+        <div>
+          <label><span>عدد الأسطر</span></label>
+          <div class="row-4">
+            <button type="button" class="opt-btn active" data-lines="auto">تلقائي</button>
+            <button type="button" class="opt-btn" data-lines="1">سطر واحد</button>
+            <button type="button" class="opt-btn" data-lines="2">سطرين</button>
+            <button type="button" class="opt-btn" data-lines="3">3 أسطر</button>
+          </div>
+        </div>
 
-      <p class="hint no-print">أزهار رووز ميري — صيدا، درعا</p>
+        <div>
+          <label><span>نوع الخط (12 خط عربي وزخرفي)</span></label>
+          <div class="row-3">
+            <button type="button" class="opt-btn active" data-font="cairo" style="font-family:'Cairo',sans-serif;">Cairo عريض</button>
+            <button type="button" class="opt-btn" data-font="ruqaa" style="font-family:'Aref Ruqaa',serif;">رقعة فاخر</button>
+            <button type="button" class="opt-btn" data-font="gulzar" style="font-family:'Gulzar',serif;">Gulzar نستعليق</button>
+            <button type="button" class="opt-btn" data-font="rakkas" style="font-family:'Rakkas',serif;">Rakkas ديواني</button>
+            <button type="button" class="opt-btn" data-font="lemonada" style="font-family:'Lemonada',cursive;">Lemonada انسيابي</button>
+            <button type="button" class="opt-btn" data-font="katibeh" style="font-family:'Katibeh',serif;">Katibeh خطاط</button>
+            <button type="button" class="opt-btn" data-font="amiri" style="font-family:'Amiri',serif;">Amiri نسخ</button>
+            <button type="button" class="opt-btn" data-font="reemkufi" style="font-family:'Reem Kufi',sans-serif;">كوفي فني</button>
+            <button type="button" class="opt-btn" data-font="lalezar" style="font-family:'Lalezar',sans-serif;">Lalezar جريء</button>
+            <button type="button" class="opt-btn" data-font="marhey" style="font-family:'Marhey',sans-serif;">Marhey أنيق</button>
+            <button type="button" class="opt-btn" data-font="readex" style="font-family:'Readex Pro',sans-serif;">Readex عصري</button>
+            <button type="button" class="opt-btn" data-font="tajawal" style="font-family:'Tajawal',sans-serif;">Tajawal ناعم</button>
+          </div>
+        </div>
+
+        <div>
+          <label><span>الشكل</span></label>
+          <div class="row">
+            <button type="button" class="opt-btn active" data-style="plain">أبيض سادة (للطباعة)</button>
+            <button type="button" class="opt-btn" data-style="gold">إطار ذهبي + غصن</button>
+          </div>
+        </div>
+
+        <div class="slider-box">
+          <div class="slider-row">
+            <label for="stretchXSlider">
+              <span>تمدد الجملة على الورقة</span>
+              <span id="stretchXVal" class="val-badge">100%</span>
+            </label>
+            <input id="stretchXSlider" type="range" min="40" max="100" step="2" value="100" />
+            <div class="slider-marks">
+              <span>مضغوط (40%)</span>
+              <span>متوسط (70%)</span>
+              <span>كامل الورقة (100%)</span>
+            </div>
+          </div>
+
+          <div class="slider-row">
+            <label for="fontScaleSlider">
+              <span>حجم / سماكة الخط</span>
+              <span id="fontScaleVal" class="val-badge">100%</span>
+            </label>
+            <input id="fontScaleSlider" type="range" min="40" max="180" step="2" value="100" />
+            <div class="slider-marks">
+              <span>أصغر</span>
+              <span>تلقائي (100%)</span>
+              <span>أكبر (يتوزع تلقائياً)</span>
+            </div>
+          </div>
+
+          <div class="slider-row">
+            <label for="lineHeightSlider">
+              <span>تباعد الأسطر</span>
+              <span id="lineHeightVal" class="val-badge">1.30×</span>
+            </label>
+            <input id="lineHeightSlider" type="range" min="0.80" max="2.20" step="0.05" value="1.30" />
+            <div class="slider-marks">
+              <span>متقارب</span>
+              <span>متوازن (1.30)</span>
+              <span>متباعد</span>
+            </div>
+          </div>
+
+          <button type="button" id="resetSlidersBtn" class="reset-btn">↺ إرجاع التعبئة التلقائية على كامل الورقة</button>
+        </div>
+
+        <div class="row">
+          <button type="button" id="downloadBtn" class="action-btn btn-primary">تحميل PNG للطباعة</button>
+          <button type="button" id="printBtn" class="action-btn btn-secondary">طباعة مباشرة</button>
+        </div>
+
+        <p class="footer-note">أزهار رووز ميري — صيدا، درعا</p>
+      </div>
     </div>
   </div>
 
@@ -270,28 +371,50 @@
       var dimBadge = document.getElementById('dimBadge');
       var fontScaleSlider = document.getElementById('fontScaleSlider');
       var stretchXSlider = document.getElementById('stretchXSlider');
+      var lineHeightSlider = document.getElementById('lineHeightSlider');
       var fontScaleVal = document.getElementById('fontScaleVal');
       var stretchXVal = document.getElementById('stretchXVal');
+      var lineHeightVal = document.getElementById('lineHeightVal');
       var resetSlidersBtn = document.getElementById('resetSlidersBtn');
       var downloadBtn = document.getElementById('downloadBtn');
       var printBtn = document.getElementById('printBtn');
 
       var params = new URLSearchParams(window.location.search);
       var urlType = params.get('type') === 'ribbon' ? 'ribbon' : 'card';
-      var initialText = (params.get('text') || (urlType === 'ribbon' ? 'حمد لله على سلامتك يا غالية' : 'كل عام وأنت بخير')).trim();
+      var initialText = (params.get('text') || (urlType === 'ribbon' ? 'حمد لله على سلامتك يا غالية' : 'كل عام وأنتي\nبخير حبيبتي ❤️')).trim();
+
+      var FONTS = {
+        cairo: { family: '"Cairo", "Segoe UI Emoji", "Apple Color Emoji", sans-serif', weight: '900' },
+        ruqaa: { family: '"Aref Ruqaa", "Cairo", "Segoe UI Emoji", "Apple Color Emoji", serif', weight: '700' },
+        gulzar: { family: '"Gulzar", "Cairo", "Segoe UI Emoji", "Apple Color Emoji", serif', weight: '400' },
+        rakkas: { family: '"Rakkas", "Cairo", "Segoe UI Emoji", "Apple Color Emoji", serif', weight: '400' },
+        lemonada: { family: '"Lemonada", "Cairo", "Segoe UI Emoji", "Apple Color Emoji", cursive', weight: '700' },
+        katibeh: { family: '"Katibeh", "Cairo", "Segoe UI Emoji", "Apple Color Emoji", serif', weight: '400' },
+        amiri: { family: '"Amiri", "Cairo", "Segoe UI Emoji", "Apple Color Emoji", serif', weight: '700' },
+        reemkufi: { family: '"Reem Kufi", "Cairo", "Segoe UI Emoji", "Apple Color Emoji", sans-serif', weight: '700' },
+        lalezar: { family: '"Lalezar", "Cairo", "Segoe UI Emoji", "Apple Color Emoji", sans-serif', weight: '400' },
+        marhey: { family: '"Marhey", "Cairo", "Segoe UI Emoji", "Apple Color Emoji", sans-serif', weight: '700' },
+        readex: { family: '"Readex Pro", "Cairo", "Segoe UI Emoji", "Apple Color Emoji", sans-serif', weight: '700' },
+        tajawal: { family: '"Tajawal", "Cairo", "Segoe UI Emoji", "Apple Color Emoji", sans-serif', weight: '900' }
+      };
 
       var state = {
         type: urlType,
-        font: params.get('font') === 'ruqaa' ? 'ruqaa' : (urlType === 'ribbon' ? 'ruqaa' : 'cairo'),
+        linesMode: 'auto', // 'auto' | '1' | '2' | '3'
+        font: FONTS[params.get('font')] ? params.get('font') : (urlType === 'ribbon' ? 'ruqaa' : 'cairo'),
         style: params.get('style') === 'gold' ? 'gold' : 'plain',
         fontScale: 100,
-        stretchX: 100
+        stretchX: 100,
+        lineHeight: 1.30
       };
       textarea.value = initialText;
 
       function setActiveButtons() {
         document.querySelectorAll('[data-type]').forEach(function (b) {
           b.classList.toggle('active', b.getAttribute('data-type') === state.type);
+        });
+        document.querySelectorAll('[data-lines]').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-lines') === state.linesMode);
         });
         document.querySelectorAll('[data-font]').forEach(function (b) {
           b.classList.toggle('active', b.getAttribute('data-font') === state.font);
@@ -301,35 +424,90 @@
         });
         fontScaleSlider.value = String(state.fontScale);
         stretchXSlider.value = String(state.stretchX);
+        lineHeightSlider.value = state.lineHeight.toFixed(2);
         fontScaleVal.textContent = state.fontScale + '%';
         stretchXVal.textContent = state.stretchX + '%';
+        lineHeightVal.textContent = state.lineHeight.toFixed(2) + '×';
         dimBadge.textContent = state.type === 'ribbon'
-          ? 'شريط كرتون: عرض 4.5 سم × طول 29.7 سم (A4 — 300 DPI)'
-          : 'كرت مربع 1:1 — دقة عالية 1080×1080px';
+          ? 'شريط: 4.5 × 29.7 سم (A4 — 300 DPI)'
+          : 'كرت مربع 1:1 — 1080×1080px';
       }
 
-      function getFontFamily() {
-        return state.font === 'ruqaa'
-          ? '"Aref Ruqaa", "Cairo", "Segoe UI Emoji", "Apple Color Emoji", serif'
-          : '"Cairo", "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
+      function applyCanvasFont(sizePx) {
+        var f = FONTS[state.font] || FONTS.cairo;
+        ctx.font = f.weight + ' ' + sizePx + 'px ' + f.family;
       }
 
-      function wrapParagraph(text, maxWidth) {
-        var words = text.split(/\s+/).filter(Boolean);
-        if (!words.length) return [];
+      function splitIntoBalancedLines(raw, n) {
+        var words = raw.replace(/\s*\n+\s*/g, ' ').trim().split(/\s+/).filter(Boolean);
+        if (!words.length) return ['أزهار رووز ميري'];
+        if (n <= 1 || words.length === 1) return [words.join(' ')];
+        if (n >= words.length) return words;
+
+        var total = words.join(' ').length;
+        var target = total / n;
+        var out = [];
+        var cur = [];
+        var curLen = 0;
+        for (var j = 0; j < words.length; j++) {
+          var w = words[j];
+          var remainingWords = words.length - j;
+          var remainingSlots = n - out.length;
+          if (cur.length > 0 && remainingSlots > 1 && (curLen + w.length / 2 > target || remainingWords === remainingSlots)) {
+            out.push(cur.join(' '));
+            cur = [w];
+            curLen = w.length;
+          } else {
+            cur.push(w);
+            curLen += (curLen ? 1 : 0) + w.length;
+          }
+        }
+        if (cur.length) out.push(cur.join(' '));
+        return out;
+      }
+
+      function getAutoLines(raw, maxLen, fontSize) {
+        if (raw.indexOf('\n') !== -1) {
+          var out = [];
+          raw.split(/\n+/).forEach(function (para) {
+            var words = para.trim().split(/\s+/).filter(Boolean);
+            if (!words.length) return;
+            var cur = words[0];
+            for (var i = 1; i < words.length; i++) {
+              var test = cur + ' ' + words[i];
+              if (ctx.measureText(test).width <= maxLen) {
+                cur = test;
+              } else {
+                out.push(cur);
+                cur = words[i];
+              }
+            }
+            out.push(cur);
+          });
+          return out.length ? out : ['أزهار رووز ميري'];
+        }
+        var wordsFlat = raw.trim().split(/\s+/).filter(Boolean);
+        if (!wordsFlat.length) return ['أزهار رووز ميري'];
         var lines = [];
-        var current = words[0];
-        for (var i = 1; i < words.length; i++) {
-          var test = current + ' ' + words[i];
-          if (ctx.measureText(test).width <= maxWidth) {
-            current = test;
+        var current = wordsFlat[0];
+        for (var k = 1; k < wordsFlat.length; k++) {
+          var next = current + ' ' + wordsFlat[k];
+          if (ctx.measureText(next).width <= maxLen) {
+            current = next;
           } else {
             lines.push(current);
-            current = words[i];
+            current = wordsFlat[k];
           }
         }
         lines.push(current);
         return lines;
+      }
+
+      function resolveLines(raw, maxLenForAuto) {
+        if (state.linesMode === '1') return splitIntoBalancedLines(raw, 1);
+        if (state.linesMode === '2') return splitIntoBalancedLines(raw, 2);
+        if (state.linesMode === '3') return splitIntoBalancedLines(raw, 3);
+        return getAutoLines(raw, maxLenForAuto);
       }
 
       function drawRosemarySprig(cx, cy, scale) {
@@ -358,6 +536,44 @@
         ctx.restore();
       }
 
+      // Safely draw stacked lines strictly clamped inside (maxLen x maxHeight)
+      function drawLinesClamped(lines, centerX, centerY, maxLen, maxHeight, requestedFont, lhFactor, userStretchFactor, rotateRad) {
+        // Clamp font size so ALL lines ALWAYS fit inside maxHeight!
+        var maxFontByHeight = Math.floor(maxHeight / Math.max(0.95, lines.length === 1 ? 0.95 : lines.length * lhFactor));
+        var safeFont = Math.max(24, Math.min(requestedFont, maxFontByHeight));
+        applyCanvasFont(safeFont);
+
+        var lineHeightPx = Math.round(safeFont * lhFactor);
+        var startY = -((lines.length - 1) * lineHeightPx) / 2;
+
+        // targetLen shrinks smoothly from 100% down to 40%, NEVER exceeding maxLen
+        var clampedStretch = Math.max(0.40, Math.min(1.0, userStretchFactor));
+        var targetLen = maxLen * clampedStretch;
+
+        ctx.fillStyle = '#09090b';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.direction = 'rtl';
+
+        ctx.save();
+        ctx.translate(centerX, centerY);
+        if (rotateRad) ctx.rotate(rotateRad);
+
+        for (var i = 0; i < lines.length; i++) {
+          var txt = lines[i];
+          var measured = ctx.measureText(txt).width;
+          // Fit strictly inside targetLen (and NEVER wider than maxLen)
+          var scaleX = measured > 0 ? Math.min(maxLen / measured, targetLen / measured) : 1;
+
+          ctx.save();
+          ctx.translate(0, startY + i * lineHeightPx);
+          ctx.scale(scaleX, 1);
+          ctx.fillText(txt, 0, 0);
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
       function drawSquareCard(raw) {
         var W = 1080, H = 1080;
         if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
@@ -374,65 +590,27 @@
           drawRosemarySprig(W / 2, H - 98, 1.15);
         }
 
-        var padX = state.style === 'gold' ? 92 : 56;
-        var maxW = W - padX * 2;
+        var maxLen = state.style === 'gold' ? (W - 184) : (W - 108);
         var maxH = state.style === 'gold' ? 740 : 880;
-        var fontFam = getFontFamily();
         var userScale = state.fontScale / 100;
-        var stretchX = state.stretchX / 100;
+        var stretchFactor = state.stretchX / 100;
+        var lhFactor = state.lineHeight;
 
-        // Smart auto-fill: find the largest font size & balanced line break that fills the square
-        var textFlat = raw.replace(/\n+/g, ' ').trim();
-        var hasManualLines = raw.indexOf('\n') !== -1;
-        var bestFont = 48;
-        var bestLines = [textFlat];
+        // Calculate base font, then let auto mode wrap into stacked lines when zooming up
+        var baseAutoFont = Math.round(145 * userScale);
+        applyCanvasFont(Math.max(40, Math.min(260, baseAutoFont)));
+        var lines = resolveLines(raw, maxLen);
 
-        for (var fs = 240; fs >= 44; fs -= 4) {
-          ctx.font = (state.font === 'ruqaa' ? '700 ' : '900 ') + fs + 'px ' + fontFam;
-          var lines = [];
-          if (hasManualLines) {
-            raw.split(/\n+/).forEach(function (para) {
-              wrapParagraph(para, maxW).forEach(function (ln) { lines.push(ln); });
-            });
-          } else {
-            // Try wrapping naturally at a comfortable width to balance lines and fill the square
-            lines = wrapParagraph(textFlat, maxW);
-          }
-          var lh = fs * 1.38;
-          var widest = 0;
-          lines.forEach(function (ln) {
-            var w = ctx.measureText(ln).width;
-            if (w > widest) widest = w;
-          });
-          if (widest <= maxW && lines.length * lh <= maxH) {
-            bestFont = fs;
-            bestLines = lines;
-            break;
-          }
+        var requestedFont = Math.round(Math.min(250, Math.max(44, (maxH / Math.max(1, lines.length * lhFactor)))) * (state.linesMode === 'auto' ? 1 : userScale));
+        if (state.linesMode === 'auto') {
+          requestedFont = Math.min(250, Math.max(44, baseAutoFont));
         }
-
-        var finalFont = Math.max(24, Math.round(bestFont * userScale));
-        var lineHeight = Math.round(finalFont * 1.38);
-        ctx.font = (state.font === 'ruqaa' ? '700 ' : '900 ') + finalFont + 'px ' + fontFam;
-        ctx.fillStyle = '#09090b';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.direction = 'rtl';
 
         var centerY = state.style === 'gold' ? H * 0.455 : H * 0.5;
-        var startY = centerY - ((bestLines.length - 1) * lineHeight) / 2;
-
-        ctx.save();
-        ctx.translate(W / 2, centerY);
-        ctx.scale(stretchX, 1);
-        for (var i = 0; i < bestLines.length; i++) {
-          ctx.fillText(bestLines[i], 0, (startY + i * lineHeight) - centerY);
-        }
-        ctx.restore();
+        drawLinesClamped(lines, W / 2, centerY, maxLen, maxH, requestedFont, lhFactor, stretchFactor, 0);
       }
 
       function drawRibbon(raw) {
-        // Real 300 DPI A4 Ribbon: width = 4.5 cm (531 px), height = 29.7 cm (3508 px)
         var W = 531, H = 3508;
         if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
         ctx.fillStyle = '#ffffff';
@@ -449,43 +627,20 @@
           drawRosemarySprig(W / 2, H - 130, 1.3);
         }
 
-        // Single clean horizontal line rotated 90 degrees to fill the ribbon vertically
-        var text = raw.replace(/\s*\n+\s*/g, ' ').trim();
-        var availLen = state.style === 'gold' ? (H - 460) : (H - 220);
-        var availThick = state.style === 'gold' ? (W - 140) : (W - 88);
-        var fontFam = getFontFamily();
+        var maxLen = state.style === 'gold' ? (H - 420) : (H - 200);
+        var maxThick = state.style === 'gold' ? (W - 130) : (W - 76);
         var userScale = state.fontScale / 100;
-        var stretchX = state.stretchX / 100;
+        var stretchFactor = state.stretchX / 100;
+        var lhFactor = state.lineHeight;
 
-        // Auto-fit font size so the text fills the ribbon length cleanly
-        var bestFont = 220;
-        while (bestFont >= 70) {
-          ctx.font = (state.font === 'ruqaa' ? '700 ' : '900 ') + bestFont + 'px ' + fontFam;
-          var tw = ctx.measureText(text).width;
-          if (tw <= availLen && bestFont * 0.92 <= availThick) break;
-          bestFont -= 4;
-        }
+        var testFont = Math.round(160 * userScale);
+        applyCanvasFont(Math.max(48, Math.min(260, testFont)));
+        var lines = resolveLines(raw, maxLen);
 
-        var finalFont = Math.max(40, Math.round(bestFont * userScale));
-        ctx.font = (state.font === 'ruqaa' ? '700 ' : '900 ') + finalFont + 'px ' + fontFam;
-        ctx.fillStyle = '#09090b';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.direction = 'rtl';
+        var maxFontByThick = Math.floor(maxThick / Math.max(0.95, lines.length === 1 ? 0.92 : lines.length * lhFactor));
+        var requestedFont = Math.round(Math.min(260, maxFontByThick) * userScale);
 
-        // If user hasn't stretched manually, slightly boost length fill smoothly when short
-        var autoFillX = 1;
-        var measured = ctx.measureText(text).width;
-        if (measured > 0 && measured < availLen * 0.85) {
-          autoFillX = Math.min(1.22, (availLen * 0.92) / measured);
-        }
-
-        ctx.save();
-        ctx.translate(W / 2, H / 2);
-        ctx.rotate(Math.PI / 2);
-        ctx.scale(stretchX * autoFillX, 1);
-        ctx.fillText(text, 0, 0);
-        ctx.restore();
+        drawLinesClamped(lines, W / 2, H / 2, maxLen, maxThick, requestedFont, lhFactor, stretchFactor, Math.PI / 2);
       }
 
       function drawCard() {
@@ -500,8 +655,15 @@
       document.querySelectorAll('[data-type]').forEach(function (b) {
         b.addEventListener('click', function () {
           state.type = b.getAttribute('data-type');
-          if (state.type === 'ribbon') state.font = 'ruqaa';
-          else state.font = 'cairo';
+          state.font = state.type === 'ribbon' ? 'ruqaa' : 'cairo';
+          setActiveButtons();
+          drawCard();
+        });
+      });
+
+      document.querySelectorAll('[data-lines]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          state.linesMode = b.getAttribute('data-lines');
           setActiveButtons();
           drawCard();
         });
@@ -523,21 +685,28 @@
         });
       });
 
-      fontScaleSlider.addEventListener('input', function () {
-        state.fontScale = parseInt(fontScaleSlider.value, 10) || 100;
-        fontScaleVal.textContent = state.fontScale + '%';
-        drawCard();
-      });
-
       stretchXSlider.addEventListener('input', function () {
         state.stretchX = parseInt(stretchXSlider.value, 10) || 100;
         stretchXVal.textContent = state.stretchX + '%';
         drawCard();
       });
 
+      fontScaleSlider.addEventListener('input', function () {
+        state.fontScale = parseInt(fontScaleSlider.value, 10) || 100;
+        fontScaleVal.textContent = state.fontScale + '%';
+        drawCard();
+      });
+
+      lineHeightSlider.addEventListener('input', function () {
+        state.lineHeight = parseFloat(lineHeightSlider.value) || 1.30;
+        lineHeightVal.textContent = state.lineHeight.toFixed(2) + '×';
+        drawCard();
+      });
+
       resetSlidersBtn.addEventListener('click', function () {
         state.fontScale = 100;
         state.stretchX = 100;
+        state.lineHeight = 1.30;
         setActiveButtons();
         drawCard();
       });
