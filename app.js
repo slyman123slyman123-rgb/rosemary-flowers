@@ -22,6 +22,8 @@ function escapeHtml(str) {
       whatsappNumber: '',
       whatsappNumber2: '',
       deliveryWhatsapp: '963986754138',
+      deliveryCompanyName: '',
+      deliveryCompanyLogo: '',
       channelUrl: '',
       instagramUrl: '',
       facebookUrl: '',
@@ -88,6 +90,8 @@ function escapeHtml(str) {
         if (parsedCfg.whatsappNumber) STORE_CONFIG.whatsappNumber = parsedCfg.whatsappNumber;
         if (parsedCfg.whatsappNumber2) STORE_CONFIG.whatsappNumber2 = parsedCfg.whatsappNumber2;
         if (parsedCfg.deliveryWhatsapp) STORE_CONFIG.deliveryWhatsapp = parsedCfg.deliveryWhatsapp;
+        if (typeof parsedCfg.deliveryCompanyName === 'string') STORE_CONFIG.deliveryCompanyName = parsedCfg.deliveryCompanyName;
+        if (typeof parsedCfg.deliveryCompanyLogo === 'string') STORE_CONFIG.deliveryCompanyLogo = parsedCfg.deliveryCompanyLogo;
         if (parsedCfg.channelUrl) STORE_CONFIG.channelUrl = parsedCfg.channelUrl;
         if (parsedCfg.instagramUrl) STORE_CONFIG.instagramUrl = parsedCfg.instagramUrl;
         if (parsedCfg.facebookUrl) STORE_CONFIG.facebookUrl = parsedCfg.facebookUrl;
@@ -220,6 +224,8 @@ function escapeHtml(str) {
         whatsappNumber: STORE_CONFIG.whatsappNumber,
         whatsappNumber2: STORE_CONFIG.whatsappNumber2,
         deliveryWhatsapp: STORE_CONFIG.deliveryWhatsapp,
+        deliveryCompanyName: STORE_CONFIG.deliveryCompanyName || '',
+        deliveryCompanyLogo: STORE_CONFIG.deliveryCompanyLogo || '',
         channelUrl: STORE_CONFIG.channelUrl,
         instagramUrl: STORE_CONFIG.instagramUrl,
         facebookUrl: STORE_CONFIG.facebookUrl,
@@ -278,6 +284,8 @@ function escapeHtml(str) {
         if (typeof data.whatsappNumber === 'string') STORE_CONFIG.whatsappNumber = data.whatsappNumber;
         if (typeof data.whatsappNumber2 === 'string') STORE_CONFIG.whatsappNumber2 = data.whatsappNumber2;
         if (typeof data.deliveryWhatsapp === 'string' && data.deliveryWhatsapp.trim()) STORE_CONFIG.deliveryWhatsapp = data.deliveryWhatsapp.trim();
+        if (typeof data.deliveryCompanyName === 'string') STORE_CONFIG.deliveryCompanyName = data.deliveryCompanyName.trim();
+        if (typeof data.deliveryCompanyLogo === 'string') STORE_CONFIG.deliveryCompanyLogo = data.deliveryCompanyLogo.trim();
         if (typeof data.channelUrl === 'string') STORE_CONFIG.channelUrl = data.channelUrl;
         if (typeof data.instagramUrl === 'string') STORE_CONFIG.instagramUrl = data.instagramUrl;
         if (typeof data.facebookUrl === 'string') STORE_CONFIG.facebookUrl = data.facebookUrl;
@@ -324,9 +332,11 @@ function escapeHtml(str) {
     startBuilderPresetHintRotation();
         
         syncSecondWaVisibility();
+        syncDeliveryCompanyBranding();
         if (typeof syncSocialLinks === 'function') syncSocialLinks();
         if (typeof renderAnnouncementBar === 'function') renderAnnouncementBar();
         if (typeof updateStoreHoursBadge === 'function') updateStoreHoursBadge();
+        if (typeof syncDeliveryCompanyBranding === 'function') syncDeliveryCompanyBranding();
       }
     }
 
@@ -1643,6 +1653,38 @@ function escapeHtml(str) {
       ].filter(Boolean);
 
       return lines.join('\n');
+    }
+
+    function syncDeliveryCompanyBranding() {
+      const name = (STORE_CONFIG.deliveryCompanyName || '').trim();
+      const logo = (STORE_CONFIG.deliveryCompanyLogo || '').trim();
+      const hasAny = Boolean(name || logo);
+
+      const cardBadge = document.getElementById('deliveryCompanyCardBadge');
+      const cardLogo = document.getElementById('deliveryCompanyCardLogo');
+      const cardName = document.getElementById('deliveryCompanyCardName');
+      if (cardBadge) cardBadge.classList.toggle('hidden', !hasAny);
+      if (cardLogo) {
+        if (logo) { cardLogo.src = safeImageUrl(logo); cardLogo.classList.remove('hidden'); }
+        else { cardLogo.src = ''; cardLogo.classList.add('hidden'); }
+      }
+      if (cardName) {
+        cardName.textContent = name;
+        cardName.classList.toggle('hidden', !name);
+      }
+
+      const modalBadge = document.getElementById('deliveryCompanyModalBadge');
+      const modalLogo = document.getElementById('deliveryCompanyModalLogo');
+      const modalName = document.getElementById('deliveryCompanyModalName');
+      if (modalBadge) modalBadge.classList.toggle('hidden', !hasAny);
+      if (modalLogo) {
+        if (logo) { modalLogo.src = safeImageUrl(logo); modalLogo.classList.remove('hidden'); }
+        else { modalLogo.src = ''; modalLogo.classList.add('hidden'); }
+      }
+      if (modalName) {
+        modalName.textContent = name;
+        modalName.classList.toggle('hidden', !name);
+      }
     }
 
     function syncSecondWaVisibility() {

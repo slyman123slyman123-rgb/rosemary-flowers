@@ -404,6 +404,25 @@
             <label for="merchantDeliveryWhatsapp" class="block text-xs font-bold text-zinc-300 mb-1">رقم واتساب شركة التوصيل (بدون +)</label>
             <input id="merchantDeliveryWhatsapp" dir="ltr" type="text" placeholder="963986754138" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
           </div>
+          <div class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl bg-zinc-950/80 border border-zinc-800">
+            <div>
+              <label for="merchantDeliveryCompanyName" class="block text-xs font-bold text-zinc-300 mb-1">اسم شركة التوصيل (يظهر بالمتجر)</label>
+              <input id="merchantDeliveryCompanyName" type="text" placeholder="مثال: شركة البرق للتوصيل" class="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
+            </div>
+            <div>
+              <label for="merchantDeliveryCompanyLogo" class="block text-xs font-bold text-zinc-300 mb-1">شعار / لوغو شركة التوصيل (اختياري)</label>
+              <div class="flex items-center gap-2.5">
+                <div class="w-11 h-11 rounded-xl bg-white/95 border border-zinc-700 overflow-hidden shrink-0 flex items-center justify-center p-1">
+                  <img id="merchantDeliveryCompanyLogoPreview" alt="شعار شركة التوصيل" class="hidden w-full h-full object-contain" />
+                  <span id="merchantDeliveryCompanyLogoEmpty" class="text-[9px] text-zinc-500 font-bold text-center leading-tight">بدون شعار</span>
+                </div>
+                <div class="flex-1 min-w-0 flex flex-wrap items-center gap-1.5">
+                  <input id="merchantDeliveryCompanyLogo" type="file" accept="image/*" class="text-[11px] text-zinc-300 file:mr-0 file:ml-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-amber-500/20 file:text-amber-300 file:font-bold file:text-[11px] cursor-pointer max-w-full" />
+                  <button id="clearDeliveryLogoBtn" type="button" class="hidden px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 font-bold text-[10px] cursor-pointer">حذف الشعار</button>
+                </div>
+              </div>
+            </div>
+          </div>
           <div>
             <label for="merchantChannelUrl" class="block text-xs font-bold text-zinc-300 mb-1">رابط قناة رواد الورد</label>
             <input id="merchantChannelUrl" dir="ltr" type="url" placeholder="https://whatsapp.com/channel/..." class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
@@ -812,7 +831,7 @@
   </div>
 
 
-  <script src="admin.js?v=12"></script>
+  <script src="admin.js?v=13"></script>
 <script>
     // Arabic wrapper for file inputs (#13)
     (function localizeFileInputs() {

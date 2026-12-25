@@ -842,6 +842,10 @@
                 </svg>
               </div>
               <h3 class="text-lg font-extrabold text-white">شركة التوصيل</h3>
+              <div id="deliveryCompanyCardBadge" class="hidden flex items-center gap-2.5 px-3 py-2 rounded-xl bg-zinc-900/90 border border-amber-500/25">
+                <img id="deliveryCompanyCardLogo" alt="شعار شركة التوصيل" class="hidden w-10 h-10 rounded-lg object-contain bg-white/95 p-0.5 shrink-0" />
+                <span id="deliveryCompanyCardName" class="text-sm font-extrabold text-amber-300 leading-snug"></span>
+              </div>
               <p class="text-sm text-zinc-400 leading-relaxed">
                 استفسر عن تكلفة التوصيل لمنطقتك وأرسل عنوانك وموقعك مباشرة لمندوب الدليفري.
               </p>
@@ -1302,6 +1306,10 @@
             <path d="M15 9h3"/>
           </svg>
           <span>شركة التوصيل</span>
+          <span id="deliveryCompanyModalBadge" class="hidden inline-flex items-center gap-1.5 mr-1 px-2 py-0.5 rounded-lg bg-zinc-900 border border-amber-500/30">
+            <img id="deliveryCompanyModalLogo" alt="شعار شركة التوصيل" class="hidden w-5 h-5 rounded object-contain bg-white/95 p-0.5 shrink-0" />
+            <span id="deliveryCompanyModalName" class="text-[11px] font-bold text-amber-300"></span>
+          </span>
         </h3>
         <button id="deliveryInquiryCloseBtn" type="button" aria-label="إغلاق" class="w-8 h-8 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300 flex items-center justify-center cursor-pointer">
           <i data-lucide="x" class="w-4 h-4"></i>
@@ -1428,7 +1436,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=21"></script>
+  <script src="app.js?v=22"></script>
 <script>
     // Clear saved customer data (#20)
     (function bindClearSavedData() {

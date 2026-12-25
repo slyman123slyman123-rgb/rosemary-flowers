@@ -22,6 +22,8 @@ function escapeHtml(str) {
       whatsappNumber: '',
       whatsappNumber2: '',
       deliveryWhatsapp: '963986754138',
+      deliveryCompanyName: '',
+      deliveryCompanyLogo: '',
       channelUrl: '',
       instagramUrl: '',
       facebookUrl: '',
@@ -124,6 +126,8 @@ function escapeHtml(str) {
         if (parsedCfg.whatsappNumber) STORE_CONFIG.whatsappNumber = parsedCfg.whatsappNumber;
         if (parsedCfg.whatsappNumber2) STORE_CONFIG.whatsappNumber2 = parsedCfg.whatsappNumber2;
         if (parsedCfg.deliveryWhatsapp) STORE_CONFIG.deliveryWhatsapp = parsedCfg.deliveryWhatsapp;
+        if (typeof parsedCfg.deliveryCompanyName === 'string') STORE_CONFIG.deliveryCompanyName = parsedCfg.deliveryCompanyName;
+        if (typeof parsedCfg.deliveryCompanyLogo === 'string') STORE_CONFIG.deliveryCompanyLogo = parsedCfg.deliveryCompanyLogo;
         if (parsedCfg.channelUrl) STORE_CONFIG.channelUrl = parsedCfg.channelUrl;
         if (parsedCfg.instagramUrl) STORE_CONFIG.instagramUrl = parsedCfg.instagramUrl;
         if (parsedCfg.facebookUrl) STORE_CONFIG.facebookUrl = parsedCfg.facebookUrl;
@@ -258,6 +262,8 @@ function escapeHtml(str) {
         whatsappNumber: STORE_CONFIG.whatsappNumber,
         whatsappNumber2: STORE_CONFIG.whatsappNumber2,
         deliveryWhatsapp: STORE_CONFIG.deliveryWhatsapp,
+        deliveryCompanyName: STORE_CONFIG.deliveryCompanyName || '',
+        deliveryCompanyLogo: STORE_CONFIG.deliveryCompanyLogo || '',
         channelUrl: STORE_CONFIG.channelUrl,
         instagramUrl: STORE_CONFIG.instagramUrl,
         facebookUrl: STORE_CONFIG.facebookUrl,
@@ -458,6 +464,8 @@ function escapeHtml(str) {
         if (typeof data.whatsappNumber === 'string') STORE_CONFIG.whatsappNumber = data.whatsappNumber;
         if (typeof data.whatsappNumber2 === 'string') STORE_CONFIG.whatsappNumber2 = data.whatsappNumber2;
         if (typeof data.deliveryWhatsapp === 'string' && data.deliveryWhatsapp.trim()) STORE_CONFIG.deliveryWhatsapp = data.deliveryWhatsapp.trim();
+        if (typeof data.deliveryCompanyName === 'string') STORE_CONFIG.deliveryCompanyName = data.deliveryCompanyName.trim();
+        if (typeof data.deliveryCompanyLogo === 'string') STORE_CONFIG.deliveryCompanyLogo = data.deliveryCompanyLogo.trim();
         if (typeof data.channelUrl === 'string') STORE_CONFIG.channelUrl = data.channelUrl;
         if (typeof data.instagramUrl === 'string') STORE_CONFIG.instagramUrl = data.instagramUrl;
         if (typeof data.facebookUrl === 'string') STORE_CONFIG.facebookUrl = data.facebookUrl;
@@ -1229,6 +1237,8 @@ function escapeHtml(str) {
         if (typeof data.whatsappNumber === 'string') STORE_CONFIG.whatsappNumber = data.whatsappNumber;
         if (typeof data.whatsappNumber2 === 'string') STORE_CONFIG.whatsappNumber2 = data.whatsappNumber2;
         if (typeof data.deliveryWhatsapp === 'string' && data.deliveryWhatsapp.trim()) STORE_CONFIG.deliveryWhatsapp = data.deliveryWhatsapp.trim();
+        if (typeof data.deliveryCompanyName === 'string') STORE_CONFIG.deliveryCompanyName = data.deliveryCompanyName.trim();
+        if (typeof data.deliveryCompanyLogo === 'string') STORE_CONFIG.deliveryCompanyLogo = data.deliveryCompanyLogo.trim();
         if (typeof data.channelUrl === 'string') STORE_CONFIG.channelUrl = data.channelUrl;
         if (typeof data.instagramUrl === 'string') STORE_CONFIG.instagramUrl = data.instagramUrl;
         if (typeof data.facebookUrl === 'string') STORE_CONFIG.facebookUrl = data.facebookUrl;
@@ -1518,6 +1528,9 @@ function escapeHtml(str) {
       if (wa2El) wa2El.value = STORE_CONFIG.whatsappNumber2 || '';
       const delWaEl = document.getElementById('merchantDeliveryWhatsapp');
       if (delWaEl) delWaEl.value = STORE_CONFIG.deliveryWhatsapp || '963986754138';
+      const delNameEl = document.getElementById('merchantDeliveryCompanyName');
+      if (delNameEl) delNameEl.value = STORE_CONFIG.deliveryCompanyName || '';
+      refreshDeliveryLogoPreviewUI();
       document.getElementById('merchantChannelUrl').value = STORE_CONFIG.channelUrl || '';
       document.getElementById('merchantInstagramUrl').value = STORE_CONFIG.instagramUrl || '';
       document.getElementById('merchantFacebookUrl').value = STORE_CONFIG.facebookUrl || '';
@@ -2078,11 +2091,48 @@ function escapeHtml(str) {
       syncDataToGitHub();
     });
 
+    function refreshDeliveryLogoPreviewUI() {
+      const prev = document.getElementById('merchantDeliveryCompanyLogoPreview');
+      const empty = document.getElementById('merchantDeliveryCompanyLogoEmpty');
+      const clearBtn = document.getElementById('clearDeliveryLogoBtn');
+      const logo = (STORE_CONFIG.deliveryCompanyLogo || '').trim();
+      if (logo) {
+        if (prev) { prev.src = logo; prev.classList.remove('hidden'); }
+        if (empty) empty.classList.add('hidden');
+        if (clearBtn) clearBtn.classList.remove('hidden');
+      } else {
+        if (prev) { prev.src = ''; prev.classList.add('hidden'); }
+        if (empty) empty.classList.remove('hidden');
+        if (clearBtn) clearBtn.classList.add('hidden');
+      }
+    }
+
+    document.getElementById('merchantDeliveryCompanyLogo')?.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const dataUrl = await readFileAsDataUrl(file, 320, 0.78);
+        STORE_CONFIG.deliveryCompanyLogo = dataUrl;
+        refreshDeliveryLogoPreviewUI();
+        showToast('تم تحميل الشعار — اضغط حفظ الإعدادات لنشره.');
+      } catch (_) {
+        showToast('تعذر تحميل صورة الشعار، جرّب صورة أخرى.');
+      }
+    });
+
+    document.getElementById('clearDeliveryLogoBtn')?.addEventListener('click', () => {
+      STORE_CONFIG.deliveryCompanyLogo = '';
+      const inp = document.getElementById('merchantDeliveryCompanyLogo');
+      if (inp) inp.value = '';
+      refreshDeliveryLogoPreviewUI();
+    });
+
     document.getElementById('storeConfigForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       STORE_CONFIG.whatsappNumber = document.getElementById('merchantWhatsapp').value.trim();
       STORE_CONFIG.whatsappNumber2 = (document.getElementById('merchantWhatsapp2')?.value || '').trim();
       STORE_CONFIG.deliveryWhatsapp = (document.getElementById('merchantDeliveryWhatsapp')?.value || '').trim() || '963986754138';
+      STORE_CONFIG.deliveryCompanyName = (document.getElementById('merchantDeliveryCompanyName')?.value || '').trim();
       STORE_CONFIG.channelUrl = document.getElementById('merchantChannelUrl').value.trim();
       STORE_CONFIG.instagramUrl = document.getElementById('merchantInstagramUrl').value.trim();
       STORE_CONFIG.facebookUrl = document.getElementById('merchantFacebookUrl').value.trim();
