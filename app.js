@@ -276,7 +276,14 @@ function escapeHtml(str) {
           
           tryOpenProductFromUrl();
         }
-        const res = await fetch(getPublicDataUrl(), { cache: 'no-store' });
+        const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+        const timerId = ctrl ? setTimeout(() => ctrl.abort(), 12000) : null;
+        let res;
+        try {
+          res = await fetch(getPublicDataUrl(), ctrl ? { cache: 'no-store', signal: ctrl.signal } : { cache: 'no-store' });
+        } finally {
+          if (timerId) clearTimeout(timerId);
+        }
         if (!res.ok) return;
         const data = await res.json();
         const remoteUpdatedAt = Number(data.updatedAt || 0);
@@ -664,11 +671,11 @@ function escapeHtml(str) {
                 <span data-like-count="${p.id}">${Number(likeCountsCache[String(p.id)] || 0) > 0 ? Number(likeCountsCache[String(p.id)]).toLocaleString('en-US') : ''}</span>
               </button>
             </div>
-            <div class="grid grid-cols-2 gap-2 pt-0.5">
-              <button type="button" data-action="preview-img" data-id="${p.id}" class="py-2 px-2.5 rounded-xl bg-zinc-800/90 hover:bg-zinc-700 border border-zinc-700 text-zinc-100 font-bold text-xs transition-colors cursor-pointer">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2 pt-0.5">
+              <button type="button" data-action="preview-img" data-id="${p.id}" class="w-full py-2 px-2.5 rounded-xl bg-zinc-800/90 hover:bg-zinc-700 border border-zinc-700 text-zinc-100 font-bold text-[11px] sm:text-xs whitespace-nowrap inline-flex items-center justify-center transition-colors cursor-pointer">
                 تكبير الصورة
               </button>
-              <a href="${waHref}" target="_blank" rel="noopener noreferrer" class="py-2 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs text-center transition-colors">
+              <a href="${waHref}" target="_blank" rel="noopener noreferrer" class="w-full py-2 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-[11px] sm:text-xs whitespace-nowrap inline-flex items-center justify-center transition-colors">
                 اطلب مثل هذا
               </a>
             </div>
@@ -1666,7 +1673,7 @@ function escapeHtml(str) {
       if (cardBadge) cardBadge.classList.toggle('hidden', !hasAny);
       if (cardLogo) {
         if (logo) { cardLogo.src = safeImageUrl(logo); cardLogo.classList.remove('hidden'); }
-        else { cardLogo.src = ''; cardLogo.classList.add('hidden'); }
+        else { cardLogo.removeAttribute('src'); cardLogo.classList.add('hidden'); }
       }
       if (cardName) {
         cardName.textContent = name;
@@ -1679,7 +1686,7 @@ function escapeHtml(str) {
       if (modalBadge) modalBadge.classList.toggle('hidden', !hasAny);
       if (modalLogo) {
         if (logo) { modalLogo.src = safeImageUrl(logo); modalLogo.classList.remove('hidden'); }
-        else { modalLogo.src = ''; modalLogo.classList.add('hidden'); }
+        else { modalLogo.removeAttribute('src'); modalLogo.classList.add('hidden'); }
       }
       if (modalName) {
         modalName.textContent = name;
@@ -2485,13 +2492,16 @@ function escapeHtml(str) {
       document.getElementById('previewProdImg').src = product.image || '';
       document.getElementById('previewProdImg').alt = autoCorrectArabic(product.name || '');
       document.getElementById('previewProdName').textContent = autoCorrectArabic(product.name || '');
-      document.getElementById('previewProdPrice').innerHTML = formatPriceHtml(product.price);
+      const isShowcaseItem = product.category === 'showcase';
+      document.getElementById('previewProdPrice').innerHTML = isShowcaseItem
+        ? '<span class="text-xs sm:text-sm font-bold text-emerald-300">من أعمالنا السابقة</span>'
+        : formatPriceHtml(product.price);
       document.getElementById('previewProdDesc').textContent = autoCorrectArabic(product.description || '');
       const isNaturalItem = product.category === 'natural' || product.flowerType === 'natural';
       document.getElementById('previewNaturalNote')?.classList.toggle('hidden', !isNaturalItem);
       const actionsEl = document.getElementById('previewProdActions');
       const outOfStock = hasLimitedStock(product) && Number(product.stock) <= 0;
-      if (showActions && product.id) {
+      if (showActions && product.id && !isShowcaseItem) {
         actionsEl.classList.remove('hidden');
         actionsEl.classList.add('grid');
         document.getElementById('previewOrderNowBtn').disabled = outOfStock;
@@ -2523,8 +2533,16 @@ function escapeHtml(str) {
 
     const consultWaBtn = document.getElementById('previewConsultWaBtn');
     if (consultWaBtn) {
-      consultWaBtn.addEventListener('click', () => {
+      consultWaBtn.addEventListener('click', async () => {
         const msg = buildProductConsultMessage(_previewedProduct);
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: 'أزهار رووز ميري', text: msg });
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
         safeOpenExternal(`https://wa.me/?text=${encodeURIComponent(msg)}`);
       });
     }
