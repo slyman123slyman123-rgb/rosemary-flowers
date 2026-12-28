@@ -1865,7 +1865,7 @@ function escapeHtml(str) {
       if (!btn) return;
       const action = btn.getAttribute('data-action');
       const id = btn.getAttribute('data-id');
-      const product = state.products.find((p) => p.id === id);
+      const product = state.products.find((p) => String(p.id) === String(id));
       if (!product) return;
 
       if (action === 'preview-img') {
@@ -1900,6 +1900,7 @@ function escapeHtml(str) {
 
     document.getElementById('catalogGrid').addEventListener('click', handleCatalogCardClick);
     document.getElementById('featuredLargeGrid').addEventListener('click', handleCatalogCardClick);
+    document.getElementById('standaloneShowcaseGrid')?.addEventListener('click', handleCatalogCardClick);
 
     function setBuilderTab(tab) {
       const prevTab = state.builderTab;
