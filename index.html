@@ -4,15 +4,23 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-GHSCRX6VLV"></script>
-
-
+  <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin />
+  <link rel="preconnect" href="https://unpkg.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.onesignal.com" crossorigin />
+  <!-- Google tag (gtag.js — مؤجّل 1.5 ثانية لتسريع الفتح مع تسجيل كل الزيارات) -->
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-    gtag('config', 'G-GHSCRX6VLV');
+    window.addEventListener('load', function () {
+      setTimeout(function () {
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=G-GHSCRX6VLV';
+        document.head.appendChild(s);
+        gtag('config', 'G-GHSCRX6VLV');
+      }, 1500);
+    }, { once: true });
   </script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%230b0b0d%27/%3E%3Crect x=%276%27 y=%276%27 width=%2752%27 height=%2752%27 rx=%2710%27 fill=%27none%27 stroke=%27%23d4af37%27 stroke-width=%271.8%27 stroke-opacity=%270.75%27/%3E%3Cpath d=%27M32 50 C32 39 32 28 32 16%27 fill=%27none%27 stroke=%27%23e5c158%27 stroke-width=%272%27 stroke-linecap=%27round%27/%3E%3Cpath d=%27M32 44 C26 42 22 37 20 32 C24 35 28 39 32 42 Z M32 44 C38 42 42 37 44 32 C40 35 36 39 32 42 Z%27 fill=%27%23e5c158%27/%3E%3Cpath d=%27M32 35 C26 33 22 28 21 23 C25 26 28 30 32 33 Z M32 35 C38 33 42 28 43 23 C39 26 36 30 32 33 Z%27 fill=%27%23f0d27a%27/%3E%3Cpath d=%27M32 26 C27 24 25 20 25 16 C27 19 30 22 32 24 Z M32 26 C37 24 39 20 39 16 C37 19 34 22 32 24 Z%27 fill=%27%23f0d27a%27/%3E%3Cpath d=%27M32 12 C29.8 15 29.8 18 32 21 C34.2 18 34.2 15 32 12 Z%27 fill=%27%23fcd34d%27/%3E%3C/svg%3E" />
   <link rel="manifest" href="manifest.json" />
@@ -187,10 +195,10 @@
 }
   </script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=3" />
   <style>
     html { color-scheme: dark; }
@@ -250,7 +258,7 @@
   </div>
 
   <!-- Header -->
-  <header class="sticky top-0 z-40 bg-[#0b0b0d]/90 backdrop-blur-md border-b border-amber-500/20">
+  <header class="sticky top-0 z-40 bg-[#0b0b0d]/95 backdrop-blur-sm border-b border-amber-500/20">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
       <!-- Brand -->
       <a href="#hero" class="flex items-center gap-3 group shrink-0">
@@ -318,7 +326,7 @@
     </div>
 
     <!-- Hero Section -->
-    <section id="hero" class="scroll-mt-24 relative overflow-hidden py-12 sm:py-16 lg:py-20 border-b border-zinc-900">
+    <section id="hero" class="scroll-mt-24 relative overflow-hidden py-14 sm:py-20 lg:py-24 border-b border-zinc-900/90">
       <div class="absolute inset-0 pointer-events-none">
         <div class="absolute -top-24 -right-24 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl"></div>
         <div class="absolute bottom-0 left-0 w-80 h-80 bg-rose-500/5 rounded-full blur-3xl"></div>
@@ -328,9 +336,14 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <!-- Text -->
           <div class="lg:col-span-6 space-y-6">
-            <div id="storeHoursBadge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-zinc-900/90 border border-zinc-800 text-xs text-zinc-200 shadow-sm">
-              <span id="storeStatusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
-              <span id="storeStatusText" class="font-extrabold text-emerald-300">مفتوح الآن</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <div id="storeHoursBadge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-zinc-900/90 border border-zinc-800 text-xs text-zinc-200 shadow-sm">
+                <span id="storeStatusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+                <span id="storeStatusText" class="font-extrabold text-emerald-300">مفتوح الآن</span>
+              </div>
+              <div id="sameDayCountdownPill" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-[11px] sm:text-xs font-bold text-amber-200">
+                <span id="sameDayCountdownText"></span>
+              </div>
             </div>
             <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-300 text-xs sm:text-sm font-semibold leading-relaxed">
               <i data-lucide="sparkles" class="w-4 h-4 shrink-0 text-amber-400"></i>
@@ -428,11 +441,11 @@
               <div class="absolute inset-0 bg-gradient-to-t from-[#0b0b0d]/85 via-transparent to-transparent"></div>
 
               <div class="absolute bottom-4 right-4 left-4 flex flex-wrap items-center justify-between gap-3">
-                <div class="px-4 py-2.5 rounded-2xl bg-zinc-950/85 backdrop-blur-md border border-amber-500/30 flex items-center gap-2.5">
+                <div class="px-4 py-2.5 rounded-2xl bg-zinc-950/90 border border-amber-500/30 flex items-center gap-2.5">
                   <i data-lucide="map-pin" class="w-4 h-4 text-amber-400 shrink-0"></i>
                   <span class="text-xs sm:text-sm font-bold text-white">صيدا، درعا وما حولها</span>
                 </div>
-                <div class="px-4 py-2.5 rounded-2xl bg-zinc-950/85 backdrop-blur-md border border-amber-500/30 flex items-center gap-2.5">
+                <div class="px-4 py-2.5 rounded-2xl bg-zinc-950/90 border border-amber-500/30 flex items-center gap-2.5">
                   <i data-lucide="message-circle" class="w-4 h-4 text-emerald-400 shrink-0"></i>
                   <span class="text-xs sm:text-sm font-bold text-white">طلب مباشر عبر واتساب</span>
                 </div>
@@ -501,6 +514,16 @@
             <button type="button" data-cat="birthdays" class="cat-btn hidden whitespace-nowrap shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500/40 transition-colors cursor-pointer">أعياد ميلاد</button>
             <button type="button" data-cat="showcase" class="cat-btn whitespace-nowrap shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-900 text-emerald-300 border border-emerald-500/35 hover:border-emerald-400 transition-colors cursor-pointer">معرض أعمالنا</button>
             <button type="button" data-cat="favorites" class="cat-btn whitespace-nowrap shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-900 text-zinc-200 border border-zinc-700 hover:border-rose-500/50 transition-colors cursor-pointer inline-flex items-center gap-1.5"><span>مفضلاتي</span><span class="text-rose-400">♥</span><span id="favoritesFilterCount" class="text-[11px] opacity-80"></span></button>
+          </div>
+          <div id="occasionFilters" class="flex items-center gap-1.5 overflow-x-auto pt-2 pb-0.5" style="scrollbar-width: none; -ms-overflow-style: none;">
+            <span class="text-[11px] font-bold text-zinc-500 whitespace-nowrap shrink-0 pl-1">المناسبة:</span>
+            <button type="button" data-occasion="all" class="occ-btn whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/45 cursor-pointer">الكل</button>
+            <button type="button" data-occasion="birthday" class="occ-btn whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-zinc-900/90 text-zinc-300 border border-zinc-800 hover:border-amber-500/40 cursor-pointer">🎂 عيد ميلاد</button>
+            <button type="button" data-occasion="love" class="occ-btn whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-zinc-900/90 text-zinc-300 border border-zinc-800 hover:border-rose-500/40 cursor-pointer">❤️ حب ورومانسية</button>
+            <button type="button" data-occasion="graduation" class="occ-btn whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-zinc-900/90 text-zinc-300 border border-zinc-800 hover:border-amber-500/40 cursor-pointer">🎓 تخرّج</button>
+            <button type="button" data-occasion="baby" class="occ-btn whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-zinc-900/90 text-zinc-300 border border-zinc-800 hover:border-sky-500/40 cursor-pointer">👶 مولود جديد</button>
+            <button type="button" data-occasion="wedding" class="occ-btn whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-zinc-900/90 text-zinc-300 border border-zinc-800 hover:border-emerald-500/40 cursor-pointer">💍 أعراس وخطوبة</button>
+            <button type="button" data-occasion="thanks" class="occ-btn whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-zinc-900/90 text-zinc-300 border border-zinc-800 hover:border-amber-500/40 cursor-pointer">💐 شكر وهدية</button>
           </div>
         </div>
 
@@ -843,7 +866,7 @@
               </div>
               <h3 class="text-lg font-extrabold text-white">شركة التوصيل</h3>
               <div id="deliveryCompanyCardBadge" class="hidden flex items-center gap-2.5 px-3 py-2 rounded-xl bg-zinc-900/90 border border-amber-500/25">
-                <img id="deliveryCompanyCardLogo" alt="شعار شركة التوصيل" class="hidden w-10 h-10 rounded-lg object-contain bg-white/95 p-0.5 shrink-0" />
+                <img id="deliveryCompanyCardLogo" alt="شعار شركة التوصيل" class="hidden w-10 h-10 rounded-lg object-contain bg-white/95 p-0.5 shrink-0" decoding="async" />
                 <span id="deliveryCompanyCardName" class="text-sm font-extrabold text-amber-300 leading-snug"></span>
               </div>
               <p class="text-sm text-zinc-400 leading-relaxed">
@@ -931,7 +954,7 @@
 
   <!-- Cart Drawer -->
   <div id="cartDrawer" class="fixed inset-0 z-50 hidden">
-    <div id="cartBackdrop" class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
+    <div id="cartBackdrop" class="absolute inset-0 bg-black/80"></div>
     <div class="absolute inset-y-0 left-0 w-full max-w-md bg-[#121216] border-r border-amber-500/25 shadow-2xl flex flex-col">
       <div class="p-5 border-b border-zinc-800 flex items-center justify-between">
         <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
@@ -969,7 +992,7 @@
 
   <!-- WhatsApp Checkout Modal -->
   <div id="checkoutModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
-    <div id="checkoutBackdrop" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
+    <div id="checkoutBackdrop" class="absolute inset-0 bg-black/85"></div>
     <div class="relative w-full max-w-lg rounded-3xl bg-[#141418] border gold-border p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
         <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
@@ -1091,8 +1114,16 @@
             </div>
           </div>
         </div>
-        <div>
-          <label for="customerDeliveryTime" class="block text-xs font-bold text-zinc-300 mb-1.5">موعد التوصيل المطلوب</label>
+        <div class="space-y-2">
+          <label for="customerDeliveryTime" class="block text-xs font-bold text-zinc-300">موعد التوصيل المطلوب</label>
+          <div id="deliveryQuickSlots" class="flex flex-wrap gap-1.5">
+            <button type="button" data-day="اليوم" class="del-day-btn px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/45 text-amber-300 text-[11px] font-bold cursor-pointer">اليوم</button>
+            <button type="button" data-day="غداً" class="del-day-btn px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-700 text-zinc-300 text-[11px] font-bold cursor-pointer">غداً</button>
+            <span class="w-px h-5 bg-zinc-800 self-center mx-0.5"></span>
+            <button type="button" data-slot="12 – 4 الظهر" class="del-slot-btn px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-700 hover:border-amber-500/40 text-zinc-200 text-[11px] font-bold cursor-pointer">12–4 الظهر</button>
+            <button type="button" data-slot="4 – 8 العصر" class="del-slot-btn px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-700 hover:border-amber-500/40 text-zinc-200 text-[11px] font-bold cursor-pointer">4–8 العصر</button>
+            <button type="button" data-slot="8 – 10 بالليل" class="del-slot-btn px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-700 hover:border-amber-500/40 text-zinc-200 text-[11px] font-bold cursor-pointer">8–10 بالليل</button>
+          </div>
           <input id="customerDeliveryTime" type="text" placeholder="مثال: اليوم بعد ساعة / غداً الساعة 4 عصراً" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
         </div>
         <div class="p-3.5 rounded-2xl bg-zinc-900/60 border border-zinc-800 space-y-2.5">
@@ -1110,6 +1141,17 @@
                 <input type="radio" name="giftPrintType" value="ribbon" class="accent-amber-500 shrink-0" />
                 <span class="font-bold">شريط كرتون إهداء — A4 × 4.5 سم <span class="text-amber-400">(+100 ل.س)</span></span>
               </label>
+            </div>
+            <div id="giftPhraseHelper" class="space-y-1.5">
+              <div class="flex items-center gap-1 overflow-x-auto pb-0.5" style="scrollbar-width: none;">
+                <button type="button" data-gocc="love" class="gocc-btn whitespace-nowrap shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 border border-amber-500/45 text-amber-300 cursor-pointer">حب</button>
+                <button type="button" data-gocc="mom" class="gocc-btn whitespace-nowrap shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold bg-zinc-950 border border-zinc-800 text-zinc-300 cursor-pointer">أمي</button>
+                <button type="button" data-gocc="birthday" class="gocc-btn whitespace-nowrap shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold bg-zinc-950 border border-zinc-800 text-zinc-300 cursor-pointer">عيد ميلاد</button>
+                <button type="button" data-gocc="grad" class="gocc-btn whitespace-nowrap shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold bg-zinc-950 border border-zinc-800 text-zinc-300 cursor-pointer">تخرّج</button>
+                <button type="button" data-gocc="baby" class="gocc-btn whitespace-nowrap shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold bg-zinc-950 border border-zinc-800 text-zinc-300 cursor-pointer">مولود</button>
+                <button type="button" data-gocc="thanks" class="gocc-btn whitespace-nowrap shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold bg-zinc-950 border border-zinc-800 text-zinc-300 cursor-pointer">شكراً</button>
+              </div>
+              <div id="giftPhraseList" class="flex flex-wrap gap-1.5"></div>
             </div>
             <input id="customerGiftNote" aria-label="نص بطاقة أو شريط الإهداء" type="text" maxlength="180" placeholder="اكتب عبارة الإهداء التي تُطبع مع الباقة..." class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
             <p class="text-[11px] text-zinc-400 leading-relaxed">يُضاف سعر الطباعة تلقائياً إلى الفاتورة مع رابط جاهز للطباعة والتحكم بحجم وعرض الخط.</p>
@@ -1168,7 +1210,7 @@
 
   <!-- Store Policies Modal -->
   <div id="policiesModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
-    <div id="policiesBackdrop" class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
+    <div id="policiesBackdrop" class="absolute inset-0 bg-black/90"></div>
     <div class="relative w-full max-w-lg rounded-3xl bg-[#141418] border gold-border p-6 shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
         <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
@@ -1216,7 +1258,7 @@
 
   <!-- New Arrival Spotlight Modal -->
   <div id="newArrivalModal" class="fixed inset-0 z-50 hidden items-center justify-center p-2.5 sm:p-4">
-    <div id="newArrivalBackdrop" class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
+    <div id="newArrivalBackdrop" class="absolute inset-0 bg-black/90"></div>
     <div class="relative w-full max-w-md max-h-[92dvh] flex flex-col rounded-3xl bg-[#141418] border gold-border overflow-hidden shadow-2xl">
       <div class="flex items-center justify-between gap-2 px-4 py-2.5 bg-[#141418]/95 border-b border-zinc-800/90 shrink-0 z-20">
         <span class="px-2.5 py-0.5 rounded-full bg-gradient-to-l from-amber-400 to-amber-500 text-zinc-950 text-xs font-black">✨ جديدنا</span>
@@ -1250,7 +1292,7 @@
 
   <!-- Product Preview Modal (Lightbox) -->
   <div id="productPreviewModal" class="fixed inset-0 z-50 hidden items-center justify-center p-2.5 sm:p-4">
-    <div id="productPreviewBackdrop" class="absolute inset-0 bg-black/85 backdrop-blur-sm"></div>
+    <div id="productPreviewBackdrop" class="absolute inset-0 bg-black/90"></div>
     <div class="relative w-full max-w-lg max-h-[92dvh] flex flex-col rounded-3xl bg-[#141418] border gold-border overflow-hidden shadow-2xl">
       <div class="flex items-center justify-between gap-2 px-4 py-2.5 bg-[#141418]/95 border-b border-zinc-800/90 shrink-0 z-20">
         <span class="text-xs font-bold text-zinc-300 truncate">معاينة المنتج</span>
@@ -1269,6 +1311,10 @@
             <span id="previewProdPrice" class="text-sm sm:text-base font-black text-amber-400 shrink-0"></span>
           </div>
           <p id="previewProdDesc" class="text-xs sm:text-sm text-zinc-400 leading-relaxed"></p>
+          <div id="previewSizesWrap" class="hidden space-y-1.5 pt-0.5">
+            <p class="text-[11px] font-bold text-zinc-400">اختر حجم الباقة:</p>
+            <div id="previewSizesList" class="flex flex-wrap gap-2"></div>
+          </div>
           <div id="previewNaturalNote" class="hidden p-2 rounded-xl bg-amber-500/10 border border-amber-500/25 text-[11px] text-amber-200/95 font-semibold leading-snug">
             🌿 الورد الطبيعي يُنسّق طازجاً عند تثبيت الطلب (التجهيز 30 – 90 دقيقة)، وقد يختلف حجمه حسب الموسم؛ وإذا لم يتوفر نفس لون الغلاف نرسل لك اللون الموجود عبر واتساب قبل تجهيز الباقة، ونصوّرها لك قبل التوصيل.
           </div>
@@ -1293,7 +1339,7 @@
 
   <!-- Delivery Company Inquiry Modal -->
   <div id="deliveryInquiryModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
-    <div id="deliveryInquiryBackdrop" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
+    <div id="deliveryInquiryBackdrop" class="absolute inset-0 bg-black/85"></div>
     <div class="relative w-full max-w-md max-h-[92dvh] overflow-y-auto overscroll-contain rounded-3xl bg-[#141418] border gold-border p-5 sm:p-6 shadow-2xl space-y-5">
       <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
         <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
@@ -1307,7 +1353,7 @@
           </svg>
           <span>شركة التوصيل</span>
           <span id="deliveryCompanyModalBadge" class="hidden inline-flex items-center gap-1.5 mr-1 px-2 py-0.5 rounded-lg bg-zinc-900 border border-amber-500/30">
-            <img id="deliveryCompanyModalLogo" alt="شعار شركة التوصيل" class="hidden w-5 h-5 rounded object-contain bg-white/95 p-0.5 shrink-0" />
+            <img id="deliveryCompanyModalLogo" alt="شعار شركة التوصيل" class="hidden w-5 h-5 rounded object-contain bg-white/95 p-0.5 shrink-0" decoding="async" />
             <span id="deliveryCompanyModalName" class="text-[11px] font-bold text-amber-300"></span>
           </span>
         </h3>
@@ -1364,7 +1410,7 @@
 
     <!-- iOS Install Guide Modal -->
   <div id="iosInstallModal" class="hidden fixed inset-0 z-50 items-center justify-center p-4">
-    <div id="iosInstallBackdrop" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
+    <div id="iosInstallBackdrop" class="absolute inset-0 bg-black/85"></div>
     <div class="relative w-full max-w-sm rounded-3xl bg-[#141418] border gold-border p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
         <h3 class="text-base font-extrabold text-white flex items-center gap-2">
@@ -1387,7 +1433,7 @@
 
     <!-- Site Guide & Lazy Videos Modal (Zero impact on page load speed) -->
   <div id="siteGuideModal" class="hidden fixed inset-0 z-50 items-center justify-center p-4">
-    <div id="siteGuideBackdrop" class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
+    <div id="siteGuideBackdrop" class="absolute inset-0 bg-black/90"></div>
     <div class="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-[#141418] border gold-border p-5 sm:p-6 shadow-2xl space-y-5">
       <div class="flex items-center justify-between border-b border-zinc-800 pb-3 sticky top-0 bg-[#141418] z-10">
         <h3 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
@@ -1436,7 +1482,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=25"></script>
+  <script src="app.js?v=27" defer></script>
 <script>
     // Clear saved customer data (#20)
     (function bindClearSavedData() {
@@ -1641,6 +1687,13 @@
       window.addEventListener('load', function () { setTimeout(checkWebVersion, 2500); }, { once: true });
     }
   })();
+  </script>
+  <script>
+    window.addEventListener('load', function () {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        try { window.lucide.createIcons(); } catch (_) {}
+      }
+    }, { once: true });
   </script>
 </body>
 </html>

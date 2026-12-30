@@ -280,7 +280,7 @@ function escapeHtml(str) {
         const timerId = ctrl ? setTimeout(() => ctrl.abort(), 12000) : null;
         let res;
         try {
-          res = await fetch(getPublicDataUrl(), ctrl ? { cache: 'no-store', signal: ctrl.signal } : { cache: 'no-store' });
+          res = await fetch(getPublicDataUrl(), ctrl ? { cache: 'no-cache', signal: ctrl.signal } : { cache: 'no-cache' });
         } finally {
           if (timerId) clearTimeout(timerId);
         }
@@ -828,7 +828,8 @@ function escapeHtml(str) {
         return;
       }
 
-      const isShelfMode = state.activeCategory === 'all' && !q && (!state.budgetFilter || state.budgetFilter === 'all') && state.sortBy === 'default';
+      const activeOcc = state.activeOccasion || 'all';
+      const isShelfMode = state.activeCategory === 'all' && activeOcc === 'all' && !q && (!state.budgetFilter || state.budgetFilter === 'all') && state.sortBy === 'default';
       updateFavoritesFilterCount();
 
       if (isShelfMode) {
@@ -897,7 +898,20 @@ function escapeHtml(str) {
         if (state.budgetFilter === 'low') matchBudget = price <= lowMax;
         else if (state.budgetFilter === 'mid') matchBudget = price > lowMax && price <= midMax;
         else if (state.budgetFilter === 'high') matchBudget = price > midMax;
-        return matchCat && matchQ && matchBudget;
+        let matchOcc = true;
+        if (activeOcc && activeOcc !== 'all') {
+          const hay = `${dispName} ${d} ${p.category || ''}`;
+          const OCC_RX = {
+            birthday: /عيد\s*ميلاد|ميلاد|كعك|كيك|بالون|حفلة|شموع/,
+            love: /حب|رومانس|قلب|أحمر|احمر|جوري|عشق|مفاجأة|فخام/,
+            graduation: /تخرج|تخرّج|مبروك|نجاح|قبعة/,
+            baby: /مولود|بيبي|ولادة|ولد|بنت|طفل|دبدوب|ازرق|زهر/,
+            wedding: /عرس|عروس|زفاف|خطوب|سيار|مسك/,
+            thanks: /شكر|هدي|تقدير|مناسب|شوكول|فاخر/
+          };
+          matchOcc = OCC_RX[activeOcc] ? OCC_RX[activeOcc].test(hay) : true;
+        }
+        return matchCat && matchQ && matchBudget && matchOcc;
       });
 
       if (state.sortBy === 'price-asc') {
@@ -1263,7 +1277,7 @@ function escapeHtml(str) {
           ${preset.title ? `<span class="text-[11px] text-zinc-300 font-bold leading-snug">${preset.title.replace(/</g, '&lt;')}</span>` : ''}
         </div>
         <div data-action="preview-preset-img" class="relative rounded-xl overflow-hidden bg-zinc-950 border border-zinc-800 cursor-pointer group">
-          <img src="${safeImageUrl(preset.image)}" alt="${escapeHtml(preset.title || badgeText)}" decoding="async" class="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300" />
+          <img src="${safeImageUrl(preset.image)}" alt="${escapeHtml(preset.title || badgeText)}" loading="lazy" decoding="async" class="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300" />
           <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-lg bg-black/70 text-[10px] text-zinc-200 font-semibold">اضغط للتكبير</span>
         </div>
         <p class="text-[11px] text-zinc-400 leading-relaxed">${rulesSummary.replace(/</g, '&lt;')}</p>
@@ -2494,9 +2508,40 @@ function escapeHtml(str) {
       document.getElementById('previewProdImg').alt = autoCorrectArabic(product.name || '');
       document.getElementById('previewProdName').textContent = autoCorrectArabic(product.name || '');
       const isShowcaseItem = product.category === 'showcase';
-      document.getElementById('previewProdPrice').innerHTML = isShowcaseItem
-        ? '<span class="text-xs sm:text-sm font-bold text-emerald-300">من أعمالنا السابقة</span>'
-        : formatPriceHtml(product.price);
+      const sizes = (!isShowcaseItem && Array.isArray(product.sizes)) ? product.sizes.filter((s) => s && s.label && Number(s.price) > 0) : [];
+      window._previewSelectedSize = null;
+      const sizesWrap = document.getElementById('previewSizesWrap');
+      const sizesList = document.getElementById('previewSizesList');
+      if (sizes.length && sizesWrap && sizesList) {
+        const defaultIdx = Math.max(0, sizes.findIndex((s) => s.bestValue));
+        window._previewSelectedSize = sizes[defaultIdx];
+        sizesWrap.classList.remove('hidden');
+        const renderSizeBtns = (activeIdx) => {
+          sizesList.innerHTML = sizes.map((s, idx) => `
+            <button type="button" data-size-idx="${idx}" class="relative px-3 py-2 rounded-xl border text-xs font-extrabold transition-colors cursor-pointer ${idx === activeIdx ? 'bg-amber-500/20 border-amber-400 text-amber-300' : 'bg-zinc-900 border-zinc-700 text-zinc-200 hover:border-amber-500/50'}">
+              ${s.bestValue ? '<span class="block text-[9px] text-emerald-300 leading-none mb-0.5">أفضل قيمة</span>' : ''}
+              <span>${escapeHtml(s.label)}</span>
+              <span class="block text-[10px] opacity-85 mt-0.5">${Number(s.price).toLocaleString('en-US')} ل.س</span>
+            </button>
+          `).join('');
+          sizesList.querySelectorAll('[data-size-idx]').forEach((b) => {
+            b.addEventListener('click', () => {
+              const idx = Number(b.getAttribute('data-size-idx'));
+              window._previewSelectedSize = sizes[idx];
+              document.getElementById('previewProdPrice').innerHTML = formatPriceHtml(sizes[idx].price);
+              renderSizeBtns(idx);
+            });
+          });
+        };
+        renderSizeBtns(defaultIdx);
+        document.getElementById('previewProdPrice').innerHTML = formatPriceHtml(sizes[defaultIdx].price);
+      } else {
+        if (sizesWrap) sizesWrap.classList.add('hidden');
+        if (sizesList) sizesList.innerHTML = '';
+        document.getElementById('previewProdPrice').innerHTML = isShowcaseItem
+          ? '<span class="text-xs sm:text-sm font-bold text-emerald-300">من أعمالنا السابقة</span>'
+          : formatPriceHtml(product.price);
+      }
       document.getElementById('previewProdDesc').textContent = autoCorrectArabic(product.description || '');
       const isNaturalItem = product.category === 'natural' || product.flowerType === 'natural';
       document.getElementById('previewNaturalNote')?.classList.toggle('hidden', !isNaturalItem);
@@ -2560,20 +2605,27 @@ function escapeHtml(str) {
       if (!_previewedProduct) return;
       const p = _previewedProduct;
       closeProductPreview();
-      openCheckoutModal({ id: p.id, name: autoCorrectArabic(p.name), price: p.price, qty: 1, image: p.image || '', meta: CATEGORY_LABELS[p.category] || '' });
+      const sz = window._previewSelectedSize;
+      const finalPrice = sz ? Number(sz.price) : p.price;
+      const finalName = sz ? `${autoCorrectArabic(p.name)} (${sz.label})` : autoCorrectArabic(p.name);
+      openCheckoutModal({ id: sz ? `${p.id}__${sz.label}` : p.id, name: finalName, price: finalPrice, qty: 1, image: p.image || '', meta: CATEGORY_LABELS[p.category] || '' });
     });
 
     document.getElementById('previewAddCartBtn').addEventListener('click', () => {
       if (!_previewedProduct) return;
       const p = _previewedProduct;
-      const existing = state.cart.find((c) => c.id === p.id);
+      const sz = window._previewSelectedSize;
+      const cartId = sz ? `${p.id}__${sz.label}` : p.id;
+      const finalPrice = sz ? Number(sz.price) : p.price;
+      const finalName = sz ? `${autoCorrectArabic(p.name)} (${sz.label})` : autoCorrectArabic(p.name);
+      const existing = state.cart.find((c) => c.id === cartId);
       const nextQty = existing ? existing.qty + 1 : 1;
       if (hasLimitedStock(p) && nextQty > Number(p.stock)) {
         showToast(`الكمية المتوفرة من هذه الباقة هي ${p.stock} فقط.`);
         return;
       }
       if (existing) existing.qty += 1;
-      else state.cart.push({ id: p.id, name: autoCorrectArabic(p.name), price: p.price, qty: 1, image: p.image || '', meta: CATEGORY_LABELS[p.category] || '' });
+      else state.cart.push({ id: cartId, name: finalName, price: finalPrice, qty: 1, image: p.image || '', meta: CATEGORY_LABELS[p.category] || '' });
       saveCart();
       renderCart();
       closeProductPreview();
@@ -3085,7 +3137,7 @@ function escapeHtml(str) {
     renderAnnouncementBar();
     updateStoreHoursBadge();
     setInterval(updateStoreHoursBadge, 60000);
-    trackHiddenVisitorCounts();
+    setTimeout(trackHiddenVisitorCounts, 2000);
     window._publicDataReady = loadPublicDataJson().then(() => {
       if (!tryOpenProductFromUrl()) {
         const prodId = new URLSearchParams(window.location.search).get('product');
@@ -3413,4 +3465,156 @@ function escapeHtml(str) {
       backdrop?.addEventListener('click', closeModal);
       confirmBtn?.addEventListener('click', closeModal);
       stopBtn?.addEventListener('click', stopVideo);
+    })();
+
+
+    // === 99 Warda-Inspired UX Upgrades (#1, #4, #5, #6) ===
+    const READY_GIFT_PHRASES = {
+      love: [
+        'كل عام وأنت أجمل ما في حياتي',
+        'لك في القلب مكان لا يملؤه أحد سواك',
+        'وردة لقلبك الجميل… أحبك دائماً'
+      ],
+      mom: [
+        'إلى أغلى إنسانة في حياتي… حفظكِ الله يا أمي',
+        'الجنة تحت أقدامك… كل عام وأنتِ بألف خير',
+        'شكراً لعطائك وحنانك الذي لا ينتهي'
+      ],
+      birthday: [
+        'عيد ميلاد سعيد وعمر مديد مليء بالفرح',
+        'كل عام وأيامك ورد وسعادة لا تنتهي',
+        'أمنياتي لك بسنة جديدة أجمل مما تتمنى'
+      ],
+      grad: [
+        'ألف مبروك التخرّج ومنها للأعلى دائماً',
+        'فخورون بنجاحك… تستحق كل الخير',
+        'بداية جديدة مليئة بالنجاح والتألق'
+      ],
+      baby: [
+        'ألف مبروك المولود الجديد… يتربى بعزكم',
+        'جعله الله من مواليد السعادة والصحة',
+        'نوّرت الدنيا بقدوم أغلى هدية'
+      ],
+      thanks: [
+        'شكراً من القلب على كل شيء جميل',
+        'تقديراً ومحبة… دمتَ بخير دائماً',
+        'هدية بسيطة تعبّر عن امتنان كبير'
+      ]
+    };
+
+    (function initStoreEnhancementsV26() {
+      // #6 Occasion filter pills
+      const occWrap = document.getElementById('occasionFilters');
+      if (occWrap) {
+        occWrap.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-occasion]');
+          if (!btn) return;
+          state.activeOccasion = btn.getAttribute('data-occasion') || 'all';
+          occWrap.querySelectorAll('[data-occasion]').forEach((b) => {
+            const active = b === btn;
+            b.className = active
+              ? 'occ-btn whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/45 cursor-pointer'
+              : 'occ-btn whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-zinc-900/90 text-zinc-300 border border-zinc-800 hover:border-amber-500/40 cursor-pointer';
+          });
+          catalogVisibleLimit = 12;
+          renderCatalog();
+        });
+      }
+
+      // #5 Same-day delivery countdown pill
+      const pill = document.getElementById('sameDayCountdownPill');
+      const pillText = document.getElementById('sameDayCountdownText');
+      function updateSameDayCountdown() {
+        if (!pill || !pillText) return;
+        const closeStr = String((STORE_CONFIG && STORE_CONFIG.closeTime) || '21:00');
+        const parts = closeStr.split(':');
+        const ch = Number(parts[0]);
+        const cm = Number(parts[1] || 0);
+        if (Number.isNaN(ch)) { pill.classList.add('hidden'); return; }
+        const now = new Date();
+        const close = new Date(now);
+        close.setHours(ch, cm, 0, 0);
+        const diffMs = close - now;
+        pill.classList.remove('hidden');
+        if (diffMs <= 0) {
+          pillText.textContent = '🌙 انتهى توصيل اليوم — احجز لغدٍ';
+        } else {
+          const totalMin = Math.floor(diffMs / 60000);
+          const hrs = Math.floor(totalMin / 60);
+          const mins = totalMin % 60;
+          pillText.textContent = hrs > 0
+            ? `⏱️ باقي ${hrs} س و${mins} د على توصيل اليوم`
+            : `⏱️ باقي ${mins} د على توصيل اليوم`;
+        }
+      }
+      updateSameDayCountdown();
+      setInterval(updateSameDayCountdown, 60000);
+
+      // #4 Quick delivery time slot chips
+      const slotsWrap = document.getElementById('deliveryQuickSlots');
+      const timeInp = document.getElementById('customerDeliveryTime');
+      if (slotsWrap && timeInp) {
+        let selDay = 'اليوم';
+        let selSlot = '';
+        const applySlot = () => {
+          if (selSlot) {
+            timeInp.value = `${selDay} — ${selSlot}`;
+            timeInp.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+        };
+        slotsWrap.addEventListener('click', (e) => {
+          const dayBtn = e.target.closest('[data-day]');
+          const slotBtn = e.target.closest('[data-slot]');
+          if (dayBtn) {
+            selDay = dayBtn.getAttribute('data-day') || 'اليوم';
+            slotsWrap.querySelectorAll('[data-day]').forEach((b) => {
+              const active = b === dayBtn;
+              b.className = active
+                ? 'del-day-btn px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/45 text-amber-300 text-[11px] font-bold cursor-pointer'
+                : 'del-day-btn px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-700 text-zinc-300 text-[11px] font-bold cursor-pointer';
+            });
+            applySlot();
+          } else if (slotBtn) {
+            selSlot = slotBtn.getAttribute('data-slot') || '';
+            slotsWrap.querySelectorAll('[data-slot]').forEach((b) => {
+              const active = b === slotBtn;
+              b.className = active
+                ? 'del-slot-btn px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-[11px] font-bold cursor-pointer'
+                : 'del-slot-btn px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-700 hover:border-amber-500/40 text-zinc-200 text-[11px] font-bold cursor-pointer';
+            });
+            applySlot();
+          }
+        });
+      }
+
+      // #1 Ready gift phrases in checkout
+      const helper = document.getElementById('giftPhraseHelper');
+      const list = document.getElementById('giftPhraseList');
+      const noteInp = document.getElementById('customerGiftNote');
+      if (helper && list && noteInp) {
+        const renderPhrases = (occKey) => {
+          const arr = READY_GIFT_PHRASES[occKey] || READY_GIFT_PHRASES.love;
+          list.innerHTML = arr.map((txt) => `
+            <button type="button" class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-amber-500/15 border border-zinc-700 hover:border-amber-500/40 text-[10px] text-zinc-200 font-semibold text-right leading-snug cursor-pointer">${txt}</button>
+          `).join('');
+          list.querySelectorAll('button').forEach((b) => {
+            b.addEventListener('click', () => {
+              noteInp.value = b.textContent.trim();
+              noteInp.dispatchEvent(new Event('input', { bubbles: true }));
+            });
+          });
+        };
+        helper.addEventListener('click', (e) => {
+          const gbtn = e.target.closest('[data-gocc]');
+          if (!gbtn) return;
+          helper.querySelectorAll('[data-gocc]').forEach((b) => {
+            const active = b === gbtn;
+            b.className = active
+              ? 'gocc-btn whitespace-nowrap shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 border border-amber-500/45 text-amber-300 cursor-pointer'
+              : 'gocc-btn whitespace-nowrap shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold bg-zinc-950 border border-zinc-800 text-zinc-300 cursor-pointer';
+          });
+          renderPhrases(gbtn.getAttribute('data-gocc'));
+        });
+        renderPhrases('love');
+      }
     })();
