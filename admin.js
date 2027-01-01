@@ -369,7 +369,7 @@ function escapeHtml(str) {
           try {
             if (await uploadImageIfBase64(state.products[i], 'prod', i + 1)) uploadedImgCount++;
           } catch (imgErr) {
-            failedImages.push(state.products[i]?.id || `prod-${i+1}`);
+            failedImages.push(`${state.products[i]?.id || `prod-${i+1}`} (${imgErr?.message || 'خطأ'})`);
             console.error('Image upload failed:', imgErr);
           }
         }
@@ -379,7 +379,7 @@ function escapeHtml(str) {
             try {
               if (await uploadImageIfBase64(arr[i], `flw-${tabKey}`, i + 1)) uploadedImgCount++;
             } catch (imgErr) {
-              failedImages.push(arr[i]?.id || `flw-${tabKey}-${i+1}`);
+              failedImages.push(`${arr[i]?.id || `flw-${tabKey}-${i+1}`} (${imgErr?.message || 'خطأ'})`);
               console.error('Image upload failed:', imgErr);
             }
           }
@@ -388,7 +388,7 @@ function escapeHtml(str) {
           try {
             if (await uploadImageIfBase64(state.bouquetPresets[i], 'preset', i + 1)) uploadedImgCount++;
           } catch (imgErr) {
-            failedImages.push(state.bouquetPresets[i]?.id || `preset-${i+1}`);
+            failedImages.push(`${state.bouquetPresets[i]?.id || `preset-${i+1}`} (${imgErr?.message || 'خطأ'})`);
             console.error('Image upload failed:', imgErr);
           }
         }
@@ -396,7 +396,7 @@ function escapeHtml(str) {
           renderMerchantLists();
         }
         if (failedImages.length > 0) {
-          throw new Error(`فشل رفع صورة (${failedImages[0]}) — أعد الضغط على نشر الآن`);
+          throw new Error(`فشل رفع ${failedImages.length} صورة: ${failedImages.slice(0, 2).join('، ')} — أعد الضغط على نشر الآن`);
         }
         const body = {
           message: 'تحديث بيانات متجر أزهار رووز ميري',
@@ -1156,8 +1156,10 @@ function escapeHtml(str) {
     }
     document.getElementById('merchantProdSearch')?.addEventListener('input', renderMerchantLists);
     document.getElementById('merchantProdCatFilter')?.addEventListener('change', renderMerchantLists);
+    document.getElementById('merchantProdStockFilter')?.addEventListener('change', renderMerchantLists);
     document.getElementById('merchantFlowerSearch')?.addEventListener('input', renderMerchantLists);
     document.getElementById('merchantFlowerTypeFilter')?.addEventListener('change', renderMerchantLists);
+    document.getElementById('merchantFlowerStockFilter')?.addEventListener('change', renderMerchantLists);
     document.getElementById('newProdCat')?.addEventListener('change', () => syncShowcaseFieldState('newProdCat', 'newProdPrice', 'newProdDesc'));
     document.getElementById('editProdCat')?.addEventListener('change', () => syncShowcaseFieldState('editProdCat', 'editProdPrice', 'editProdDesc'));
     document.getElementById('newPresetTab')?.addEventListener('change', (e) => {
@@ -1367,6 +1369,30 @@ function escapeHtml(str) {
       });
     }
 
+    
+    function parseProductSizes(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return [];
+      return s.split(/[,،]+/).map((part) => {
+        const clean = part.trim();
+        if (!clean || !clean.includes(':')) return null;
+        const idx = clean.indexOf(':');
+        const label = clean.slice(0, idx).trim();
+        let pricePart = clean.slice(idx + 1).trim();
+        const bestValue = pricePart.includes('*');
+        pricePart = pricePart.replace(/\*/g, '').replace(/[^0-9.]/g, '');
+        const price = Number(pricePart);
+        if (!label || !(price > 0)) return null;
+        const obj = { label, price };
+        if (bestValue) obj.bestValue = true;
+        return obj;
+      }).filter(Boolean);
+    }
+    function formatProductSizes(arr) {
+      if (!Array.isArray(arr) || !arr.length) return '';
+      return arr.map((x) => `${x.label}:${x.price}${x.bestValue ? '*' : ''}`).join(', ');
+    }
+
     function syncShowcaseFieldState(catSelectId, priceId, descId) {
       const catEl = document.getElementById(catSelectId);
       const priceEl = document.getElementById(priceId);
@@ -1392,6 +1418,13 @@ function escapeHtml(str) {
         if (readyWrap) readyWrap.classList.toggle('hidden', isShowcase);
         if (isShowcase) readyEl.checked = false;
       }
+      const sizesId = catSelectId === 'editProdCat' ? 'editProdSizes' : 'newProdSizes';
+      const sizesEl = document.getElementById(sizesId);
+      if (sizesEl) {
+        const sizesWrap = sizesEl.closest('div');
+        if (sizesWrap) sizesWrap.classList.toggle('hidden', isShowcase);
+        if (isShowcase) sizesEl.value = '';
+      }
     }
 
     function renderMerchantLists() {
@@ -1404,8 +1437,20 @@ function escapeHtml(str) {
       const flowerList = document.getElementById('merchantFlowerList');
       const prodQuery = normalizeArText(document.getElementById('merchantProdSearch')?.value || '');
       const prodCat = document.getElementById('merchantProdCatFilter')?.value || 'all';
+      const prodStockFilter = document.getElementById('merchantProdStockFilter')?.value || 'all';
+      const matchesStockFilter = (item, fVal) => {
+        if (fVal === 'all') return true;
+        const limited = hasLimitedStock(item);
+        const qty = limited ? Number(item.stock) : null;
+        if (fVal === 'out') return limited && qty <= 0;
+        if (fVal === 'low') return limited && qty > 0 && qty <= 3;
+        if (fVal === 'limited') return limited;
+        if (fVal === 'unlimited') return !limited;
+        return true;
+      };
       const filteredProds = state.products.filter((p) => {
         if (prodCat !== 'all' && p.category !== prodCat) return false;
+        if (!matchesStockFilter(p, prodStockFilter)) return false;
         if (prodQuery && !normalizeArText(p.name || '').includes(prodQuery)) return false;
         return true;
       }).sort(compareArabicByName);
@@ -1413,7 +1458,7 @@ function escapeHtml(str) {
       if (!filteredProds.length) {
         prodList.innerHTML = `<p class="text-xs text-zinc-500">${state.products.length ? 'لا توجد منتجات مطابقة للبحث.' : 'لا توجد منتجات مضافة بعد.'}</p>`;
       } else {
-        const showAllFiltered = merchantShowAllProducts || Boolean(prodQuery) || prodCat !== 'all';
+        const showAllFiltered = merchantShowAllProducts || Boolean(prodQuery) || prodCat !== 'all' || prodStockFilter !== 'all';
         const visibleProds = showAllFiltered ? filteredProds : filteredProds.slice(0, 4);
         const cardsHtml = visibleProds.map((p) => `
           <div class="flex flex-col gap-2.5 p-3 rounded-xl bg-zinc-950 border border-zinc-800 text-xs min-w-0">
@@ -1431,13 +1476,19 @@ function escapeHtml(str) {
                 </div>
               </div>
             </div>
+            ${p.category !== 'showcase' ? `
+            <div class="flex items-center gap-1.5 w-full pt-1 border-t border-zinc-800/80">
+              <input type="number" min="0" step="any" data-quick-prod-price="${p.id}" value="${Number(p.price || 0)}" aria-label="السعر السريع" placeholder="السعر" class="w-24 px-2 py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 text-amber-300 text-[11px] font-bold focus:outline-none focus:border-amber-500" />
+              <input type="number" min="0" step="1" data-quick-prod-stock="${p.id}" value="${hasLimitedStock(p) ? Number(p.stock) : ''}" aria-label="الكمية السريعة" placeholder="غير محدود" class="flex-1 min-w-[70px] px-2 py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 text-white text-[11px] font-bold focus:outline-none focus:border-amber-500" />
+              <button type="button" data-quick-prod-save="${p.id}" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 font-bold text-[11px] shrink-0 cursor-pointer">حفظ سريع</button>
+            </div>` : ''}
             <div class="grid grid-cols-2 gap-2 w-full">
               <button type="button" data-edit-prod="${p.id}" class="w-full py-2 px-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/25 text-amber-300 font-bold cursor-pointer" title="تعديل الصنف والسعر والكمية">تعديل</button>
               <button type="button" data-del-prod="${p.id}" class="w-full py-2 px-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/25 text-rose-400 font-bold cursor-pointer">حذف</button>
             </div>
           </div>
         `).join('');
-        const toggleBtn = (!prodQuery && prodCat === 'all' && filteredProds.length > 4)
+        const toggleBtn = (!prodQuery && prodCat === 'all' && prodStockFilter === 'all' && filteredProds.length > 4)
           ? `<button type="button" id="toggleMerchantProdsBtn" class="w-full py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-amber-300 font-bold text-xs cursor-pointer">${merchantShowAllProducts ? 'عرض أقل' : `عرض أكثر (${filteredProds.length})`}</button>`
           : '';
         prodList.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${cardsHtml}</div>${toggleBtn}`;
@@ -1451,8 +1502,10 @@ function escapeHtml(str) {
 
       const flQuery = normalizeArText(document.getElementById('merchantFlowerSearch')?.value || '');
       const flType = document.getElementById('merchantFlowerTypeFilter')?.value || 'all';
+      const flStockFilter = document.getElementById('merchantFlowerStockFilter')?.value || 'all';
       const filteredFlowers = allFlowers.filter((f) => {
         if (flType !== 'all' && f.type !== flType) return false;
+        if (!matchesStockFilter(f, flStockFilter)) return false;
         if (flQuery && !normalizeArText(f.name || '').includes(flQuery)) return false;
         return true;
       }).sort(compareArabicByName);
@@ -1460,7 +1513,7 @@ function escapeHtml(str) {
       if (!filteredFlowers.length) {
         flowerList.innerHTML = `<p class="text-xs text-zinc-500">${allFlowers.length ? 'لا توجد ورود مطابقة للبحث.' : 'لا توجد أصناف ورد مضافة بعد.'}</p>`;
       } else {
-        const showAllFl = merchantShowAllFlowers || Boolean(flQuery) || flType !== 'all';
+        const showAllFl = merchantShowAllFlowers || Boolean(flQuery) || flType !== 'all' || flStockFilter !== 'all';
         const visibleFlowers = showAllFl ? filteredFlowers : filteredFlowers.slice(0, 4);
         const fCardsHtml = visibleFlowers.map((f) => {
           const isOut = hasLimitedStock(f) && Number(f.stock) <= 0;
@@ -1480,6 +1533,11 @@ function escapeHtml(str) {
                 </div>
               </div>
             </div>
+            <div class="flex items-center gap-1.5 w-full pt-1 border-t border-zinc-800/80">
+              <input type="number" min="0" step="any" data-quick-flower-price="${f.id}" data-flower-type="${f.type}" value="${Number(f.price || 0)}" aria-label="السعر السريع" placeholder="السعر" class="w-24 px-2 py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 text-amber-300 text-[11px] font-bold focus:outline-none focus:border-amber-500" />
+              <input type="number" min="0" step="1" data-quick-flower-stock="${f.id}" data-flower-type="${f.type}" value="${hasLimitedStock(f) ? Number(f.stock) : ''}" aria-label="الكمية السريعة" placeholder="غير محدود" class="flex-1 min-w-[70px] px-2 py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 text-white text-[11px] font-bold focus:outline-none focus:border-amber-500" />
+              <button type="button" data-quick-flower-save="${f.id}" data-flower-type="${f.type}" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 font-bold text-[11px] shrink-0 cursor-pointer">حفظ سريع</button>
+            </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 w-full">
               <button type="button" data-toggle-flower-stock="${f.id}" data-flower-type="${f.type}" class="w-full py-2 px-2 rounded-lg ${isOut ? 'bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300' : 'bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300'} font-bold cursor-pointer" title="${isOut ? 'إرجاع الوردة كمتوفرة' : 'تحديد الوردة كنافدة (سيتوفر قريباً)'}">${isOut ? 'إرجاع للتوفر' : 'نفد'}</button>
               <button type="button" data-edit-flower="${f.id}" data-flower-type="${f.type}" class="w-full py-2 px-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/25 text-amber-300 font-bold cursor-pointer" title="تعديل الاسم والنوع والسعر والكمية والصورة">تعديل</button>
@@ -1489,7 +1547,7 @@ function escapeHtml(str) {
           </div>
         `;
         }).join('');
-        const fToggleBtn = (!flQuery && flType === 'all' && filteredFlowers.length > 4)
+        const fToggleBtn = (!flQuery && flType === 'all' && flStockFilter === 'all' && filteredFlowers.length > 4)
           ? `<button type="button" id="toggleMerchantFlowersBtn" class="w-full py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-amber-300 font-bold text-xs cursor-pointer">${merchantShowAllFlowers ? 'عرض أقل' : `عرض أكثر (${filteredFlowers.length})`}</button>`
           : '';
         flowerList.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${fCardsHtml}</div>${fToggleBtn}`;
@@ -1700,6 +1758,8 @@ function escapeHtml(str) {
         if (stock !== null && !Number.isNaN(stock)) prodObj.stock = stock;
         const isReadyNow = Boolean(document.getElementById('newProdReadyNow')?.checked);
         if (isReadyNow && !isShowcase) prodObj.readyNow = true;
+        const newSizes = isShowcase ? [] : parseProductSizes(document.getElementById('newProdSizes')?.value);
+        if (newSizes.length) prodObj.sizes = newSizes;
         const sameCatProds = state.products.filter((p) => p.category === category);
         if (isDuplicateInSection(sameCatProds, rawName, image)) {
           showToast('⚠️ هذا المنتج مكرر (نفس الاسم ونفس الصورة داخل نفس القسم) — لم يتم الحفظ.');
@@ -1738,6 +1798,8 @@ function escapeHtml(str) {
       document.getElementById('editProdStock').value = hasLimitedStock(prod) ? String(prod.stock) : '';
       const editReadyEl = document.getElementById('editProdReadyNow');
       if (editReadyEl) editReadyEl.checked = Boolean(prod.readyNow === true || prod.readyNow === 'true' || prod.readyNow === 1 || prod.readyNow === '1');
+      const editSizesEl = document.getElementById('editProdSizes');
+      if (editSizesEl) editSizesEl.value = formatProductSizes(prod.sizes);
       document.getElementById('editProdDesc').value = autoCorrectArabic(prod.description || '');
       const prevImg = document.getElementById('editProdImgPreview');
       if (prevImg) prevImg.src = prod.image || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
@@ -1797,6 +1859,9 @@ function escapeHtml(str) {
       prod.category = category;
       prod.price = isShowcaseEdit ? 0 : price;
       prod.description = description;
+      const editedSizes = isShowcase ? [] : parseProductSizes(document.getElementById('editProdSizes')?.value);
+      if (editedSizes.length) prod.sizes = editedSizes;
+      else delete prod.sizes;
       if (stockRaw === '') {
         delete prod.stock;
       } else {
@@ -2165,17 +2230,118 @@ function escapeHtml(str) {
       syncDataToGitHub();
     });
 
+    function getTodayDateStamp() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function escapeCsvCell(val) {
+      const s = String(val ?? '').replace(/\r?\n/g, ' ');
+      return (s.includes(',') || s.includes('"') || s.includes(';')) ? `"${s.replace(/"/g, '""')}"` : s;
+    }
+
     document.getElementById('downloadDataJsonBtn').addEventListener('click', () => {
+      const stamp = getTodayDateStamp();
+      const fname = `data-backup-${stamp}.json`;
       const blob = new Blob([JSON.stringify(buildPublicPayload())], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'data.json';
+      a.download = fname;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('تم تنزيل ملف data.json بنجاح.');
+      showToast(`تم تنزيل النسخة الاحتياطية: ${fname}`);
+    });
+
+    document.getElementById('topExportCsvBtn')?.addEventListener('click', () => {
+      const headers = ['النوع', 'القسم', 'المعرف', 'الاسم', 'السعر (ل.س)', 'الكمية/الحالة', 'جاهز الآن', 'رابط الصورة'];
+      const rows = [headers.map(escapeCsvCell).join(',')];
+      (state.products || []).forEach((p) => {
+        const stockText = hasLimitedStock(p) ? String(Number(p.stock)) : 'متوفر دائماً';
+        const priceText = p.category === 'showcase' ? 'معرض' : String(Number(p.price || 0));
+        const readyText = (p.readyNow === true || p.readyNow === 'true' || p.readyNow === 1 || p.readyNow === '1') && p.category !== 'showcase' ? 'نعم' : 'لا';
+        rows.push(['منتج كتالوج', CATEGORY_LABELS[p.category] || p.category || '', p.id || '', p.name || '', priceText, stockText, readyText, p.image || ''].map(escapeCsvCell).join(','));
+      });
+      const typeMap = { natural: 'ورد طبيعي', artificial: 'ورد صناعي', wedding: 'مسكة عروس' };
+      ['natural', 'artificial', 'wedding'].forEach((tKey) => {
+        ((state.flowers && state.flowers[tKey]) || []).forEach((f) => {
+          const stockText = hasLimitedStock(f) ? String(Number(f.stock)) : 'متوفر دائماً';
+          rows.push(['منشئ الباقات', typeMap[tKey], f.id || '', f.name || '', String(Number(f.price || 0)), stockText, 'لا', f.image || ''].map(escapeCsvCell).join(','));
+        });
+      });
+      const stamp = getTodayDateStamp();
+      const fname = `rosemary-inventory-${stamp}.csv`;
+      const blob = new Blob(['\uFEFF' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fname;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`تم تصدير جدول المخزون: ${fname} (${rows.length - 1} صنف)`);
+    });
+
+    document.getElementById('merchantProductList')?.addEventListener('click', (e) => {
+      const saveBtn = e.target.closest('[data-quick-prod-save]');
+      if (!saveBtn) return;
+      const id = saveBtn.getAttribute('data-quick-prod-save');
+      const card = saveBtn.closest('div.flex.flex-col');
+      const priceInput = card?.querySelector('[data-quick-prod-price]');
+      const stockInput = card?.querySelector('[data-quick-prod-stock]');
+      const prod = (state.products || []).find((p) => String(p.id) === String(id));
+      if (!prod || !priceInput) return;
+      const newPrice = Number(priceInput.value);
+      if (isNaN(newPrice) || newPrice < 0) {
+        showToast('⚠️ أدخل سعراً صحيحاً (0 أو أكثر).');
+        return;
+      }
+      prod.price = newPrice;
+      const rawStock = (stockInput?.value ?? '').trim();
+      if (rawStock === '') {
+        delete prod.stock;
+      } else {
+        const sVal = Math.max(0, Math.floor(Number(rawStock)));
+        if (!isNaN(sVal)) prod.stock = sVal;
+      }
+      saveProducts();
+      renderMerchantLists();
+      showToast(`تم حفظ «${autoCorrectArabic(prod.name)}» محلياً — اضغط «نشر الآن» لظهوره للزبائن.`);
+    });
+
+    document.getElementById('merchantFlowerList')?.addEventListener('click', (e) => {
+      const saveBtn = e.target.closest('[data-quick-flower-save]');
+      if (!saveBtn) return;
+      const id = saveBtn.getAttribute('data-quick-flower-save');
+      const fType = saveBtn.getAttribute('data-flower-type');
+      const card = saveBtn.closest('div.flex.flex-col');
+      const priceInput = card?.querySelector('[data-quick-flower-price]');
+      const stockInput = card?.querySelector('[data-quick-flower-stock]');
+      const arr = (state.flowers && state.flowers[fType]) || [];
+      const flw = arr.find((f) => String(f.id) === String(id));
+      if (!flw || !priceInput) return;
+      const newPrice = Number(priceInput.value);
+      if (isNaN(newPrice) || newPrice < 0) {
+        showToast('⚠️ أدخل سعراً صحيحاً (0 أو أكثر).');
+        return;
+      }
+      flw.price = newPrice;
+      const rawStock = (stockInput?.value ?? '').trim();
+      if (rawStock === '') {
+        delete flw.stock;
+      } else {
+        const sVal = Math.max(0, Math.floor(Number(rawStock)));
+        if (!isNaN(sVal)) flw.stock = sVal;
+      }
+      saveFlowers();
+      renderMerchantLists();
+      showToast(`تم حفظ «${autoCorrectArabic(flw.name)}» محلياً — اضغط «نشر الآن» لظهوره للزبائن.`);
     });
 
 

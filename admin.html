@@ -59,6 +59,7 @@
         <div class="flex flex-wrap items-center gap-2">
           <button id="manualPublishBtn" type="button" class="px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-xs font-bold text-emerald-300 flex items-center gap-1.5 cursor-pointer"><i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i><span>نشر الآن</span></button>
           <button id="topDownloadBackupBtn" type="button" class="px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-bold text-zinc-200 flex items-center gap-1.5 cursor-pointer"><i data-lucide="download" class="w-3.5 h-3.5"></i><span>نسخة احتياطية</span></button>
+          <button id="topExportCsvBtn" type="button" class="px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-xs font-bold text-sky-300 flex items-center gap-1.5 cursor-pointer"><i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i><span>تصدير CSV</span></button>
           <a href="./card.html" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-xs font-bold text-amber-300 flex items-center gap-1.5"><span>تصميم كرت / شريط</span><i data-lucide="printer" class="w-3.5 h-3.5"></i></a>
           <a href="./" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-bold text-amber-300 flex items-center gap-1.5"><span>عرض المتجر</span><i data-lucide="external-link" class="w-3.5 h-3.5"></i></a>
           <button id="merchantCloseBtn" type="button" class="px-3 py-2 rounded-xl bg-zinc-900 hover:bg-rose-500/20 border border-zinc-700 text-xs font-bold text-zinc-300 hover:text-rose-300 flex items-center gap-1.5 cursor-pointer"><i data-lucide="lock" class="w-3.5 h-3.5"></i><span>قفل</span></button>
@@ -195,6 +196,10 @@
             </label>
           </div>
           <div class="sm:col-span-2">
+            <label for="newProdSizes" class="block text-xs font-bold text-zinc-300 mb-1">أحجام الباقة (اختياري — مثال: <span dir="ltr" class="text-amber-300">وسط:1500, كبير:2200, فاخر:3000*</span>)</label>
+            <input id="newProdSizes" type="text" placeholder="اتركه فارغاً لحجم واحد — أضف * للأفضل قيمة" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-xs text-white" />
+          </div>
+          <div class="sm:col-span-2">
             <label for="newProdImage" class="block text-xs font-bold text-zinc-300 mb-1">صورة المنتج *</label>
             <div class="flex items-center gap-3">
               <div class="w-16 h-16 rounded-xl bg-zinc-950 border border-zinc-800 overflow-hidden shrink-0 flex items-center justify-center">
@@ -220,6 +225,13 @@
         <div class="pt-3 border-t border-zinc-800/80 space-y-2.5">
           <div class="flex flex-wrap items-center gap-2">
             <input id="merchantProdSearch" type="search" placeholder="🔍 ابحث في المنتجات بالاسم..." class="flex-1 min-w-[160px] px-3 py-1.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-xs text-white" />
+            <select id="merchantProdStockFilter" aria-label="تصفية حسب المخزون" class="px-3 py-1.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-xs text-white">
+              <option value="all">كل الحالات</option>
+              <option value="out">نافد (0)</option>
+              <option value="low">منخفض (1-3)</option>
+              <option value="limited">محدود الكمية</option>
+              <option value="unlimited">متوفر دائماً</option>
+            </select>
             <select id="merchantProdCatFilter" aria-label="تصفية حسب القسم" class="px-3 py-1.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-xs text-white">
               <option value="all">كل الأقسام</option>
               <option value="natural">ورد طبيعي</option>
@@ -284,6 +296,13 @@
         <div class="pt-3 border-t border-zinc-800/80 space-y-2.5">
           <div class="flex flex-wrap items-center gap-2">
             <input id="merchantFlowerSearch" type="search" placeholder="🔍 ابحث في أصناف الورد..." class="flex-1 min-w-[160px] px-3 py-1.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-xs text-white" />
+            <select id="merchantFlowerStockFilter" aria-label="تصفية الورد حسب المخزون" class="px-3 py-1.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-xs text-white">
+              <option value="all">كل الحالات</option>
+              <option value="out">نافد (0)</option>
+              <option value="low">منخفض (1-3)</option>
+              <option value="limited">محدود الكمية</option>
+              <option value="unlimited">متوفر دائماً</option>
+            </select>
             <select id="merchantFlowerTypeFilter" aria-label="تصفية حسب نوع الورد" class="px-3 py-1.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-xs text-white">
               <option value="all">كل الأقسام</option>
               <option value="natural">ورد طبيعي</option>
@@ -549,6 +568,10 @@
             <input id="editProdReadyNow" type="checkbox" class="w-4 h-4 accent-emerald-500 rounded cursor-pointer shrink-0" />
             <span>⚡ متوفر للبيع الفوري (جاهز الآن بدون وقت تجهيز)</span>
           </label>
+        </div>
+        <div>
+          <label for="editProdSizes" class="block text-xs font-bold text-zinc-300 mb-1">أحجام الباقة (اختياري — مثال: <span dir="ltr" class="text-amber-300">وسط:1500, كبير:2200, فاخر:3000*</span>)</label>
+          <input id="editProdSizes" type="text" placeholder="اتركه فارغاً لحجم واحد — أضف * للأفضل قيمة" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-xs text-white" />
         </div>
         <div>
           <label for="editProdDesc" class="block text-xs font-bold text-zinc-300 mb-1">الوصف <span id="editProdDescReq">*</span></label>
@@ -831,7 +854,7 @@
   </div>
 
 
-  <script src="admin.js?v=13"></script>
+  <script src="admin.js?v=16"></script>
 <script>
     // Arabic wrapper for file inputs (#13)
     (function localizeFileInputs() {

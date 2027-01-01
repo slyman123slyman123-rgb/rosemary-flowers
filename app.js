@@ -50,7 +50,7 @@ function escapeHtml(str) {
       birthdays: 'أعياد ميلاد',
       showcase: 'معرض أعمالنا'
     };
-    const SHELF_ORDER = ['natural', 'artificial', 'chocolate', 'gifts', 'occasions', 'bridal', 'birthdays', 'showcase'];
+    const SHELF_ORDER = ['natural', 'artificial', 'chocolate', 'gifts', 'occasions', 'bridal', 'birthdays'];
     let catalogVisibleLimit = 8;
 
     function isChocolateProduct(p) {
@@ -777,8 +777,19 @@ function escapeHtml(str) {
     }
 
     function setActiveCatalogCategory(cat, shouldScroll = false) {
+      if (cat === 'showcase') {
+        const sc = document.getElementById('showcaseSection');
+        if (sc) {
+          sc.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return;
+        }
+      }
       state.activeCategory = cat || 'all';
       catalogVisibleLimit = 8;
+      const _mw = document.getElementById('catalogShowMoreWrap');
+      const _mb = document.getElementById('catalogShowMoreBtn');
+      if (_mw) _mw.classList.add('hidden');
+      if (_mb) _mb.textContent = 'عرض المزيد';
       document.querySelectorAll('.cat-btn').forEach((b) => {
         const wasHidden = b.classList.contains('hidden');
         const isCurrent = b.getAttribute('data-cat') === state.activeCategory;
@@ -816,6 +827,8 @@ function escapeHtml(str) {
       const empty = document.getElementById('catalogEmpty');
       const moreWrap = document.getElementById('catalogShowMoreWrap');
       const moreBtn = document.getElementById('catalogShowMoreBtn');
+      if (moreWrap) moreWrap.classList.add('hidden');
+      if (moreBtn) moreBtn.textContent = 'عرض المزيد';
       const q = state.searchQuery.trim().toLowerCase();
 
       const featuredIds = renderFeaturedLarge();
@@ -882,7 +895,7 @@ function escapeHtml(str) {
       let filtered = state.products.filter((p) => {
         if (featuredIds.includes(p.id) && state.products.length > featuredIds.length) return false;
         const matchCat = state.activeCategory === 'all'
-          ? true
+          ? p.category !== 'showcase'
           : state.activeCategory === 'favorites'
             ? likedProductsSet.has(String(p.id))
             : state.activeCategory === 'chocolate'
@@ -915,9 +928,9 @@ function escapeHtml(str) {
       });
 
       if (state.sortBy === 'price-asc') {
-        filtered = [...filtered].sort((a, b) => Number(a.price) - Number(b.price));
+        filtered = filtered.filter((p) => p.category !== 'showcase' && Number(p.price) > 0).sort((a, b) => Number(a.price) - Number(b.price));
       } else if (state.sortBy === 'price-desc') {
-        filtered = [...filtered].sort((a, b) => Number(b.price) - Number(a.price));
+        filtered = filtered.filter((p) => p.category !== 'showcase' && Number(p.price) > 0).sort((a, b) => Number(b.price) - Number(a.price));
       } else if (state.sortBy === 'likes-desc') {
         filtered = [...filtered].sort((a, b) => Number(likeCountsCache[String(b.id)] || 0) - Number(likeCountsCache[String(a.id)] || 0));
       }
@@ -1470,8 +1483,9 @@ function escapeHtml(str) {
         const prod = state.products.find((p) => String(p.id) === String(item.id));
         const thumbSrc = item.image || (prod && prod.image) || '';
         const isCustom = String(item.id).startsWith('custom-');
+        const displayName = (!isCustom && prod) ? getDisplayProductName(prod) : item.name;
         const thumbHtml = thumbSrc
-          ? `<img src="${safeImageUrl(thumbSrc)}" alt="${escapeHtml(item.name)}" decoding="async" class="w-14 h-14 rounded-xl object-cover border border-zinc-700 shrink-0 bg-zinc-950" />`
+          ? `<img src="${safeImageUrl(thumbSrc)}" alt="${escapeHtml(displayName)}" loading="eager" decoding="async" class="w-14 h-14 rounded-xl object-cover border border-zinc-700 shrink-0 bg-zinc-950" />`
           : `<div class="w-14 h-14 rounded-xl bg-zinc-800/90 border border-zinc-700 flex items-center justify-center text-amber-400 shrink-0"><i data-lucide="${isCustom ? 'sparkles' : 'flower-2'}" class="w-6 h-6"></i></div>`;
         return `
         <div class="p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800 space-y-2.5">
@@ -1482,7 +1496,7 @@ function escapeHtml(str) {
               </button>
               <div class="min-w-0 flex-1">
                 <button type="button" data-cart-preview="${item.id}" class="text-right cursor-pointer hover:text-amber-300 transition-colors">
-                  <h4 class="text-sm font-extrabold text-white leading-snug">${escapeHtml(item.name)}</h4>
+                  <h4 class="text-sm font-extrabold text-white leading-snug">${escapeHtml(displayName)}</h4>
                 </button>
                 ${item.meta ? `<p class="text-xs text-zinc-400 mt-1 leading-relaxed">${escapeHtml(item.meta)}</p>` : ''}
                 <div class="mt-1.5 flex flex-wrap items-center gap-3">
@@ -3290,8 +3304,9 @@ function escapeHtml(str) {
 
 
     document.getElementById('heroShowcaseBtn')?.addEventListener('click', () => {
-      if (typeof setActiveCatalogCategory === 'function') {
-        setActiveCatalogCategory('showcase', true);
+      const sc = document.getElementById('showcaseSection');
+      if (sc) {
+        sc.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } else {
         document.getElementById('categoryFilters')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
