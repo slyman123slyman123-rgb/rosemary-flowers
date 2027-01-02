@@ -21,6 +21,11 @@ function escapeHtml(str) {
       storeName: 'أزهار رووز ميري',
       whatsappNumber: '',
       whatsappNumber2: '',
+      whatsapp2Label: 'المنسق الثاني',
+      promoBannerEnabled: false,
+      promoBannerText: '',
+      promoBannerStyle: 'gold',
+      promoBannerLink: '',
       deliveryWhatsapp: '963986754138',
       deliveryCompanyName: '',
       deliveryCompanyLogo: '',
@@ -125,6 +130,11 @@ function escapeHtml(str) {
         const parsedCfg = JSON.parse(savedCfg);
         if (parsedCfg.whatsappNumber) STORE_CONFIG.whatsappNumber = parsedCfg.whatsappNumber;
         if (parsedCfg.whatsappNumber2) STORE_CONFIG.whatsappNumber2 = parsedCfg.whatsappNumber2;
+        if (parsedCfg.whatsapp2Label) STORE_CONFIG.whatsapp2Label = parsedCfg.whatsapp2Label;
+        if (typeof parsedCfg.promoBannerEnabled === 'boolean') STORE_CONFIG.promoBannerEnabled = parsedCfg.promoBannerEnabled;
+        if (typeof parsedCfg.promoBannerText === 'string') STORE_CONFIG.promoBannerText = parsedCfg.promoBannerText;
+        if (parsedCfg.promoBannerStyle) STORE_CONFIG.promoBannerStyle = parsedCfg.promoBannerStyle;
+        if (typeof parsedCfg.promoBannerLink === 'string') STORE_CONFIG.promoBannerLink = parsedCfg.promoBannerLink;
         if (parsedCfg.deliveryWhatsapp) STORE_CONFIG.deliveryWhatsapp = parsedCfg.deliveryWhatsapp;
         if (typeof parsedCfg.deliveryCompanyName === 'string') STORE_CONFIG.deliveryCompanyName = parsedCfg.deliveryCompanyName;
         if (typeof parsedCfg.deliveryCompanyLogo === 'string') STORE_CONFIG.deliveryCompanyLogo = parsedCfg.deliveryCompanyLogo;
@@ -261,6 +271,11 @@ function escapeHtml(str) {
         updatedAt: localUpdatedAt || Date.now(),
         whatsappNumber: STORE_CONFIG.whatsappNumber,
         whatsappNumber2: STORE_CONFIG.whatsappNumber2,
+        whatsapp2Label: STORE_CONFIG.whatsapp2Label || 'المنسق الثاني',
+        promoBannerEnabled: Boolean(STORE_CONFIG.promoBannerEnabled),
+        promoBannerText: STORE_CONFIG.promoBannerText || '',
+        promoBannerStyle: STORE_CONFIG.promoBannerStyle || 'gold',
+        promoBannerLink: STORE_CONFIG.promoBannerLink || '',
         deliveryWhatsapp: STORE_CONFIG.deliveryWhatsapp,
         deliveryCompanyName: STORE_CONFIG.deliveryCompanyName || '',
         deliveryCompanyLogo: STORE_CONFIG.deliveryCompanyLogo || '',
@@ -368,6 +383,14 @@ function escapeHtml(str) {
         for (let i = 0; i < (state.products || []).length; i++) {
           try {
             if (await uploadImageIfBase64(state.products[i], 'prod', i + 1)) uploadedImgCount++;
+            if (Array.isArray(state.products[i].sizes)) {
+              for (let sIdx = 0; sIdx < state.products[i].sizes.length; sIdx++) {
+                const sz = state.products[i].sizes[sIdx];
+                if (sz && typeof sz.image === 'string' && sz.image.startsWith('data:image/')) {
+                  if (await uploadImageIfBase64(sz, `prod-sz-${i+1}`, sIdx + 1)) uploadedImgCount++;
+                }
+              }
+            }
           } catch (imgErr) {
             failedImages.push(`${state.products[i]?.id || `prod-${i+1}`} (${imgErr?.message || 'خطأ'})`);
             console.error('Image upload failed:', imgErr);
@@ -463,6 +486,11 @@ function escapeHtml(str) {
         if (localUpdatedAt && remoteUpdatedAt && remoteUpdatedAt < localUpdatedAt) return;
         if (typeof data.whatsappNumber === 'string') STORE_CONFIG.whatsappNumber = data.whatsappNumber;
         if (typeof data.whatsappNumber2 === 'string') STORE_CONFIG.whatsappNumber2 = data.whatsappNumber2;
+      if (typeof data.whatsapp2Label === 'string') STORE_CONFIG.whatsapp2Label = data.whatsapp2Label;
+      if (typeof data.promoBannerEnabled === 'boolean') STORE_CONFIG.promoBannerEnabled = data.promoBannerEnabled;
+      if (typeof data.promoBannerText === 'string') STORE_CONFIG.promoBannerText = data.promoBannerText;
+      if (typeof data.promoBannerStyle === 'string') STORE_CONFIG.promoBannerStyle = data.promoBannerStyle;
+      if (typeof data.promoBannerLink === 'string') STORE_CONFIG.promoBannerLink = data.promoBannerLink;
         if (typeof data.deliveryWhatsapp === 'string' && data.deliveryWhatsapp.trim()) STORE_CONFIG.deliveryWhatsapp = data.deliveryWhatsapp.trim();
         if (typeof data.deliveryCompanyName === 'string') STORE_CONFIG.deliveryCompanyName = data.deliveryCompanyName.trim();
         if (typeof data.deliveryCompanyLogo === 'string') STORE_CONFIG.deliveryCompanyLogo = data.deliveryCompanyLogo.trim();
@@ -1238,6 +1266,11 @@ function escapeHtml(str) {
         if (Array.isArray(data.promoCodes)) state.promoCodes = data.promoCodes;
         if (typeof data.whatsappNumber === 'string') STORE_CONFIG.whatsappNumber = data.whatsappNumber;
         if (typeof data.whatsappNumber2 === 'string') STORE_CONFIG.whatsappNumber2 = data.whatsappNumber2;
+      if (typeof data.whatsapp2Label === 'string') STORE_CONFIG.whatsapp2Label = data.whatsapp2Label;
+      if (typeof data.promoBannerEnabled === 'boolean') STORE_CONFIG.promoBannerEnabled = data.promoBannerEnabled;
+      if (typeof data.promoBannerText === 'string') STORE_CONFIG.promoBannerText = data.promoBannerText;
+      if (typeof data.promoBannerStyle === 'string') STORE_CONFIG.promoBannerStyle = data.promoBannerStyle;
+      if (typeof data.promoBannerLink === 'string') STORE_CONFIG.promoBannerLink = data.promoBannerLink;
         if (typeof data.deliveryWhatsapp === 'string' && data.deliveryWhatsapp.trim()) STORE_CONFIG.deliveryWhatsapp = data.deliveryWhatsapp.trim();
         if (typeof data.deliveryCompanyName === 'string') STORE_CONFIG.deliveryCompanyName = data.deliveryCompanyName.trim();
         if (typeof data.deliveryCompanyLogo === 'string') STORE_CONFIG.deliveryCompanyLogo = data.deliveryCompanyLogo.trim();
@@ -1584,6 +1617,16 @@ function escapeHtml(str) {
       document.getElementById('merchantWhatsapp').value = STORE_CONFIG.whatsappNumber || '';
       const wa2El = document.getElementById('merchantWhatsapp2');
       if (wa2El) wa2El.value = STORE_CONFIG.whatsappNumber2 || '';
+      const wa2LblEl = document.getElementById('merchantWhatsapp2Label');
+      if (wa2LblEl) wa2LblEl.value = STORE_CONFIG.whatsapp2Label || 'المنسق الثاني';
+      const pbEnEl = document.getElementById('merchantPromoBannerEnabled');
+      if (pbEnEl) pbEnEl.checked = Boolean(STORE_CONFIG.promoBannerEnabled);
+      const pbTxEl = document.getElementById('merchantPromoBannerText');
+      if (pbTxEl) pbTxEl.value = STORE_CONFIG.promoBannerText || '';
+      const pbStEl = document.getElementById('merchantPromoBannerStyle');
+      if (pbStEl) pbStEl.value = STORE_CONFIG.promoBannerStyle || 'gold';
+      const pbLkEl = document.getElementById('merchantPromoBannerLink');
+      if (pbLkEl) pbLkEl.value = STORE_CONFIG.promoBannerLink || '';
       const delWaEl = document.getElementById('merchantDeliveryWhatsapp');
       if (delWaEl) delWaEl.value = STORE_CONFIG.deliveryWhatsapp || '963986754138';
       const delNameEl = document.getElementById('merchantDeliveryCompanyName');
@@ -1758,8 +1801,10 @@ function escapeHtml(str) {
         if (stock !== null && !Number.isNaN(stock)) prodObj.stock = stock;
         const isReadyNow = Boolean(document.getElementById('newProdReadyNow')?.checked);
         if (isReadyNow && !isShowcase) prodObj.readyNow = true;
-        const newSizes = isShowcase ? [] : parseProductSizes(document.getElementById('newProdSizes')?.value);
+        const newMulti = isShowcase ? null : readMultiSizeForm('new');
+        const newSizes = isShowcase ? [] : (newMulti !== null ? newMulti : parseProductSizes(document.getElementById('newProdSizes')?.value));
         if (newSizes.length) prodObj.sizes = newSizes;
+        resetMultiSizeForm('new');
         const sameCatProds = state.products.filter((p) => p.category === category);
         if (isDuplicateInSection(sameCatProds, rawName, image)) {
           showToast('⚠️ هذا المنتج مكرر (نفس الاسم ونفس الصورة داخل نفس القسم) — لم يتم الحفظ.');
@@ -1799,7 +1844,8 @@ function escapeHtml(str) {
       const editReadyEl = document.getElementById('editProdReadyNow');
       if (editReadyEl) editReadyEl.checked = Boolean(prod.readyNow === true || prod.readyNow === 'true' || prod.readyNow === 1 || prod.readyNow === '1');
       const editSizesEl = document.getElementById('editProdSizes');
-      if (editSizesEl) editSizesEl.value = formatProductSizes(prod.sizes);
+      const matchedMulti = populateMultiSizeForm('edit', prod.sizes);
+        if (editSizesEl) editSizesEl.value = matchedMulti ? '' : formatProductSizes(prod.sizes);
       document.getElementById('editProdDesc').value = autoCorrectArabic(prod.description || '');
       const prevImg = document.getElementById('editProdImgPreview');
       if (prevImg) prevImg.src = prod.image || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
@@ -1859,7 +1905,8 @@ function escapeHtml(str) {
       prod.category = category;
       prod.price = isShowcaseEdit ? 0 : price;
       prod.description = description;
-      const editedSizes = isShowcase ? [] : parseProductSizes(document.getElementById('editProdSizes')?.value);
+      const editMulti = isShowcase ? null : readMultiSizeForm('edit');
+        const editedSizes = isShowcase ? [] : (editMulti !== null ? editMulti : parseProductSizes(document.getElementById('editProdSizes')?.value));
       if (editedSizes.length) prod.sizes = editedSizes;
       else delete prod.sizes;
       if (stockRaw === '') {
@@ -2196,6 +2243,11 @@ function escapeHtml(str) {
       e.preventDefault();
       STORE_CONFIG.whatsappNumber = document.getElementById('merchantWhatsapp').value.trim();
       STORE_CONFIG.whatsappNumber2 = (document.getElementById('merchantWhatsapp2')?.value || '').trim();
+      STORE_CONFIG.whatsapp2Label = (document.getElementById('merchantWhatsapp2Label')?.value || '').trim() || 'المنسق الثاني';
+      STORE_CONFIG.promoBannerEnabled = Boolean(document.getElementById('merchantPromoBannerEnabled')?.checked);
+      STORE_CONFIG.promoBannerText = (document.getElementById('merchantPromoBannerText')?.value || '').trim();
+      STORE_CONFIG.promoBannerStyle = (document.getElementById('merchantPromoBannerStyle')?.value || 'gold').trim();
+      STORE_CONFIG.promoBannerLink = (document.getElementById('merchantPromoBannerLink')?.value || '').trim();
       STORE_CONFIG.deliveryWhatsapp = (document.getElementById('merchantDeliveryWhatsapp')?.value || '').trim() || '963986754138';
       STORE_CONFIG.deliveryCompanyName = (document.getElementById('merchantDeliveryCompanyName')?.value || '').trim();
       STORE_CONFIG.channelUrl = document.getElementById('merchantChannelUrl').value.trim();
@@ -2752,3 +2804,116 @@ function escapeHtml(str) {
     document.getElementById('newProdCat')?.addEventListener('change', () => syncShowcasePriceField('newProdCat', 'newProdPrice', 'newProdDesc'));
     document.getElementById('editProdCat')?.addEventListener('change', () => syncShowcasePriceField('editProdCat', 'editProdPrice', 'editProdDesc'));
     syncShowcasePriceField('newProdCat', 'newProdPrice', 'newProdDesc');
+
+    const MULTI_SIZE_TIERS = [
+      { key: 'regular', label: 'باقة عادية' },
+      { key: 'medium', label: 'باقة وسط' },
+      { key: 'large', label: 'باقة كبيرة' },
+      { key: 'royal', label: 'باقة ملكية' }
+    ];
+
+    function resetMultiSizeForm(prefix) {
+      const toggle = document.getElementById(`${prefix}MultiSizeToggle`);
+      const panel = document.getElementById(`${prefix}MultiSizePanel`);
+      if (toggle) toggle.checked = false;
+      if (panel) panel.classList.add('hidden');
+      MULTI_SIZE_TIERS.forEach(({ key }) => {
+        const pEl = document.getElementById(`${prefix}Size_${key}_price`);
+        const rEl = document.getElementById(`${prefix}Size_${key}_roses`);
+        const bEl = document.getElementById(`${prefix}Size_${key}_best`);
+        const fEl = document.getElementById(`${prefix}Size_${key}_file`);
+        const iEl = document.getElementById(`${prefix}Size_${key}_img`);
+        const pvEl = document.getElementById(`${prefix}Size_${key}_preview`);
+        const clrEl = document.getElementById(`${prefix}Size_${key}_clearImg`);
+        if (pEl) pEl.value = '';
+        if (rEl) rEl.value = '';
+        if (bEl) bEl.checked = false;
+        if (fEl) fEl.value = '';
+        if (iEl) iEl.value = '';
+        if (pvEl) { pvEl.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'; pvEl.classList.add('hidden'); }
+        if (clrEl) clrEl.classList.add('hidden');
+      });
+    }
+
+    function populateMultiSizeForm(prefix, sizesArr) {
+      resetMultiSizeForm(prefix);
+      if (!Array.isArray(sizesArr) || !sizesArr.length) return false;
+      let matchedAny = false;
+      sizesArr.forEach((s) => {
+        if (!s || !s.label) return;
+        const found = MULTI_SIZE_TIERS.find((t) => t.label === String(s.label).trim());
+        if (!found) return;
+        matchedAny = true;
+        const { key } = found;
+        const pEl = document.getElementById(`${prefix}Size_${key}_price`);
+        const rEl = document.getElementById(`${prefix}Size_${key}_roses`);
+        const bEl = document.getElementById(`${prefix}Size_${key}_best`);
+        const iEl = document.getElementById(`${prefix}Size_${key}_img`);
+        const pvEl = document.getElementById(`${prefix}Size_${key}_preview`);
+        const clrEl = document.getElementById(`${prefix}Size_${key}_clearImg`);
+        if (pEl && Number(s.price) > 0) pEl.value = Number(s.price);
+        if (rEl && Number(s.roseCount) > 0) rEl.value = Number(s.roseCount);
+        if (bEl) bEl.checked = Boolean(s.bestValue);
+        if (s.image && iEl) {
+          iEl.value = s.image;
+          if (pvEl) { pvEl.src = s.image; pvEl.classList.remove('hidden'); }
+          if (clrEl) clrEl.classList.remove('hidden');
+        }
+      });
+      if (matchedAny) {
+        const toggle = document.getElementById(`${prefix}MultiSizeToggle`);
+        const panel = document.getElementById(`${prefix}MultiSizePanel`);
+        if (toggle) toggle.checked = true;
+        if (panel) panel.classList.remove('hidden');
+      }
+      return matchedAny;
+    }
+
+    function readMultiSizeForm(prefix) {
+      const toggle = document.getElementById(`${prefix}MultiSizeToggle`);
+      if (!toggle || !toggle.checked) return null;
+      const out = [];
+      MULTI_SIZE_TIERS.forEach(({ key, label }) => {
+        const priceVal = Number(document.getElementById(`${prefix}Size_${key}_price`)?.value || 0);
+        if (!priceVal || priceVal <= 0) return;
+        const rosesVal = Math.floor(Number(document.getElementById(`${prefix}Size_${key}_roses`)?.value || 0));
+        const imgVal = String(document.getElementById(`${prefix}Size_${key}_img`)?.value || '').trim();
+        const bestVal = Boolean(document.getElementById(`${prefix}Size_${key}_best`)?.checked);
+        const obj = { label, price: priceVal };
+        if (rosesVal > 0) obj.roseCount = rosesVal;
+        if (imgVal) obj.image = imgVal;
+        if (bestVal) obj.bestValue = true;
+        out.push(obj);
+      });
+      return out;
+    }
+
+    ['new', 'edit'].forEach((prefix) => {
+      document.getElementById(`${prefix}MultiSizeToggle`)?.addEventListener('change', (e) => {
+        document.getElementById(`${prefix}MultiSizePanel`)?.classList.toggle('hidden', !e.target.checked);
+      });
+      MULTI_SIZE_TIERS.forEach(({ key }) => {
+        const fileEl = document.getElementById(`${prefix}Size_${key}_file`);
+        const imgEl = document.getElementById(`${prefix}Size_${key}_img`);
+        const pvEl = document.getElementById(`${prefix}Size_${key}_preview`);
+        const clrEl = document.getElementById(`${prefix}Size_${key}_clearImg`);
+        fileEl?.addEventListener('change', async () => {
+          const f = fileEl.files && fileEl.files[0];
+          if (!f) return;
+          try {
+            const dataUrl = await readFileAsDataUrl(f, 560, 0.62);
+            if (imgEl) imgEl.value = dataUrl;
+            if (pvEl) { pvEl.src = dataUrl; pvEl.classList.remove('hidden'); }
+            if (clrEl) clrEl.classList.remove('hidden');
+          } catch (_) {
+            showToast('تعذر قراءة صورة الحجم، جرّب صورة أخرى.');
+          }
+        });
+        clrEl?.addEventListener('click', () => {
+          if (fileEl) fileEl.value = '';
+          if (imgEl) imgEl.value = '';
+          if (pvEl) { pvEl.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'; pvEl.classList.add('hidden'); }
+          clrEl.classList.add('hidden');
+        });
+      });
+    });

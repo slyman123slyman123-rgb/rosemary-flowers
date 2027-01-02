@@ -21,6 +21,11 @@ function escapeHtml(str) {
       storeName: 'أزهار رووز ميري',
       whatsappNumber: '',
       whatsappNumber2: '',
+      whatsapp2Label: 'المنسق الثاني',
+      promoBannerEnabled: false,
+      promoBannerText: '',
+      promoBannerStyle: 'gold',
+      promoBannerLink: '',
       deliveryWhatsapp: '963986754138',
       deliveryCompanyName: '',
       deliveryCompanyLogo: '',
@@ -89,6 +94,11 @@ function escapeHtml(str) {
         const parsedCfg = JSON.parse(savedCfg);
         if (parsedCfg.whatsappNumber) STORE_CONFIG.whatsappNumber = parsedCfg.whatsappNumber;
         if (parsedCfg.whatsappNumber2) STORE_CONFIG.whatsappNumber2 = parsedCfg.whatsappNumber2;
+        if (parsedCfg.whatsapp2Label) STORE_CONFIG.whatsapp2Label = parsedCfg.whatsapp2Label;
+        if (typeof parsedCfg.promoBannerEnabled === 'boolean') STORE_CONFIG.promoBannerEnabled = parsedCfg.promoBannerEnabled;
+        if (typeof parsedCfg.promoBannerText === 'string') STORE_CONFIG.promoBannerText = parsedCfg.promoBannerText;
+        if (parsedCfg.promoBannerStyle) STORE_CONFIG.promoBannerStyle = parsedCfg.promoBannerStyle;
+        if (typeof parsedCfg.promoBannerLink === 'string') STORE_CONFIG.promoBannerLink = parsedCfg.promoBannerLink;
         if (parsedCfg.deliveryWhatsapp) STORE_CONFIG.deliveryWhatsapp = parsedCfg.deliveryWhatsapp;
         if (typeof parsedCfg.deliveryCompanyName === 'string') STORE_CONFIG.deliveryCompanyName = parsedCfg.deliveryCompanyName;
         if (typeof parsedCfg.deliveryCompanyLogo === 'string') STORE_CONFIG.deliveryCompanyLogo = parsedCfg.deliveryCompanyLogo;
@@ -223,6 +233,11 @@ function escapeHtml(str) {
         updatedAt: localUpdatedAt || Date.now(),
         whatsappNumber: STORE_CONFIG.whatsappNumber,
         whatsappNumber2: STORE_CONFIG.whatsappNumber2,
+        whatsapp2Label: STORE_CONFIG.whatsapp2Label || 'المنسق الثاني',
+        promoBannerEnabled: Boolean(STORE_CONFIG.promoBannerEnabled),
+        promoBannerText: STORE_CONFIG.promoBannerText || '',
+        promoBannerStyle: STORE_CONFIG.promoBannerStyle || 'gold',
+        promoBannerLink: STORE_CONFIG.promoBannerLink || '',
         deliveryWhatsapp: STORE_CONFIG.deliveryWhatsapp,
         deliveryCompanyName: STORE_CONFIG.deliveryCompanyName || '',
         deliveryCompanyLogo: STORE_CONFIG.deliveryCompanyLogo || '',
@@ -290,6 +305,12 @@ function escapeHtml(str) {
         if (localUpdatedAt && remoteUpdatedAt && remoteUpdatedAt < localUpdatedAt) return;
         if (typeof data.whatsappNumber === 'string') STORE_CONFIG.whatsappNumber = data.whatsappNumber;
         if (typeof data.whatsappNumber2 === 'string') STORE_CONFIG.whatsappNumber2 = data.whatsappNumber2;
+        if (typeof data.whatsapp2Label === 'string') STORE_CONFIG.whatsapp2Label = data.whatsapp2Label;
+        if (typeof data.promoBannerEnabled === 'boolean') STORE_CONFIG.promoBannerEnabled = data.promoBannerEnabled;
+        if (typeof data.promoBannerText === 'string') STORE_CONFIG.promoBannerText = data.promoBannerText;
+        if (typeof data.promoBannerStyle === 'string') STORE_CONFIG.promoBannerStyle = data.promoBannerStyle;
+        if (typeof data.promoBannerLink === 'string') STORE_CONFIG.promoBannerLink = data.promoBannerLink;
+        if (typeof renderWidePromoBanner === 'function') renderWidePromoBanner();
         if (typeof data.deliveryWhatsapp === 'string' && data.deliveryWhatsapp.trim()) STORE_CONFIG.deliveryWhatsapp = data.deliveryWhatsapp.trim();
         if (typeof data.deliveryCompanyName === 'string') STORE_CONFIG.deliveryCompanyName = data.deliveryCompanyName.trim();
         if (typeof data.deliveryCompanyLogo === 'string') STORE_CONFIG.deliveryCompanyLogo = data.deliveryCompanyLogo.trim();
@@ -2530,11 +2551,17 @@ function escapeHtml(str) {
         const defaultIdx = Math.max(0, sizes.findIndex((s) => s.bestValue));
         window._previewSelectedSize = sizes[defaultIdx];
         sizesWrap.classList.remove('hidden');
+        const applySelectedSizeVisual = (sz) => {
+          document.getElementById('previewProdPrice').innerHTML = formatPriceHtml(sz.price);
+          const pImg = document.getElementById('previewProdImg');
+          if (pImg) pImg.src = (sz && sz.image) ? sz.image : (product.image || '');
+        };
         const renderSizeBtns = (activeIdx) => {
           sizesList.innerHTML = sizes.map((s, idx) => `
             <button type="button" data-size-idx="${idx}" class="relative px-3 py-2 rounded-xl border text-xs font-extrabold transition-colors cursor-pointer ${idx === activeIdx ? 'bg-amber-500/20 border-amber-400 text-amber-300' : 'bg-zinc-900 border-zinc-700 text-zinc-200 hover:border-amber-500/50'}">
               ${s.bestValue ? '<span class="block text-[9px] text-emerald-300 leading-none mb-0.5">أفضل قيمة</span>' : ''}
               <span>${escapeHtml(s.label)}</span>
+              ${Number(s.roseCount) > 0 ? `<span class="block text-[10px] text-zinc-300 font-bold mt-0.5">${Number(s.roseCount)} وردة</span>` : ''}
               <span class="block text-[10px] opacity-85 mt-0.5">${Number(s.price).toLocaleString('en-US')} ل.س</span>
             </button>
           `).join('');
@@ -2542,13 +2569,13 @@ function escapeHtml(str) {
             b.addEventListener('click', () => {
               const idx = Number(b.getAttribute('data-size-idx'));
               window._previewSelectedSize = sizes[idx];
-              document.getElementById('previewProdPrice').innerHTML = formatPriceHtml(sizes[idx].price);
+              applySelectedSizeVisual(sizes[idx]);
               renderSizeBtns(idx);
             });
           });
         };
         renderSizeBtns(defaultIdx);
-        document.getElementById('previewProdPrice').innerHTML = formatPriceHtml(sizes[defaultIdx].price);
+        applySelectedSizeVisual(sizes[defaultIdx]);
       } else {
         if (sizesWrap) sizesWrap.classList.add('hidden');
         if (sizesList) sizesList.innerHTML = '';
@@ -2621,8 +2648,9 @@ function escapeHtml(str) {
       closeProductPreview();
       const sz = window._previewSelectedSize;
       const finalPrice = sz ? Number(sz.price) : p.price;
-      const finalName = sz ? `${autoCorrectArabic(p.name)} (${sz.label})` : autoCorrectArabic(p.name);
-      openCheckoutModal({ id: sz ? `${p.id}__${sz.label}` : p.id, name: finalName, price: finalPrice, qty: 1, image: p.image || '', meta: CATEGORY_LABELS[p.category] || '' });
+      const szLabel = sz ? (Number(sz.roseCount) > 0 ? `${sz.label} - ${Number(sz.roseCount)} وردة` : sz.label) : '';
+      const finalName = sz ? `${autoCorrectArabic(p.name)} (${szLabel})` : autoCorrectArabic(p.name);
+      openCheckoutModal({ id: sz ? `${p.id}__${sz.label}` : p.id, name: finalName, price: finalPrice, qty: 1, image: (sz && sz.image) || p.image || '', meta: CATEGORY_LABELS[p.category] || '' });
     });
 
     document.getElementById('previewAddCartBtn').addEventListener('click', () => {
@@ -2631,7 +2659,8 @@ function escapeHtml(str) {
       const sz = window._previewSelectedSize;
       const cartId = sz ? `${p.id}__${sz.label}` : p.id;
       const finalPrice = sz ? Number(sz.price) : p.price;
-      const finalName = sz ? `${autoCorrectArabic(p.name)} (${sz.label})` : autoCorrectArabic(p.name);
+      const szLabel = sz ? (Number(sz.roseCount) > 0 ? `${sz.label} - ${Number(sz.roseCount)} وردة` : sz.label) : '';
+      const finalName = sz ? `${autoCorrectArabic(p.name)} (${szLabel})` : autoCorrectArabic(p.name);
       const existing = state.cart.find((c) => c.id === cartId);
       const nextQty = existing ? existing.qty + 1 : 1;
       if (hasLimitedStock(p) && nextQty > Number(p.stock)) {
@@ -2639,7 +2668,7 @@ function escapeHtml(str) {
         return;
       }
       if (existing) existing.qty += 1;
-      else state.cart.push({ id: cartId, name: finalName, price: finalPrice, qty: 1, image: p.image || '', meta: CATEGORY_LABELS[p.category] || '' });
+      else state.cart.push({ id: cartId, name: finalName, price: finalPrice, qty: 1, image: (sz && sz.image) || p.image || '', meta: CATEGORY_LABELS[p.category] || '' });
       saveCart();
       renderCart();
       closeProductPreview();
@@ -3633,3 +3662,142 @@ function escapeHtml(str) {
         renderPhrases('love');
       }
     })();
+
+
+// === v29 Wide Promo Banner + 4 Quick Action Cards + Hotline & Expats Modals ===
+function renderWidePromoBanner() {
+  const banner = document.getElementById('widePromoBanner');
+  const linkEl = document.getElementById('widePromoBannerLink');
+  const textEl = document.getElementById('widePromoBannerText');
+  if (!banner || !linkEl || !textEl) return;
+  const enabled = Boolean(STORE_CONFIG.promoBannerEnabled);
+  const txt = String(STORE_CONFIG.promoBannerText || '').trim();
+  if (!enabled || !txt) {
+    banner.classList.add('hidden');
+    return;
+  }
+  const styleKey = String(STORE_CONFIG.promoBannerStyle || 'gold');
+  const styles = {
+    gold: {
+      wrap: 'border-b border-amber-500/35 bg-gradient-to-l from-amber-500/20 via-amber-500/10 to-amber-500/20',
+      text: 'text-xs sm:text-sm font-black text-amber-200 leading-snug'
+    },
+    emerald: {
+      wrap: 'border-b border-emerald-500/35 bg-gradient-to-l from-emerald-500/20 via-emerald-500/10 to-emerald-500/20',
+      text: 'text-xs sm:text-sm font-black text-emerald-200 leading-snug'
+    },
+    rose: {
+      wrap: 'border-b border-rose-500/35 bg-gradient-to-l from-rose-500/20 via-rose-500/10 to-rose-500/20',
+      text: 'text-xs sm:text-sm font-black text-rose-200 leading-snug'
+    }
+  };
+  const chosen = styles[styleKey] || styles.gold;
+  banner.className = chosen.wrap;
+  const url = String(STORE_CONFIG.promoBannerLink || '').trim();
+  if (url && /^(https?:\/\/|#)/i.test(url)) {
+    linkEl.href = url;
+    linkEl.textContent = txt;
+    linkEl.className = chosen.text + ' hover:underline';
+    linkEl.classList.remove('hidden');
+    textEl.classList.add('hidden');
+  } else {
+    textEl.textContent = txt;
+    textEl.className = chosen.text;
+    textEl.classList.remove('hidden');
+    linkEl.classList.add('hidden');
+  }
+  banner.classList.remove('hidden');
+}
+
+function openWaHotlineModal() {
+  const modal = document.getElementById('waHotlineModal');
+  const list = document.getElementById('waHotlineList');
+  if (!modal || !list) return;
+  const n1 = String(STORE_CONFIG.whatsappNumber || '963954903143').replace(/[^\d]/g, '') || '963954903143';
+  const n2 = String(STORE_CONFIG.whatsappNumber2 || '').replace(/[^\d]/g, '');
+  const l2 = String(STORE_CONFIG.whatsapp2Label || 'المنسق الثاني').trim() || 'المنسق الثاني';
+  const rows = [
+    { label: 'الإدارة / الطلبات الرئيسية', num: n1 }
+  ];
+  if (n2 && n2 !== n1) rows.push({ label: l2, num: n2 });
+  list.innerHTML = rows.map((r) => `
+    <a href="https://wa.me/${r.num}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-zinc-900 hover:bg-emerald-500/15 border border-zinc-800 hover:border-emerald-500/40 transition-colors">
+      <div class="min-w-0">
+        <p class="text-sm font-extrabold text-white truncate">${escapeHtml(r.label)}</p>
+        <p dir="ltr" class="text-xs text-emerald-300 font-bold text-right mt-0.5">+${r.num}</p>
+      </div>
+      <span class="px-3 py-1.5 rounded-xl bg-emerald-500 text-zinc-950 text-xs font-black shrink-0">واتساب</span>
+    </a>
+  `).join('');
+  modal.classList.remove('hidden');
+}
+
+function closeWaHotlineModal() {
+  document.getElementById('waHotlineModal')?.classList.add('hidden');
+}
+
+function openExpatsModal() {
+  document.getElementById('expatsModal')?.classList.remove('hidden');
+}
+
+function closeExpatsModal() {
+  document.getElementById('expatsModal')?.classList.add('hidden');
+}
+
+function jumpToDeliverySection() {
+  const btn = document.getElementById('deliveryCompanyCardBtn');
+  if (btn) {
+    btn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => btn.click(), 380);
+  } else if (document.getElementById('deliveryInquiryModal')) {
+    document.getElementById('deliveryInquiryModal').classList.remove('hidden');
+  }
+}
+
+document.getElementById('qaWaHotlineBtn')?.addEventListener('click', openWaHotlineModal);
+document.getElementById('waHotlineCloseBtn')?.addEventListener('click', closeWaHotlineModal);
+document.getElementById('waHotlineBackdrop')?.addEventListener('click', closeWaHotlineModal);
+
+document.getElementById('qaDeliveryBtn')?.addEventListener('click', jumpToDeliverySection);
+
+document.getElementById('qaExpatsBtn')?.addEventListener('click', openExpatsModal);
+document.getElementById('expatsCloseBtn')?.addEventListener('click', closeExpatsModal);
+document.getElementById('expatsBackdrop')?.addEventListener('click', closeExpatsModal);
+
+document.getElementById('qaBuilderBtn')?.addEventListener('click', () => {
+  document.getElementById('builder')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+document.getElementById('expatsGoDeliveryBtn')?.addEventListener('click', () => {
+  closeExpatsModal();
+  jumpToDeliverySection();
+});
+
+document.getElementById('expatsGoBuilderBtn')?.addEventListener('click', () => {
+  closeExpatsModal();
+  document.getElementById('builder')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+document.getElementById('expatsWaBtn')?.addEventListener('click', () => {
+  closeExpatsModal();
+  openWaHotlineModal();
+});
+
+document.getElementById('expatsCategoryButtons')?.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-expat-cat]');
+  if (!btn) return;
+  const cat = btn.getAttribute('data-expat-cat');
+  closeExpatsModal();
+  if (typeof setActiveCatalogCategory === 'function') {
+    setActiveCatalogCategory(cat, true);
+  } else {
+    document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+});
+
+// Initial promo banner render
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', renderWidePromoBanner);
+} else {
+  renderWidePromoBanner();
+}

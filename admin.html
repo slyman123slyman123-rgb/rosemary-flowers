@@ -198,6 +198,91 @@
           <div class="sm:col-span-2">
             <label for="newProdSizes" class="block text-xs font-bold text-zinc-300 mb-1">أحجام الباقة (اختياري — مثال: <span dir="ltr" class="text-amber-300">وسط:1500, كبير:2200, فاخر:3000*</span>)</label>
             <input id="newProdSizes" type="text" placeholder="اتركه فارغاً لحجم واحد — أضف * للأفضل قيمة" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-xs text-white" />
+            <div class="mt-2 p-3 rounded-2xl bg-zinc-950 border border-amber-500/25 space-y-2.5">
+              <label class="flex items-center gap-2 text-xs font-extrabold text-amber-300 cursor-pointer">
+                <input id="newMultiSizeToggle" type="checkbox" class="rounded accent-amber-500" />
+                <span>باقة بعدة أحجام (عادية / وسط / كبيرة / ملكية) — مع صورة وعدد ورد وسعر</span>
+              </label>
+              <div id="newMultiSizePanel" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                
+                <div class="p-2.5 rounded-xl bg-zinc-900/90 border border-zinc-800 space-y-2" data-tier-row="new-regular">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold text-amber-300">باقة عادية</span>
+                    <label class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-300 cursor-pointer">
+                      <input type="checkbox" id="newSize_regular_best" class="rounded accent-emerald-500" />
+                      <span>شارة أفضل قيمة</span>
+                    </label>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <input id="newSize_regular_price" type="number" min="0" step="any" placeholder="السعر (ل.س)" class="px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-700 text-xs text-white focus:border-amber-500 focus:outline-none" />
+                    <input id="newSize_regular_roses" type="number" min="0" step="1" placeholder="عدد الورد (مثال: 25)" class="px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-700 text-xs text-white focus:border-amber-500 focus:outline-none" />
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <input id="newSize_regular_file" type="file" accept="image/*" class="flex-1 min-w-0 text-[10px] text-zinc-300 file:ml-2 file:py-1 file:px-2 file:rounded-lg file:border-0 file:bg-zinc-700 file:text-white file:font-bold cursor-pointer" />
+                    <button type="button" id="newSize_regular_clearImg" class="hidden px-2 py-1 rounded-lg bg-rose-500/15 text-rose-300 text-[10px] font-bold cursor-pointer shrink-0">مسح</button>
+                  </div>
+                  <input id="newSize_regular_img" type="hidden" value="" />
+                  <img id="newSize_regular_preview" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="باقة عادية" class="hidden w-12 h-12 rounded-lg object-cover border border-amber-500/40" />
+                </div>
+                <div class="p-2.5 rounded-xl bg-zinc-900/90 border border-zinc-800 space-y-2" data-tier-row="new-medium">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold text-amber-300">باقة وسط</span>
+                    <label class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-300 cursor-pointer">
+                      <input type="checkbox" id="newSize_medium_best" class="rounded accent-emerald-500" />
+                      <span>شارة أفضل قيمة</span>
+                    </label>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <input id="newSize_medium_price" type="number" min="0" step="any" placeholder="السعر (ل.س)" class="px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-700 text-xs text-white focus:border-amber-500 focus:outline-none" />
+                    <input id="newSize_medium_roses" type="number" min="0" step="1" placeholder="عدد الورد (مثال: 25)" class="px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-700 text-xs text-white focus:border-amber-500 focus:outline-none" />
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <input id="newSize_medium_file" type="file" accept="image/*" class="flex-1 min-w-0 text-[10px] text-zinc-300 file:ml-2 file:py-1 file:px-2 file:rounded-lg file:border-0 file:bg-zinc-700 file:text-white file:font-bold cursor-pointer" />
+                    <button type="button" id="newSize_medium_clearImg" class="hidden px-2 py-1 rounded-lg bg-rose-500/15 text-rose-300 text-[10px] font-bold cursor-pointer shrink-0">مسح</button>
+                  </div>
+                  <input id="newSize_medium_img" type="hidden" value="" />
+                  <img id="newSize_medium_preview" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="باقة وسط" class="hidden w-12 h-12 rounded-lg object-cover border border-amber-500/40" />
+                </div>
+                <div class="p-2.5 rounded-xl bg-zinc-900/90 border border-zinc-800 space-y-2" data-tier-row="new-large">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold text-amber-300">باقة كبيرة</span>
+                    <label class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-300 cursor-pointer">
+                      <input type="checkbox" id="newSize_large_best" class="rounded accent-emerald-500" />
+                      <span>شارة أفضل قيمة</span>
+                    </label>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <input id="newSize_large_price" type="number" min="0" step="any" placeholder="السعر (ل.س)" class="px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-700 text-xs text-white focus:border-amber-500 focus:outline-none" />
+                    <input id="newSize_large_roses" type="number" min="0" step="1" placeholder="عدد الورد (مثال: 25)" class="px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-700 text-xs text-white focus:border-amber-500 focus:outline-none" />
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <input id="newSize_large_file" type="file" accept="image/*" class="flex-1 min-w-0 text-[10px] text-zinc-300 file:ml-2 file:py-1 file:px-2 file:rounded-lg file:border-0 file:bg-zinc-700 file:text-white file:font-bold cursor-pointer" />
+                    <button type="button" id="newSize_large_clearImg" class="hidden px-2 py-1 rounded-lg bg-rose-500/15 text-rose-300 text-[10px] font-bold cursor-pointer shrink-0">مسح</button>
+                  </div>
+                  <input id="newSize_large_img" type="hidden" value="" />
+                  <img id="newSize_large_preview" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="باقة كبيرة" class="hidden w-12 h-12 rounded-lg object-cover border border-amber-500/40" />
+                </div>
+                <div class="p-2.5 rounded-xl bg-zinc-900/90 border border-zinc-800 space-y-2" data-tier-row="new-royal">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold text-amber-300">باقة ملكية</span>
+                    <label class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-300 cursor-pointer">
+                      <input type="checkbox" id="newSize_royal_best" class="rounded accent-emerald-500" />
+                      <span>شارة أفضل قيمة</span>
+                    </label>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <input id="newSize_royal_price" type="number" min="0" step="any" placeholder="السعر (ل.س)" class="px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-700 text-xs text-white focus:border-amber-500 focus:outline-none" />
+                    <input id="newSize_royal_roses" type="number" min="0" step="1" placeholder="عدد الورد (مثال: 25)" class="px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-700 text-xs text-white focus:border-amber-500 focus:outline-none" />
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <input id="newSize_royal_file" type="file" accept="image/*" class="flex-1 min-w-0 text-[10px] text-zinc-300 file:ml-2 file:py-1 file:px-2 file:rounded-lg file:border-0 file:bg-zinc-700 file:text-white file:font-bold cursor-pointer" />
+                    <button type="button" id="newSize_royal_clearImg" class="hidden px-2 py-1 rounded-lg bg-rose-500/15 text-rose-300 text-[10px] font-bold cursor-pointer shrink-0">مسح</button>
+                  </div>
+                  <input id="newSize_royal_img" type="hidden" value="" />
+                  <img id="newSize_royal_preview" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="باقة ملكية" class="hidden w-12 h-12 rounded-lg object-cover border border-amber-500/40" />
+                </div>
+              </div>
+            </div>
           </div>
           <div class="sm:col-span-2">
             <label for="newProdImage" class="block text-xs font-bold text-zinc-300 mb-1">صورة المنتج *</label>
@@ -418,6 +503,23 @@
           <div>
             <label for="merchantWhatsapp2" class="block text-xs font-bold text-zinc-300 mb-1">رقم الواتساب الثاني — مستلم المحل (اختياري)</label>
             <input id="merchantWhatsapp2" dir="ltr" type="text" placeholder="9639xxxxxxxx" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
+            <label for="merchantWhatsapp2Label" class="block text-xs font-bold text-zinc-300 mt-2 mb-1">اسم المنسق الثاني (يظهر في خط ساخن واتساب)</label>
+            <input id="merchantWhatsapp2Label" type="text" placeholder="المنسق الثاني" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
+          </div>
+          <div class="sm:col-span-2 p-3.5 rounded-2xl bg-zinc-950/90 border border-amber-500/30 space-y-2.5">
+            <label class="flex items-center gap-2 text-xs font-extrabold text-amber-300 cursor-pointer">
+              <input id="merchantPromoBannerEnabled" type="checkbox" class="rounded accent-amber-500" />
+              <span>تفعيل الشريط الإعلاني العريض أعلى المتجر (ترحيب / عرض / تنبيه)</span>
+            </label>
+            <input id="merchantPromoBannerText" type="text" placeholder="مثال: أهلاً بكم في أزهار رووز ميري — توصيل سريع اليوم في صيدا ودرعا" class="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-sm text-white" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <select id="merchantPromoBannerStyle" aria-label="لون الشريط الإعلاني" class="px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-bold text-white">
+                <option value="gold">لون ذهبي (فخم / ترحيب)</option>
+                <option value="emerald">لون أخضر (توصيل / متاح)</option>
+                <option value="rose">لون عنابي (مناسبات / خصومات)</option>
+              </select>
+              <input id="merchantPromoBannerLink" dir="ltr" type="text" placeholder="رابط اختياري (مثال: #catalog أو https://...)" class="px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-white" />
+            </div>
           </div>
           <div>
             <label for="merchantDeliveryWhatsapp" class="block text-xs font-bold text-zinc-300 mb-1">رقم واتساب شركة التوصيل (بدون +)</label>
@@ -572,6 +674,91 @@
         <div>
           <label for="editProdSizes" class="block text-xs font-bold text-zinc-300 mb-1">أحجام الباقة (اختياري — مثال: <span dir="ltr" class="text-amber-300">وسط:1500, كبير:2200, فاخر:3000*</span>)</label>
           <input id="editProdSizes" type="text" placeholder="اتركه فارغاً لحجم واحد — أضف * للأفضل قيمة" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500/60 focus:outline-none text-xs text-white" />
+            <div class="mt-2 p-3 rounded-2xl bg-zinc-950 border border-amber-500/25 space-y-2.5">
+              <label class="flex items-center gap-2 text-xs font-extrabold text-amber-300 cursor-pointer">
+                <input id="editMultiSizeToggle" type="checkbox" class="rounded accent-amber-500" />
+                <span>باقة بعدة أحجام (عادية / وسط / كبيرة / ملكية) — مع صورة وعدد ورد وسعر</span>
+              </label>
+              <div id="editMultiSizePanel" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                
+                <div class="p-2.5 rounded-xl bg-zinc-900/90 border border-zinc-800 space-y-2" data-tier-row="edit-regular">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold text-amber-300">باقة عادية</span>
+                    <label class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-300 cursor-pointer">
+                      <input type="checkbox" id="editSize_regular_best" class="rounded accent-emerald-500" />
+                      <span>شارة أفضل قيمة</span>
+                    </label>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <input id="editSize_regular_price" type="number" min="0" step="any" placeholder="السعر (ل.س)" class="px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-700 text-xs text-white focus:border-amber-500 focus:outline-none" />
+                    <input id="editSize_regular_roses" type="number" min="0" step="1" placeholder="عدد الورد (مثال: 25)" class="px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-700 text-xs text-white focus:border-amber-500 focus:outline-none" />
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <input id="editSize_regular_file" type="file" accept="image/*" class="flex-1 min-w-0 text-[10px] text-zinc-300 file:ml-2 file:py-1 file:px-2 file:rounded-lg file:border-0 file:bg-zinc-700 file:text-white file:font-bold cursor-pointer" />
+                    <button type="button" id="editSize_regular_clearImg" class="hidden px-2 py-1 rounded-lg bg-rose-500/15 text-rose-300 text-[10px] font-bold cursor-pointer shrink-0">مسح</button>
+                  </div>
+                  <input id="editSize_regular_img" type="hidden" value="" />
+                  <img id="editSize_regular_preview" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="باقة عادية" class="hidden w-12 h-12 rounded-lg object-cover border border-amber-500/40" />
+                </div>
+                <div class="p-2.5 rounded-xl bg-zinc-900/90 border border-zinc-800 space-y-2" data-tier-row="edit-medium">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold text-amber-300">باقة وسط</span>
+                    <label class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-300 cursor-pointer">
+                      <input type="checkbox" id="editSize_medium_best" class="rounded accent-emerald-500" />
+                      <span>شارة أفضل قيمة</span>
+                    </label>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <input id="editSize_medium_price" type="number" min="0" step="any" placeholder="السعر (ل.س)" class="px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-700 text-xs text-white focus:border-amber-500 focus:outline-none" />
+                    <input id="editSize_medium_roses" type="number" min="0" step="1" placeholder="عدد الورد (مثال: 25)" class="px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-700 text-xs text-white focus:border-amber-500 focus:outline-none" />
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <input id="editSize_medium_file" type="file" accept="image/*" class="flex-1 min-w-0 text-[10px] text-zinc-300 file:ml-2 file:py-1 file:px-2 file:rounded-lg file:border-0 file:bg-zinc-700 file:text-white file:font-bold cursor-pointer" />
+                    <button type="button" id="editSize_medium_clearImg" class="hidden px-2 py-1 rounded-lg bg-rose-500/15 text-rose-300 text-[10px] font-bold cursor-pointer shrink-0">مسح</button>
+                  </div>
+                  <input id="editSize_medium_img" type="hidden" value="" />
+                  <img id="editSize_medium_preview" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="باقة وسط" class="hidden w-12 h-12 rounded-lg object-cover border border-amber-500/40" />
+                </div>
+                <div class="p-2.5 rounded-xl bg-zinc-900/90 border border-zinc-800 space-y-2" data-tier-row="edit-large">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold text-amber-300">باقة كبيرة</span>
+                    <label class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-300 cursor-pointer">
+                      <input type="checkbox" id="editSize_large_best" class="rounded accent-emerald-500" />
+                      <span>شارة أفضل قيمة</span>
+                    </label>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <input id="editSize_large_price" type="number" min="0" step="any" placeholder="السعر (ل.س)" class="px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-700 text-xs text-white focus:border-amber-500 focus:outline-none" />
+                    <input id="editSize_large_roses" type="number" min="0" step="1" placeholder="عدد الورد (مثال: 25)" class="px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-700 text-xs text-white focus:border-amber-500 focus:outline-none" />
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <input id="editSize_large_file" type="file" accept="image/*" class="flex-1 min-w-0 text-[10px] text-zinc-300 file:ml-2 file:py-1 file:px-2 file:rounded-lg file:border-0 file:bg-zinc-700 file:text-white file:font-bold cursor-pointer" />
+                    <button type="button" id="editSize_large_clearImg" class="hidden px-2 py-1 rounded-lg bg-rose-500/15 text-rose-300 text-[10px] font-bold cursor-pointer shrink-0">مسح</button>
+                  </div>
+                  <input id="editSize_large_img" type="hidden" value="" />
+                  <img id="editSize_large_preview" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="باقة كبيرة" class="hidden w-12 h-12 rounded-lg object-cover border border-amber-500/40" />
+                </div>
+                <div class="p-2.5 rounded-xl bg-zinc-900/90 border border-zinc-800 space-y-2" data-tier-row="edit-royal">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold text-amber-300">باقة ملكية</span>
+                    <label class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-300 cursor-pointer">
+                      <input type="checkbox" id="editSize_royal_best" class="rounded accent-emerald-500" />
+                      <span>شارة أفضل قيمة</span>
+                    </label>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <input id="editSize_royal_price" type="number" min="0" step="any" placeholder="السعر (ل.س)" class="px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-700 text-xs text-white focus:border-amber-500 focus:outline-none" />
+                    <input id="editSize_royal_roses" type="number" min="0" step="1" placeholder="عدد الورد (مثال: 25)" class="px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-700 text-xs text-white focus:border-amber-500 focus:outline-none" />
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <input id="editSize_royal_file" type="file" accept="image/*" class="flex-1 min-w-0 text-[10px] text-zinc-300 file:ml-2 file:py-1 file:px-2 file:rounded-lg file:border-0 file:bg-zinc-700 file:text-white file:font-bold cursor-pointer" />
+                    <button type="button" id="editSize_royal_clearImg" class="hidden px-2 py-1 rounded-lg bg-rose-500/15 text-rose-300 text-[10px] font-bold cursor-pointer shrink-0">مسح</button>
+                  </div>
+                  <input id="editSize_royal_img" type="hidden" value="" />
+                  <img id="editSize_royal_preview" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="باقة ملكية" class="hidden w-12 h-12 rounded-lg object-cover border border-amber-500/40" />
+                </div>
+              </div>
+            </div>
         </div>
         <div>
           <label for="editProdDesc" class="block text-xs font-bold text-zinc-300 mb-1">الوصف <span id="editProdDescReq">*</span></label>
@@ -854,7 +1041,7 @@
   </div>
 
 
-  <script src="admin.js?v=16"></script>
+  <script src="admin.js?v=18"></script>
 <script>
     // Arabic wrapper for file inputs (#13)
     (function localizeFileInputs() {
